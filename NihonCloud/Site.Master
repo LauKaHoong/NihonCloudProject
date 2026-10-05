@@ -6,13 +6,14 @@
 <head runat="server">
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title><%: Page.Title %> - My ASP.NET Application</title>
+    <title><%: Page.Title %> - NihonCloud</title>
 
     <asp:PlaceHolder runat="server">
         <%: Scripts.Render("~/bundles/modernizr") %>
     </asp:PlaceHolder>
 
     <webopt:bundlereference runat="server" path="~/Content/css" />
+    <link href="~/Content/nihoncloud.css" rel="stylesheet" />
     <link href="~/favicon.ico" rel="shortcut icon" type="image/x-icon" />
 
 </head>
@@ -37,21 +38,27 @@
             </Scripts>
         </asp:ScriptManager>
 
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-dark bg-dark">
+        <nav class="navbar navbar-expand-sm nc-navbar">
             <div class="container">
-                <a class="navbar-brand" runat="server" href="~/">Application name</a>
+                <a class="navbar-brand" runat="server" href="~/"><span class="nc-logo" aria-hidden="true">日</span>NihonCloud</a>
                 <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" title="Toggle navigation" aria-controls="navbarSupportedContent"
                     aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="collapse navbar-collapse d-sm-inline-flex justify-content-between">
-                    <ul class="nav navbar-nav navbar-nav me-auto">
+                    <ul class="nav navbar-nav me-auto">
                         <li class="nav-item"><a class="nav-link" runat="server" href="~/">Home</a></li>
+
+                        <asp:PlaceHolder ID="phGuestNav" runat="server">
+                            <li class="nav-item"><a class="nav-link" runat="server" href="~/Preview">Character Library Preview</a></li>
+                        </asp:PlaceHolder>
 
                         <asp:PlaceHolder ID="phMemberLinks" runat="server" Visible="false">
                             <li class="nav-item"><a class="nav-link" runat="server" href="~/Member/Dashboard">Dashboard</a></li>
+                            <li class="nav-item"><a class="nav-link" runat="server" href="~/Member/Library">Library</a></li>
                             <li class="nav-item"><a class="nav-link" runat="server" href="~/Member/Writing">Writing</a></li>
-                            <%-- Teammates: add Library, Quiz, Flashcards, Forum links here --%>
+                            <li class="nav-item"><a class="nav-link" runat="server" href="~/Member/Quiz">Quiz</a></li>
+                            <%-- Teammates: add Flashcards, Forum links here --%>
                         </asp:PlaceHolder>
 
                         <asp:PlaceHolder ID="phAdminLinks" runat="server" Visible="false">
@@ -59,10 +66,10 @@
                         </asp:PlaceHolder>
                     </ul>
 
-                    <ul class="nav navbar-nav navbar-nav">
+                    <ul class="nav navbar-nav align-items-sm-center">
                         <asp:PlaceHolder ID="phGuestLinks" runat="server">
+                            <li class="nav-item me-sm-2"><a class="btn btn-primary btn-sm" runat="server" href="~/Register">Register</a></li>
                             <li class="nav-item"><a class="nav-link" runat="server" href="~/Login">Log in</a></li>
-                            <li class="nav-item"><a class="nav-link" runat="server" href="~/Register">Register</a></li>
                         </asp:PlaceHolder>
 
                         <asp:PlaceHolder ID="phUserLinks" runat="server" Visible="false">
@@ -81,7 +88,8 @@
             </asp:ContentPlaceHolder>
             <hr />
             <footer>
-                <p>&copy; <%: DateTime.Now.Year %> - My ASP.NET Application</p>
+                <p class="small text-muted mb-1">&copy; <%: DateTime.Now.Year %> NihonCloud</p>
+                <p class="small text-muted">Kanji data and audio: Kanji alive (CC BY 4.0). Stroke order: Hanzi Writer, animCJK, Make Me a Hanzi.</p>
             </footer>
         </div>
     </form>

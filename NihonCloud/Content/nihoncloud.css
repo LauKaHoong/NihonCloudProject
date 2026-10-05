@@ -1,0 +1,130 @@
+﻿/* NihonCloud theme. Change the colours in this first block and the whole site follows. */
+:root {
+    --nc-primary: #534AB7; /* buttons, links, active items */
+    --nc-primary-hover: #3C3489;
+    --nc-accent: #993C1D; /* small highlights only */
+    --nc-bg: #FBF9F4; /* page background */
+    --nc-surface: #FFFFFF; /* navbar and cards */
+    --nc-text: #2C2C2A;
+    --nc-muted: #5F5E5A;
+    --nc-border: #E4E0D6;
+    /* Bootstrap reads these. If you change --nc-primary, change --bs-primary-rgb to its R, G, B too. */
+    --bs-primary: #534AB7;
+    --bs-primary-rgb: 83, 74, 183;
+    --bs-body-bg: #FBF9F4;
+    --bs-body-color: #2C2C2A;
+    --bs-border-color: #E4E0D6;
+}
+
+/* Text: a Japanese-friendly font stack, so kanji don't look cramped */
+body {
+    background: var(--nc-bg);
+    color: var(--nc-text);
+    font-family: "Segoe UI", system-ui, -apple-system, "Yu Gothic UI", "Hiragino Sans", "Noto Sans JP", sans-serif;
+}
+
+[lang="ja"] {
+    font-family: "Yu Gothic", "Hiragino Sans", "Noto Sans JP", "Segoe UI", sans-serif;
+}
+
+.text-muted {
+    color: var(--nc-muted) !important;
+}
+
+/* Links */
+a:not(.btn):not(.nav-link):not(.page-link):not(.card):not(.navbar-brand) {
+    color: var(--nc-primary);
+}
+
+    a:not(.btn):not(.nav-link):not(.page-link):not(.card):not(.navbar-brand):hover {
+        color: var(--nc-primary-hover);
+    }
+
+/* Buttons */
+.btn-primary {
+    --bs-btn-bg: var(--nc-primary);
+    --bs-btn-border-color: var(--nc-primary);
+    --bs-btn-hover-bg: var(--nc-primary-hover);
+    --bs-btn-hover-border-color: var(--nc-primary-hover);
+    --bs-btn-active-bg: var(--nc-primary-hover);
+    --bs-btn-active-border-color: var(--nc-primary-hover);
+    --bs-btn-disabled-bg: var(--nc-primary);
+    --bs-btn-disabled-border-color: var(--nc-primary);
+}
+
+.btn-outline-primary {
+    --bs-btn-color: var(--nc-primary);
+    --bs-btn-border-color: var(--nc-primary);
+    --bs-btn-hover-bg: var(--nc-primary);
+    --bs-btn-hover-border-color: var(--nc-primary);
+    --bs-btn-active-bg: var(--nc-primary);
+    --bs-btn-active-border-color: var(--nc-primary);
+}
+
+.btn-link {
+    --bs-btn-color: var(--nc-primary);
+    --bs-btn-hover-color: var(--nc-primary-hover);
+}
+
+/* Cards, pills, pager, progress bar, form fields */
+.card {
+    --bs-card-bg: var(--nc-surface);
+    --bs-card-border-color: var(--nc-border);
+}
+
+.nav-pills .nav-link.active {
+    background-color: var(--nc-primary);
+    color: #fff;
+}
+
+.page-link {
+    color: var(--nc-primary);
+}
+
+.progress-bar {
+    background-color: var(--nc-primary);
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: var(--nc-primary);
+    box-shadow: 0 0 0 .2rem rgba(83, 74, 183, .25);
+}
+
+/* Keyboard focus is always visible (N9) */
+:focus-visible {
+    outline: 3px solid var(--nc-primary);
+    outline-offset: 2px;
+}
+
+/* Top bar */
+.nc-navbar {
+    background: var(--nc-surface);
+    border-bottom: 1px solid var(--nc-border);
+}
+
+    .nc-navbar .navbar-brand {
+        color: var(--nc-text);
+        font-weight: 500;
+    }
+
+    .nc-navbar .nav-link {
+        color: var(--nc-text);
+    }
+
+        .nc-navbar .nav-link:hover {
+            color: var(--nc-primary);
+        }
+
+.nc-logo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    margin-right: .5rem;
+    border-radius: 6px;
+    background: var(--nc-primary);
+    color: #fff;
+    font-size: 18px;
+    line-height: 1;
+}
