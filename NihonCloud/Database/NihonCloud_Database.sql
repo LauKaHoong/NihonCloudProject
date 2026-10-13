@@ -23,6 +23,8 @@ DROP PROCEDURE IF EXISTS sp_RecordQuizAttempt;
 DROP TABLE IF EXISTS QuizAttemptAnswers;
 DROP TABLE IF EXISTS QuizAttempts;
 DROP TABLE IF EXISTS QuizQuestions;
+DROP TABLE IF EXISTS QuizQuestionTypes;
+DROP TABLE IF EXISTS CharacterMastery;
 DROP TABLE IF EXISTS ForumReplies;
 DROP TABLE IF EXISTS ForumPosts;
 DROP TABLE IF EXISTS UserProgress;
@@ -44,7 +46,17 @@ CREATE TABLE Levels (
     Description  NVARCHAR(200) NULL,
     SortOrder    INT           NOT NULL,
     PassMark     INT           NOT NULL DEFAULT 80
-                 CONSTRAINT CK_Levels_PassMark CHECK (PassMark BETWEEN 0 AND 100)
+                 CONSTRAINT CK_Levels_PassMark CHECK (PassMark BETWEEN 0 AND 100),
+    QuestionCount INT          NOT NULL DEFAULT 10
+);
+
+CREATE TABLE QuizQuestionTypes (
+    TypeID          INT IDENTITY(1,1) PRIMARY KEY,
+    PromptTemplate  NVARCHAR(MAX)  NOT NULL,
+    PromptField     NVARCHAR(100)  NOT NULL,
+    AnswerField     NVARCHAR(100)  NOT NULL,
+    AppliesTo       NVARCHAR(100)  NOT NULL,
+    IsEnabled       BIT            NOT NULL DEFAULT 1
 );
 
 CREATE TABLE Users (
@@ -97,6 +109,17 @@ CREATE TABLE CharacterExamples (
 );
 CREATE INDEX IX_Examples_Character ON CharacterExamples(CharacterID);
 
+-- Tracks character mastery and quiz performance per user
+CREATE TABLE CharacterMastery (
+    UserID           INT       NOT NULL CONSTRAINT FK_Mastery_Users REFERENCES Users(UserID) ON DELETE CASCADE,
+    CharacterID      INT       NOT NULL CONSTRAINT FK_Mastery_Characters REFERENCES Characters(CharacterID) ON DELETE CASCADE,
+    QuizSeen         INT       NOT NULL DEFAULT 0,
+    LastQuizCorrect  BIT       NULL,
+    MasteredAt       DATETIME2 NULL,
+    CONSTRAINT PK_CharacterMastery PRIMARY KEY (UserID, CharacterID)
+);
+CREATE INDEX IX_Mastery_Character ON CharacterMastery(CharacterID);
+
 -- Characters a member has marked as learned (drives "completed characters")
 CREATE TABLE UserProgress (
     UserID       INT       NOT NULL CONSTRAINT FK_Progress_Users REFERENCES Users(UserID) ON DELETE CASCADE,
@@ -128,7 +151,10 @@ CREATE TABLE QuizAttempts (
     Score           INT       NOT NULL,
     TotalQuestions  INT       NOT NULL CONSTRAINT CK_Attempts_Total CHECK (TotalQuestions > 0),
     Percentage      AS CAST(Score * 100.0 / TotalQuestions AS DECIMAL(5,2)) PERSISTED,
+    Status          NVARCHAR(20) NOT NULL DEFAULT 'Completed' 
+                    CONSTRAINT CK_Attempts_Status CHECK (Status IN ('InProgress', 'Completed', 'Abandoned')),
     AttemptedAt     DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
+    CompletedAt     DATETIME2 NULL,
     CONSTRAINT CK_Attempts_Score CHECK (Score BETWEEN 0 AND TotalQuestions)
 );
 CREATE INDEX IX_Attempts_User ON QuizAttempts(UserID, AttemptedAt DESC);
@@ -11054,18 +11080,24 @@ SELECT  u.UserID,
         l.LevelName,
         l.SortOrder,
         l.PassMark,
-        (SELECT COUNT(*) FROM Characters c WHERE c.LevelID = l.LevelID) AS TotalCharacters,
-        (SELECT COUNT(*) FROM UserProgress p
-            JOIN Characters c ON c.CharacterID = p.CharacterID
-          WHERE p.UserID = u.UserID AND c.LevelID = l.LevelID)           AS CompletedCharacters,
-        (SELECT MAX(a.Percentage) FROM QuizAttempts a
-          WHERE a.UserID = u.UserID AND a.LevelID = l.LevelID)           AS BestQuizPercentage,
-        (SELECT COUNT(*) FROM QuizAttempts a
-          WHERE a.UserID = u.UserID AND a.LevelID = l.LevelID)           AS QuizAttemptCount,
-        CASE WHEN l.SortOrder <= cur.SortOrder THEN 1 ELSE 0 END          AS IsUnlocked
+        tc.TotalCharacters,
+        mc.MasteredCharacters,
+        ISNULL(tc.TotalCharacters, 0) - ISNULL(mc.MasteredCharacters, 0) AS WeakCharacters,
+        tc.TotalCharacters AS SeenCharacters,
+        bq.BestQuizPercentage,
+        qa.QuizAttemptCount,
+        CASE WHEN l.SortOrder <= cur.SortOrder THEN 1 ELSE 0 END AS IsUnlocked
 FROM    Users u
 CROSS JOIN Levels l
-JOIN    Levels cur ON cur.LevelID = u.CurrentLevelID;
+JOIN    Levels cur ON cur.LevelID = u.CurrentLevelID
+OUTER APPLY (SELECT COUNT(*) AS TotalCharacters FROM Characters c WHERE c.LevelID = l.LevelID) tc
+OUTER APPLY (SELECT COUNT(*) AS MasteredCharacters FROM UserProgress p
+             JOIN Characters c ON c.CharacterID = p.CharacterID
+             WHERE p.UserID = u.UserID AND c.LevelID = l.LevelID) mc
+OUTER APPLY (SELECT MAX(a.Percentage) AS BestQuizPercentage FROM QuizAttempts a
+             WHERE a.UserID = u.UserID AND a.LevelID = l.LevelID) bq
+OUTER APPLY (SELECT COUNT(*) AS QuizAttemptCount FROM QuizAttempts a
+             WHERE a.UserID = u.UserID AND a.LevelID = l.LevelID) qa;
 GO
 
 -- Saves a quiz result and unlocks the next level when the pass mark is reached.
@@ -11118,6 +11150,37 @@ BEGIN
         DELETE FROM ForumReplies WHERE UserID = @UserID;
         DELETE FROM Users        WHERE UserID = @UserID;
     COMMIT TRANSACTION;
+END
+GO
+
+/* ============================================================
+   DEFAULT DATA: Create admin user and first level
+   ============================================================ */
+
+-- Create first level if it doesn't exist
+IF NOT EXISTS (SELECT 1 FROM Levels WHERE LevelID = 1)
+BEGIN
+    INSERT INTO Levels (LevelID, LevelName, Description, SortOrder, PassMark, QuestionCount)
+    VALUES (1, N'Hiragana', N'Learn Hiragana script', 1, 80, 10);
+END
+GO
+
+-- Create default admin user
+-- Username: admin
+-- Password: admin123
+IF NOT EXISTS (SELECT 1 FROM Users WHERE Username = 'admin')
+BEGIN
+    INSERT INTO Users (FullName, Username, Email, PasswordHash, Role, CurrentLevelID, IsActive)
+    VALUES (
+        N'Administrator',
+        'admin',
+        'admin@example.com',
+        'AQAAAAEAyqAAACN/uQ6r8VKT0QZpSVdkR3K7X17KMWW8bQTqN9cGJtj8yKS0bHxzQ/lEyAjMBwh8Bg==',
+        'Admin',
+        1,
+        1
+    );
+    PRINT 'Admin user created: username=admin, password=admin123';
 END
 GO
 

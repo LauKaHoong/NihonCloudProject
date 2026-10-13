@@ -18,6 +18,7 @@ namespace NihonCloud
             using (var connection = new SqlConnection(ConnectionString))
             using (var command = new SqlCommand(sql, connection))
             {
+                command.CommandTimeout = 120;  // 2 minutes timeout
                 command.Parameters.AddRange(parameters);
                 var table = new DataTable();
                 new SqlDataAdapter(command).Fill(table);   // opens and closes the connection itself
@@ -32,6 +33,7 @@ namespace NihonCloud
             using (var connection = new SqlConnection(ConnectionString))
             using (var command = new SqlCommand(sql, connection))
             {
+                command.CommandTimeout = 120;  // 2 minutes timeout
                 command.Parameters.AddRange(parameters);
                 connection.Open();
                 return command.ExecuteScalar();
@@ -44,6 +46,7 @@ namespace NihonCloud
             using (var connection = new SqlConnection(ConnectionString))
             using (var command = new SqlCommand(sql, connection))
             {
+                command.CommandTimeout = 120;  // 2 minutes timeout
                 command.Parameters.AddRange(parameters);
                 connection.Open();
                 return command.ExecuteNonQuery();
