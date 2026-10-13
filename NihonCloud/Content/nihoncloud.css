@@ -1,4 +1,4 @@
-﻿/* NihonCloud theme. Change the colours in this first block and the whole site follows. */
+/* NihonCloud theme. Change the colours in this first block and the whole site follows. */
 :root {
     --nc-primary: #534AB7; /* buttons, links, active items */
     --nc-primary-hover: #3C3489;
@@ -31,12 +31,13 @@ body {
     color: var(--nc-muted) !important;
 }
 
-/* Links */
-a:not(.btn):not(.nav-link):not(.page-link):not(.card):not(.navbar-brand) {
+/* Links. :where() keeps this rule's weight at zero, so any component's own link colour
+   (buttons, tiles, the landing page) wins without needing !important. */
+a:where(:not(.btn):not(.nav-link):not(.page-link):not(.card):not(.navbar-brand)) {
     color: var(--nc-primary);
 }
 
-    a:not(.btn):not(.nav-link):not(.page-link):not(.card):not(.navbar-brand):hover {
+    a:where(:not(.btn):not(.nav-link):not(.page-link):not(.card):not(.navbar-brand)):hover {
         color: var(--nc-primary-hover);
     }
 
@@ -115,6 +116,14 @@ a:not(.btn):not(.nav-link):not(.page-link):not(.card):not(.navbar-brand) {
             color: var(--nc-primary);
         }
 
+/* The highlighted Register button in the top bar */
+.nc-navbar .nc-register {
+    padding: .4rem 1.1rem;
+    border-radius: 999px;
+    font-weight: 700;
+    box-shadow: 0 8px 16px -10px rgba(83, 74, 183, .9);
+}
+
 .nc-logo {
     display: inline-flex;
     align-items: center;
@@ -127,4 +136,11 @@ a:not(.btn):not(.nav-link):not(.page-link):not(.card):not(.navbar-brand) {
     color: #fff;
     font-size: 18px;
     line-height: 1;
+}
+
+/* Footer (the data credits live here, so keep it on every page) */
+.nc-footer {
+    margin-top: 2rem;
+    padding: 1.25rem 0 1.75rem;
+    border-top: 1px solid var(--nc-border);
 }

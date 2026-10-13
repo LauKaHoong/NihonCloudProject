@@ -16,6 +16,9 @@
     <link href="~/Content/nihoncloud.css" rel="stylesheet" />
     <link href="~/favicon.ico" rel="shortcut icon" type="image/x-icon" />
 
+    <%-- Pages can add their own stylesheet here (the landing page does) --%>
+    <asp:ContentPlaceHolder ID="HeadContent" runat="server">
+    </asp:ContentPlaceHolder>
 </head>
 <body>
     <form runat="server">
@@ -40,6 +43,7 @@
 
         <nav class="navbar navbar-expand-sm nc-navbar">
             <div class="container">
+                <%-- The logo is the way home, so there is no separate Home link --%>
                 <a class="navbar-brand" runat="server" href="~/"><span class="nc-logo" aria-hidden="true">日</span>NihonCloud</a>
                 <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" title="Toggle navigation" aria-controls="navbarSupportedContent"
                     aria-expanded="false" aria-label="Toggle navigation">
@@ -47,12 +51,6 @@
                 </button>
                 <div class="collapse navbar-collapse d-sm-inline-flex justify-content-between">
                     <ul class="nav navbar-nav me-auto">
-                        <li class="nav-item"><a class="nav-link" runat="server" href="~/">Home</a></li>
-
-                        <asp:PlaceHolder ID="phGuestNav" runat="server">
-                            <li class="nav-item"><a class="nav-link" runat="server" href="~/Preview">Character Library Preview</a></li>
-                        </asp:PlaceHolder>
-
                         <asp:PlaceHolder ID="phMemberLinks" runat="server" Visible="false">
                             <li class="nav-item"><a class="nav-link" runat="server" href="~/Member/Dashboard">Dashboard</a></li>
                             <li class="nav-item"><a class="nav-link" runat="server" href="~/Member/Library">Library</a></li>
@@ -68,8 +66,9 @@
 
                     <ul class="nav navbar-nav align-items-sm-center">
                         <asp:PlaceHolder ID="phGuestLinks" runat="server">
-                            <li class="nav-item me-sm-2"><a class="btn btn-primary btn-sm" runat="server" href="~/Register">Register</a></li>
+                            <li class="nav-item"><a class="nav-link" runat="server" href="~/Preview">Preview library</a></li>
                             <li class="nav-item"><a class="nav-link" runat="server" href="~/Login">Log in</a></li>
+                            <li class="nav-item ms-sm-2"><a class="btn btn-primary btn-sm nc-register" runat="server" href="~/Register">Register</a></li>
                         </asp:PlaceHolder>
 
                         <asp:PlaceHolder ID="phUserLinks" runat="server" Visible="false">
@@ -83,11 +82,15 @@
                 </div>
             </div>
         </nav>
+
+        <%-- Full-width area: used by the landing page for edge-to-edge bands. Empty on every other page. --%>
+        <asp:ContentPlaceHolder ID="FullWidth" runat="server">
+        </asp:ContentPlaceHolder>
+
         <div class="container body-content">
             <asp:ContentPlaceHolder ID="MainContent" runat="server">
             </asp:ContentPlaceHolder>
-            <hr />
-            <footer>
+            <footer class="nc-footer">
                 <p class="small text-muted mb-1">&copy; <%: DateTime.Now.Year %> NihonCloud</p>
                 <p class="small text-muted">Kanji data and audio: Kanji alive (CC BY 4.0). Stroke order: Hanzi Writer, animCJK, Make Me a Hanzi.</p>
             </footer>

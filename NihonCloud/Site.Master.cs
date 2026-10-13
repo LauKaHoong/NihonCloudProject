@@ -14,7 +14,6 @@ namespace NihonCloud
         {
             bool loggedIn = CurrentUser.IsLoggedIn;
             phGuestLinks.Visible = !loggedIn;
-            phGuestNav.Visible = !loggedIn;
             phUserLinks.Visible = loggedIn;
             phMemberLinks.Visible = loggedIn;
             phAdminLinks.Visible = CurrentUser.IsAdmin;
