@@ -10,10 +10,15 @@
    Kanji data and audio: Kanji alive (https://kanjialive.com), CC BY 4.0
    ============================================================ */
 
+SET QUOTED_IDENTIFIER ON;
+GO
+
 IF DB_ID(N'NihonCloud') IS NULL
     CREATE DATABASE NihonCloud;
 GO
 USE NihonCloud;
+GO
+SET QUOTED_IDENTIFIER ON;
 GO
 
 /* ---------- clean up (reverse dependency order) ---------- */
