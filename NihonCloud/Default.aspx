@@ -208,6 +208,8 @@ h2.lp-h { font-size: clamp(1.9rem, 3.6vw, 2.7rem); margin: 0 0 1rem; }
 .lp-tile:hover { transform: translateY(-3px); border-color: var(--lp-accent); box-shadow: 0 6px 0 var(--lp-accent); color: var(--lp-ink); text-decoration: none; }
 .lp-tile-sym { font-family: var(--lp-head); font-size: 2.7rem; line-height: 1; }
 .lp-tile-hint { font-size: .82rem; color: var(--lp-muted); line-height: 1.25; }
+.lp-tile.is-open { cursor: default; }
+.lp-tile.is-open:hover { transform: none; border-color: #CFC8E8; box-shadow: 0 3px 0 #CFC8E8; }
 .lp-tile.is-locked { background: transparent; border-style: dashed; box-shadow: none; }
 .lp-tile.is-locked:hover { box-shadow: none; transform: translateY(-2px); }
 .lp-lock { color: #8B84C9; }
@@ -273,7 +275,7 @@ h2.lp-h { font-size: clamp(1.9rem, 3.6vw, 2.7rem); margin: 0 0 1rem; }
                         <a runat="server" href="~/Login" class="lp-btn lp-btn-ghost">Log in</a>
                     </div>
                     <div id="divHeroMember" runat="server" visible="false" class="lp-actions">
-                        <a runat="server" href="~/Member/Dashboard" class="lp-btn lp-btn-primary">Go to your dashboard</a>
+                        <a runat="server" href="~/Member/Practice" class="lp-btn lp-btn-primary">Go to Practice</a>
                     </div>
                 </div>
 
@@ -409,7 +411,6 @@ h2.lp-h { font-size: clamp(1.9rem, 3.6vw, 2.7rem); margin: 0 0 1rem; }
             <div class="lp-block">
                 <asp:Literal ID="litTiles" runat="server" />
             </div>
-            <p class="mt-3"><a runat="server" href="~/Preview" class="lp-link">See the full preview &rarr;</a></p>
         </div>
     </section>
 
@@ -429,7 +430,7 @@ h2.lp-h { font-size: clamp(1.9rem, 3.6vw, 2.7rem); margin: 0 0 1rem; }
                 <a runat="server" href="~/Login" class="lp-link-light">I already have an account</a>
             </div>
             <div id="divCloseMember" runat="server" visible="false" class="lp-actions lp-actions-center">
-                <a runat="server" href="~/Member/Dashboard" class="lp-btn lp-btn-light">Go to your dashboard</a>
+                <a runat="server" href="~/Member/Practice" class="lp-btn lp-btn-light">Go to Practice</a>
             </div>
         </div>
     </section>
@@ -438,5 +439,8 @@ h2.lp-h { font-size: clamp(1.9rem, 3.6vw, 2.7rem); margin: 0 0 1rem; }
     <script src='<%= ResolveUrl("~/Scripts/hanzi-writer.min.js") %>'></script>
     <script src='<%= ResolveUrl("~/Scripts/landing.js") %>'></script>
 </asp:Content>
+
+
+
 
 

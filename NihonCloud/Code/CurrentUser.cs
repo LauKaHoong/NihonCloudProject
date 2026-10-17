@@ -3,8 +3,6 @@ using System.Web.SessionState;
 
 namespace NihonCloud
 {
-    // The logged-in user, stored in Session. Any page or the master page can ask:
-    //   if (CurrentUser.IsLoggedIn) ...   CurrentUser.UserId   CurrentUser.IsAdmin
     public static class CurrentUser
     {
         private static HttpSessionState Session => HttpContext.Current.Session;
@@ -16,8 +14,7 @@ namespace NihonCloud
         public static string Role => (string)Session["Role"];
         public static bool IsAdmin => IsLoggedIn && Role == "Admin";
 
-        // Where each role lands after logging in
-        public static string HomeUrl => IsAdmin ? "~/Admin/Dashboard" : "~/Member/Dashboard";
+        public static string HomeUrl => IsAdmin ? "~/Admin/Dashboard" : "~/Member/Practice";
 
         public static void SignIn(int userId, string username, string fullName, string role)
         {

@@ -52,10 +52,11 @@
                 <div class="collapse navbar-collapse d-sm-inline-flex justify-content-between">
                     <ul class="nav navbar-nav me-auto">
                         <asp:PlaceHolder ID="phMemberLinks" runat="server" Visible="false">
-                            <li class="nav-item"><a class="nav-link" runat="server" href="~/Member/Dashboard">Dashboard</a></li>
+                            <li class="nav-item"><a class="nav-link" runat="server" href="~/Member/Practice">Practice</a></li>
                             <li class="nav-item"><a class="nav-link" runat="server" href="~/Member/Library">Library</a></li>
                             <li class="nav-item"><a class="nav-link" runat="server" href="~/Member/Writing">Writing</a></li>
                             <li class="nav-item"><a class="nav-link" runat="server" href="~/Member/Quiz">Quiz</a></li>
+                            <li class="nav-item"><a class="nav-link" runat="server" href="~/Member/Dashboard">Progress</a></li>
                             <%-- Teammates: add Flashcards, Forum links here --%>
                         </asp:PlaceHolder>
 
@@ -66,7 +67,6 @@
 
                     <ul class="nav navbar-nav align-items-sm-center">
                         <asp:PlaceHolder ID="phGuestLinks" runat="server">
-                            <li class="nav-item"><a class="nav-link" runat="server" href="~/Preview">Preview library</a></li>
                             <li class="nav-item"><a class="nav-link" runat="server" href="~/Login">Log in</a></li>
                             <li class="nav-item ms-sm-2"><a class="btn btn-primary btn-sm nc-register" runat="server" href="~/Register">Register</a></li>
                         </asp:PlaceHolder>

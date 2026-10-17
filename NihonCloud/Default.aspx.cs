@@ -145,32 +145,21 @@ namespace NihonCloud
 
             foreach (LandingChar c in open)
             {
-                string url = ResolveUrl("~/Preview") + "?c=" + HttpUtility.UrlEncode(c.Symbol);
                 string hint = c.Type == "Kanji" ? (c.Meaning ?? c.Reading) : c.Reading;
-                sb.Append("<li><a class=\"lp-tile\" href=\"" + HttpUtility.HtmlAttributeEncode(url) + "\">" +
+                sb.Append("<li><div class=\"lp-tile is-open\">" +
                           "<span class=\"lp-tile-sym\" lang=\"ja\">" + HttpUtility.HtmlEncode(c.Symbol) + "</span>" +
-                          "<span class=\"lp-tile-hint\">" + HttpUtility.HtmlEncode(hint) + "</span></a></li>");
-            }
-
-            // The rest are shown as locked tiles. They deliberately do not show the character (G2: guests see only the preview set);
-            // each carries the name of a level that still has locked content.
-            string registerUrl = HttpUtility.HtmlAttributeEncode(ResolveUrl("~/Register"));
-            for (int i = 1; i < d.Levels.Count && i <= 4; i++)
-            {
-                sb.Append("<li><a class=\"lp-tile is-locked\" href=\"" + registerUrl + "\">" +
-                          LockIcon() +
-                          "<span class=\"lp-tile-hint\">" + HttpUtility.HtmlEncode(d.Levels[i].Name) + "</span>" +
-                          "<span class=\"visually-hidden\">Locked. Register to unlock.</span></a></li>");
-            }
-
-            if (d.LockedCount > 0)
-            {
-                sb.Append("<li><a class=\"lp-tile is-locked is-more\" href=\"" + registerUrl + "\">" +
-                          "<span class=\"lp-tile-more\">+" + d.LockedCount.ToString("N0") + "</span>" +
-                          "<span class=\"lp-tile-hint\">more. Register free</span></a></li>");
+                          "<span class=\"lp-tile-hint\">" + HttpUtility.HtmlEncode(hint) + "</span></div></li>");
             }
 
             sb.Append("</ul>");
+
+            // One button for the whole library (the locked levels are not listed one by one)
+            string registerUrl = HttpUtility.HtmlAttributeEncode(ResolveUrl("~/Register"));
+            string label = d.LockedCount > 0
+                ? "Register free to unlock " + d.LockedCount.ToString("N0") + " more characters"
+                : "Register free";
+            sb.Append("<p class=\"mt-4\"><a class=\"lp-btn lp-btn-primary\" href=\"" + registerUrl + "\">" +
+                      HttpUtility.HtmlEncode(label) + "</a></p>");
             litTiles.Text = sb.ToString();
         }
 

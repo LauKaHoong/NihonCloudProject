@@ -63,7 +63,7 @@ namespace NihonCloud.Member
         {
             DataTable found = Db.Query(@"
                 SELECT c.CharacterID, c.LevelID, c.CharType, c.Symbol, c.Romaji, c.Meaning,
-                       c.Kunyomi, c.KunyomiRomaji, c.Onyomi, c.OnyomiRomaji, c.StrokeCount, c.SortOrder,
+                       c.Kunyomi, c.KunyomiRomaji, c.Onyomi, c.OnyomiRomaji, c.StrokeCount, c.SortOrder, c.AudioPath,
                        l.LevelName
                 FROM Characters c JOIN Levels l ON l.LevelID = c.LevelID
                 WHERE c.CharacterID = @id", Db.P("@id", characterId));
@@ -95,12 +95,15 @@ namespace NihonCloud.Member
                 reading = readings.Split('、')[0].Trim();
             }
 
-            ShowExample(characterId, symbol);
+            string audioUrl = AudioFile.UrlOrNull(c["AudioPath"]);   // null for kana, or when the mp3 is not on this copy of the site
+
+            ShowExamples(characterId, symbol);
             SetNeighbour(lnkPrevious, levelId, (int)c["SortOrder"], "<", "DESC");
             SetNeighbour(lnkNext, levelId, (int)c["SortOrder"], ">", "ASC");
 
             litScriptData.Text = "<script>var writing = { symbol: \"" + HttpUtility.JavaScriptStringEncode(symbol) +
-                                 "\", reading: \"" + HttpUtility.JavaScriptStringEncode(reading) + "\" };</script>";
+                                 "\", reading: \"" + HttpUtility.JavaScriptStringEncode(reading) +
+                                 "\", audio: " + (audioUrl == null ? "null" : "\"" + HttpUtility.JavaScriptStringEncode(audioUrl) + "\"") + " };</script>";
             mvWriting.ActiveViewIndex = 1;
         }
 
@@ -114,20 +117,40 @@ namespace NihonCloud.Member
             return html;
         }
 
-        // First example word, with this character highlighted
-        private void ShowExample(int characterId, string symbol)
+        // Up to five example words, this character highlighted, each with a speaker button.
+        // The button plays the recording when the file exists, otherwise the browser says the reading.
+        private void ShowExamples(int characterId, string symbol)
         {
-            DataTable example = Db.Query(@"
-                SELECT TOP 1 Word, Reading, Meaning FROM CharacterExamples
+            DataTable examples = Db.Query(@"
+                SELECT TOP 5 Word, Reading, Meaning, AudioPath FROM CharacterExamples
                 WHERE CharacterID = @id ORDER BY SortOrder", Db.P("@id", characterId));
 
-            if (example.Rows.Count == 0) { pnlExample.Visible = false; return; }
+            if (examples.Rows.Count == 0) { pnlExample.Visible = false; return; }
 
-            DataRow ex = example.Rows[0];
-            string wordHtml = Server.HtmlEncode((string)ex["Word"])
-                .Replace(Server.HtmlEncode(symbol), "<span class=\"text-primary fw-bold\">" + Server.HtmlEncode(symbol) + "</span>");
-            litExampleWord.Text = wordHtml;
-            litExampleMeaning.Text = Server.HtmlEncode($"{ex["Reading"]} · {ex["Meaning"]}");
+            string encodedSymbol = Server.HtmlEncode(symbol);
+            var html = new System.Text.StringBuilder();
+            foreach (DataRow ex in examples.Rows)
+            {
+                string word = (string)ex["Word"];
+                string reading = ex["Reading"] == DBNull.Value ? "" : (string)ex["Reading"];
+                string wordHtml = Server.HtmlEncode(word)
+                    .Replace(encodedSymbol, "<span class=\"text-primary fw-bold\">" + encodedSymbol + "</span>");
+                string detail = reading.Length > 0 ? reading + " \u00B7 " + ex["Meaning"] : Convert.ToString(ex["Meaning"]);
+                string url = AudioFile.UrlOrNull(ex["AudioPath"]);
+
+                html.Append("<li class=\"d-flex align-items-center gap-2 py-2 border-top\">");
+                html.Append("<div class=\"flex-grow-1\"><div class=\"fs-4\" lang=\"ja\">" + wordHtml + "</div>");
+                html.Append("<div class=\"small\">" + Server.HtmlEncode(detail) + "</div></div>");
+                html.Append("<button type=\"button\" class=\"btn btn-outline-primary btn-sm flex-shrink-0\"" +
+                            (url != null ? " data-audio=\"" + Server.HtmlEncode(url) + "\"" : "") +
+                            " data-say=\"" + Server.HtmlEncode(reading.Length > 0 ? reading : word) + "\"" +
+                            " aria-label=\"Hear " + Server.HtmlEncode(word) + "\">" +
+                            "<svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" aria-hidden=\"true\" focusable=\"false\">" +
+                            "<path d=\"M4 9v6h4l5 4V5L8 9H4z\" fill=\"currentColor\"/>" +
+                            "<path d=\"M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg></button>");
+                html.Append("</li>");
+            }
+            litExamples.Text = html.ToString();
         }
 
         // Previous / next character in the same level

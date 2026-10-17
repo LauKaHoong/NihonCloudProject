@@ -114,22 +114,13 @@ namespace NihonCloud.Member
         protected global::System.Web.UI.WebControls.Panel pnlExample;
 
         /// <summary>
-        /// litExampleWord control.
+        /// litExamples control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Literal litExampleWord;
-
-        /// <summary>
-        /// litExampleMeaning control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Literal litExampleMeaning;
+        protected global::System.Web.UI.WebControls.Literal litExamples;
 
         /// <summary>
         /// lnkPrevious control.

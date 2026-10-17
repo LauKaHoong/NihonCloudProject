@@ -16,6 +16,7 @@ CREATE TABLE [dbo].[Levels](
 	[SortOrder] [int] NOT NULL,
 	[PassMark] [int] NOT NULL,
 	[QuestionCount] [int] NOT NULL,
+	[UnlockCoverage] [int] NOT NULL DEFAULT ((50)),
 PRIMARY KEY CLUSTERED 
 (
 	[LevelID] ASC
@@ -38,6 +39,7 @@ CREATE TABLE [dbo].[Users](
 	[IsActive] [bit] NOT NULL,
 	[CreatedAt] [datetime2](7) NOT NULL,
 	[LastLoginAt] [datetime2](7) NULL,
+	[DailyCardGoal] [int] NOT NULL DEFAULT ((10)) CHECK ([DailyCardGoal] IN (10, 15, 20)),
 PRIMARY KEY CLUSTERED 
 (
 	[UserID] ASC
@@ -93,6 +95,7 @@ CREATE TABLE [dbo].[CharacterMastery](
 	[CardRepetitions] [int] NOT NULL,
 	[CardLapses] [int] NOT NULL,
 	[LastReviewedAt] [datetime2](7) NULL,
+	[Strength] [int] NOT NULL,
  CONSTRAINT [PK_CharacterMastery] PRIMARY KEY CLUSTERED 
 (
 	[UserID] ASC,
@@ -136,6 +139,7 @@ GO
 --   mastered = last quiz answer correct AND (3+ correct answers OR written from memory)
 --   weak     = last quiz answer wrong
 --   seen     = quizzed, written or reviewed at least once
+--   strong   = stored strength 3 or more (this is what unlocks the next level)
 CREATE VIEW [dbo].[vw_UserLevelProgress] AS
 SELECT  u.UserID,
         l.LevelID,
@@ -143,6 +147,7 @@ SELECT  u.UserID,
         l.SortOrder,
         l.PassMark,
         l.QuestionCount,
+        l.UnlockCoverage,
         (SELECT COUNT(*) FROM Characters c WHERE c.LevelID = l.LevelID)            AS TotalCharacters,
         (SELECT COUNT(*) FROM CharacterMastery m
             JOIN Characters c ON c.CharacterID = m.CharacterID
@@ -163,7 +168,11 @@ SELECT  u.UserID,
         (SELECT COUNT(*) FROM QuizAttempts a
           WHERE a.UserID = u.UserID AND a.LevelID = l.LevelID
             AND a.Status = 'Completed')                                              AS QuizAttemptCount,
-        CASE WHEN l.SortOrder <= cur.SortOrder THEN 1 ELSE 0 END                     AS IsUnlocked
+        CASE WHEN l.SortOrder <= cur.SortOrder THEN 1 ELSE 0 END                     AS IsUnlocked,
+        (SELECT COUNT(*) FROM CharacterMastery m
+            JOIN Characters c ON c.CharacterID = m.CharacterID
+          WHERE m.UserID = u.UserID AND c.LevelID = l.LevelID
+            AND m.Strength >= 3)                                                     AS StrongCharacters
 FROM    Users u
 CROSS JOIN Levels l
 JOIN    Levels cur ON cur.LevelID = u.CurrentLevelID;
@@ -10153,12 +10162,12 @@ SET IDENTITY_INSERT [dbo].[Characters] OFF
 GO
 INSERT [dbo].[Levels] ([LevelID], [LevelName], [Description], [SortOrder], [PassMark], [QuestionCount]) VALUES (1, N'Hiragana', N'The 46 basic hiragana', 1, 80, 10)
 INSERT [dbo].[Levels] ([LevelID], [LevelName], [Description], [SortOrder], [PassMark], [QuestionCount]) VALUES (2, N'Katakana', N'The 46 basic katakana', 2, 80, 10)
-INSERT [dbo].[Levels] ([LevelID], [LevelName], [Description], [SortOrder], [PassMark], [QuestionCount]) VALUES (3, N'Kanji Grade 1', N'80 kanji taught in Japanese grade 1', 3, 80, 25)
-INSERT [dbo].[Levels] ([LevelID], [LevelName], [Description], [SortOrder], [PassMark], [QuestionCount]) VALUES (4, N'Kanji Grade 2', N'160 kanji taught in Japanese grade 2', 4, 80, 25)
-INSERT [dbo].[Levels] ([LevelID], [LevelName], [Description], [SortOrder], [PassMark], [QuestionCount]) VALUES (5, N'Kanji Grade 3', N'200 kanji taught in Japanese grade 3', 5, 80, 25)
-INSERT [dbo].[Levels] ([LevelID], [LevelName], [Description], [SortOrder], [PassMark], [QuestionCount]) VALUES (6, N'Kanji Grade 4', N'200 kanji taught in Japanese grade 4', 6, 80, 25)
-INSERT [dbo].[Levels] ([LevelID], [LevelName], [Description], [SortOrder], [PassMark], [QuestionCount]) VALUES (7, N'Kanji Grade 5', N'185 kanji taught in Japanese grade 5', 7, 80, 25)
-INSERT [dbo].[Levels] ([LevelID], [LevelName], [Description], [SortOrder], [PassMark], [QuestionCount]) VALUES (8, N'Kanji Grade 6', N'181 kanji taught in Japanese grade 6', 8, 80, 25)
+INSERT [dbo].[Levels] ([LevelID], [LevelName], [Description], [SortOrder], [PassMark], [QuestionCount]) VALUES (3, N'Kanji Grade 1', N'80 kanji taught in Japanese grade 1', 3, 80, 20)
+INSERT [dbo].[Levels] ([LevelID], [LevelName], [Description], [SortOrder], [PassMark], [QuestionCount]) VALUES (4, N'Kanji Grade 2', N'160 kanji taught in Japanese grade 2', 4, 80, 20)
+INSERT [dbo].[Levels] ([LevelID], [LevelName], [Description], [SortOrder], [PassMark], [QuestionCount]) VALUES (5, N'Kanji Grade 3', N'200 kanji taught in Japanese grade 3', 5, 80, 20)
+INSERT [dbo].[Levels] ([LevelID], [LevelName], [Description], [SortOrder], [PassMark], [QuestionCount]) VALUES (6, N'Kanji Grade 4', N'200 kanji taught in Japanese grade 4', 6, 80, 20)
+INSERT [dbo].[Levels] ([LevelID], [LevelName], [Description], [SortOrder], [PassMark], [QuestionCount]) VALUES (7, N'Kanji Grade 5', N'185 kanji taught in Japanese grade 5', 7, 80, 20)
+INSERT [dbo].[Levels] ([LevelID], [LevelName], [Description], [SortOrder], [PassMark], [QuestionCount]) VALUES (8, N'Kanji Grade 6', N'181 kanji taught in Japanese grade 6', 8, 80, 20)
 GO
 GO
 SET IDENTITY_INSERT [dbo].[QuizAttempts] ON 
@@ -10290,6 +10299,8 @@ ALTER TABLE [dbo].[CharacterExamples] ADD  DEFAULT ((0)) FOR [SortOrder]
 GO
 ALTER TABLE [dbo].[CharacterMastery] ADD  DEFAULT ((0)) FOR [QuizSeen]
 GO
+ALTER TABLE [dbo].[CharacterMastery] ADD  DEFAULT ((0)) FOR [Strength]
+GO
 ALTER TABLE [dbo].[CharacterMastery] ADD  DEFAULT ((0)) FOR [QuizCorrect]
 GO
 ALTER TABLE [dbo].[CharacterMastery] ADD  DEFAULT ((0)) FOR [WritingAttempts]
@@ -10351,6 +10362,11 @@ REFERENCES [dbo].[Characters] ([CharacterID])
 ON DELETE CASCADE
 GO
 ALTER TABLE [dbo].[CharacterMastery] CHECK CONSTRAINT [FK_Mastery_Characters]
+GO
+-- Strength: 0 = not answered yet, 1 (weak) to 5 (strong). Moves one step per answer.
+ALTER TABLE [dbo].[CharacterMastery]  WITH CHECK ADD  CONSTRAINT [CK_Mastery_Strength] CHECK  (([Strength]>=(0) AND [Strength]<=(5)))
+GO
+ALTER TABLE [dbo].[CharacterMastery] CHECK CONSTRAINT [CK_Mastery_Strength]
 GO
 ALTER TABLE [dbo].[CharacterMastery]  WITH CHECK ADD  CONSTRAINT [FK_Mastery_Users] FOREIGN KEY([UserID])
 REFERENCES [dbo].[Users] ([UserID])
@@ -10545,6 +10561,60 @@ ALTER TABLE [dbo].[Users]  WITH CHECK ADD  CONSTRAINT [CK_Users_Role] CHECK  (([
 GO
 ALTER TABLE [dbo].[Users] CHECK CONSTRAINT [CK_Users_Role]
 GO
+/* ============================================================
+   CHARACTER STRENGTH
+   Strength is stored per member and character (0 = not answered yet, 1 to 5).
+   Every answer moves it one step. Decay is worked out when it is read:
+   one point lost for every 3 days since the last answer, never below 2.
+   ============================================================ */
+CREATE FUNCTION [dbo].[fn_EffectiveStrength](@Strength INT, @LastQuizAt DATETIME2(7))
+RETURNS INT
+AS
+BEGIN
+    RETURN CASE
+        WHEN @Strength IS NULL OR @Strength <= 0 THEN 0
+        WHEN @Strength <= 2 OR @LastQuizAt IS NULL THEN @Strength
+        WHEN @Strength - DATEDIFF(HOUR, @LastQuizAt, SYSDATETIME()) / 72 < 2 THEN 2
+        ELSE @Strength - DATEDIFF(HOUR, @LastQuizAt, SYSDATETIME()) / 72
+    END;
+END
+GO
+-- Moves the member to the next level once enough of their CURRENT level is strong
+-- (stored strength 3 or more in at least UnlockCoverage percent of its characters).
+CREATE PROCEDURE [dbo].[sp_TryAdvanceLevel]
+    @UserID    INT,
+    @Advanced  BIT OUTPUT
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET @Advanced = 0;
+
+    DECLARE @CurrentID INT, @CurrentOrder INT, @Coverage INT, @Total INT, @Strong INT, @NextID INT;
+    SELECT @CurrentID = l.LevelID, @CurrentOrder = l.SortOrder, @Coverage = l.UnlockCoverage
+      FROM Users u JOIN Levels l ON l.LevelID = u.CurrentLevelID
+     WHERE u.UserID = @UserID;
+
+    IF @CurrentID IS NULL RETURN;
+
+    SELECT @Total = COUNT(*) FROM Characters WHERE LevelID = @CurrentID;
+    SELECT @Strong = COUNT(*)
+      FROM CharacterMastery m JOIN Characters c ON c.CharacterID = m.CharacterID
+     WHERE m.UserID = @UserID AND c.LevelID = @CurrentID AND m.Strength >= 3;
+
+    IF @Total > 0 AND @Strong * 100.0 >= @Coverage * @Total
+    BEGIN
+        SELECT TOP 1 @NextID = LevelID FROM Levels
+         WHERE SortOrder > @CurrentOrder ORDER BY SortOrder;
+
+        IF @NextID IS NOT NULL
+        BEGIN
+            UPDATE Users SET CurrentLevelID = @NextID
+             WHERE UserID = @UserID AND CurrentLevelID = @CurrentID;
+            IF @@ROWCOUNT = 1 SET @Advanced = 1;
+        END
+    END
+END
+GO
 /****** Object:  StoredProcedure [dbo].[sp_CompleteQuizAttempt]    Script Date: 13/10/2026 3:57:56 PM ******/
 SET ANSI_NULLS ON
 GO
@@ -10552,8 +10622,9 @@ SET QUOTED_IDENTIFIER ON
 GO
 
 -- Marks a submitted quiz. The API saves each SelectedOption first, then calls this.
---   1. marks every question, 2. stores the score, 3. updates each character's mastery,
---   4. moves the member up a level if this was a Level quiz of their CURRENT level and they passed.
+--   1. marks every question, 2. stores the score, 3. updates each character's mastery and strength,
+--   4. moves the member up a level when enough of their current level is strong (sp_TryAdvanceLevel).
+-- Passing a quiz is not required to level up; @LeveledUp only reports whether the member advanced.
 -- All or nothing: any error rolls the whole thing back.
 CREATE PROCEDURE [dbo].[sp_CompleteQuizAttempt]
     @AttemptID       INT,
@@ -10613,42 +10684,32 @@ BEGIN
          WHERE AttemptID = @AttemptID AND CharacterID IS NOT NULL
          GROUP BY CharacterID;
 
+        -- strength: starts from the member's current effective strength (2 if none yet),
+        -- then each right answer is +1 and each wrong answer -1, kept between 1 and 5
         UPDATE m
            SET QuizSeen = m.QuizSeen + p.Seen,
                QuizCorrect = m.QuizCorrect + p.Correct,
                LastQuizCorrect = p.LastCorrect,
-               LastQuizAt = SYSDATETIME()
+               LastQuizAt = SYSDATETIME(),
+               Strength = CASE WHEN b.NewStrength < 1 THEN 1 WHEN b.NewStrength > 5 THEN 5 ELSE b.NewStrength END
           FROM CharacterMastery m
           JOIN @perCharacter p ON p.CharacterID = m.CharacterID
+         CROSS APPLY (SELECT CASE WHEN dbo.fn_EffectiveStrength(m.Strength, m.LastQuizAt) = 0 THEN 2
+                                  ELSE dbo.fn_EffectiveStrength(m.Strength, m.LastQuizAt) END
+                             + 2 * p.Correct - p.Seen AS NewStrength) b
          WHERE m.UserID = @UserID;
 
-        INSERT CharacterMastery (UserID, CharacterID, QuizSeen, QuizCorrect, LastQuizCorrect, LastQuizAt)
-        SELECT @UserID, p.CharacterID, p.Seen, p.Correct, p.LastCorrect, SYSDATETIME()
+        INSERT CharacterMastery (UserID, CharacterID, QuizSeen, QuizCorrect, LastQuizCorrect, LastQuizAt, Strength)
+        SELECT @UserID, p.CharacterID, p.Seen, p.Correct, p.LastCorrect, SYSDATETIME(),
+               CASE WHEN 2 + 2 * p.Correct - p.Seen < 1 THEN 1
+                    WHEN 2 + 2 * p.Correct - p.Seen > 5 THEN 5
+                    ELSE 2 + 2 * p.Correct - p.Seen END
           FROM @perCharacter p
          WHERE NOT EXISTS (SELECT 1 FROM CharacterMastery m
                             WHERE m.UserID = @UserID AND m.CharacterID = p.CharacterID);
 
-        -- 4. level up
-        IF @Mode = 'Level'
-        BEGIN
-            DECLARE @PassMark INT, @LevelOrder INT, @CurrentOrder INT, @NextLevelID INT;
-            SELECT @PassMark = PassMark, @LevelOrder = SortOrder FROM Levels WHERE LevelID = @LevelID;
-            SELECT @CurrentOrder = l.SortOrder
-              FROM Users u JOIN Levels l ON l.LevelID = u.CurrentLevelID
-             WHERE u.UserID = @UserID;
-
-            IF @Score * 100.0 / @TotalQuestions >= @PassMark AND @LevelOrder = @CurrentOrder
-            BEGIN
-                SELECT TOP 1 @NextLevelID = LevelID FROM Levels
-                 WHERE SortOrder > @LevelOrder ORDER BY SortOrder;
-
-                IF @NextLevelID IS NOT NULL
-                BEGIN
-                    UPDATE Users SET CurrentLevelID = @NextLevelID WHERE UserID = @UserID;
-                    SET @LeveledUp = 1;
-                END
-            END
-        END
+        -- 4. level up (by strength, not by passing)
+        EXEC dbo.sp_TryAdvanceLevel @UserID = @UserID, @Advanced = @LeveledUp OUTPUT;
 
     COMMIT TRANSACTION;
 END
@@ -10672,5 +10733,25 @@ BEGIN
         DELETE FROM Users        WHERE UserID = @UserID;
     COMMIT TRANSACTION;
 END
+GO
+
+GO
+/* Practice page: the characters picked for a member each day, and the days they checked in */
+CREATE TABLE [dbo].[DailyCards](
+	[UserID] [int] NOT NULL,
+	[CardDate] [date] NOT NULL,
+	[CharacterID] [int] NOT NULL,
+	[Slot] [int] NOT NULL,
+	CONSTRAINT [PK_DailyCards] PRIMARY KEY CLUSTERED ([UserID], [CardDate], [CharacterID]),
+	CONSTRAINT [FK_DailyCards_Users] FOREIGN KEY ([UserID]) REFERENCES [dbo].[Users]([UserID]) ON DELETE CASCADE,
+	CONSTRAINT [FK_DailyCards_Characters] FOREIGN KEY ([CharacterID]) REFERENCES [dbo].[Characters]([CharacterID]) ON DELETE CASCADE
+)
+GO
+CREATE TABLE [dbo].[DailyCheckIns](
+	[UserID] [int] NOT NULL,
+	[CheckInDate] [date] NOT NULL,
+	CONSTRAINT [PK_DailyCheckIns] PRIMARY KEY CLUSTERED ([UserID], [CheckInDate]),
+	CONSTRAINT [FK_DailyCheckIns_Users] FOREIGN KEY ([UserID]) REFERENCES [dbo].[Users]([UserID]) ON DELETE CASCADE
+)
 GO
 

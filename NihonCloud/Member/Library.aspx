@@ -1,11 +1,13 @@
-﻿<%@ Page Title="Library" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Library.aspx.cs" Inherits="NihonCloud.Member.Library" %>
+﻿<%@ Page Title="Library" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" ValidateRequest="false" CodeBehind="Library.aspx.cs" Inherits="NihonCloud.Member.Library" %>
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
-    <h2>Character library</h2>
+    <div class="nc-page-head">
+        <h1>Library</h1>
+        <p>Every character you have unlocked. Tap one to see it, hear it and practise writing it.</p>
+    </div>
 
     <asp:Label ID="lblMessage" runat="server" CssClass="alert alert-warning d-block" Visible="false" />
 
-    <%-- Level pills: built in the code-behind, locked levels are greyed out --%>
-    <ul class="nav nav-pills mb-3 flex-wrap">
+    <ul class="nav nav-pills mb-3 flex-wrap gap-1">
         <asp:Literal ID="litLevels" runat="server" />
     </ul>
 
@@ -25,24 +27,21 @@
 
     <p class="text-muted"><asp:Literal ID="litCount" runat="server" /></p>
 
-    <div class="row g-3">
+    <div class="nc-card-grid">
         <asp:Repeater ID="rptChars" runat="server">
             <ItemTemplate>
-                <div class="col-4 col-sm-3 col-md-2">
-                    <a href='<%# CharacterLink(Eval("CharacterID")) %>' class="card text-center h-100 text-decoration-none">
-                        <div class="card-body px-1">
-                            <div class="fs-2 text-body" lang="ja"><%#: Eval("Symbol") %></div>
-                            <div class="small text-muted"><%#: Eval("Hint") %></div>
-                        </div>
-                    </a>
-                </div>
+                <a href='<%# CharacterLink(Eval("CharacterID")) %>' class="nc-tile nc-card-tile">
+                    <span class="nc-tile-glyph" lang="ja"><%#: Eval("Symbol") %></span>
+                    <span class="nc-tile-sub"><%#: Eval("Hint") %></span>
+                </a>
             </ItemTemplate>
         </asp:Repeater>
     </div>
 
     <nav aria-label="Library pages" class="mt-4">
-        <ul class="pagination">
+        <ul class="pagination flex-wrap">
             <asp:Literal ID="litPager" runat="server" />
         </ul>
     </nav>
 </asp:Content>
+
