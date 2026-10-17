@@ -46,7 +46,7 @@ namespace NihonCloud
 
             DataTable characters = Db.Query(@"
                 SELECT c.CharacterID, c.CharType, c.Symbol, c.Romaji, c.Meaning, c.Kunyomi, c.Onyomi,
-                       ISNULL(m.QuizSeen, 0) AS QuizSeen, m.LastQuizCorrect
+                       ISNULL(m.QuizSeen, 0) AS QuizSeen, m.LastQuizCorrect, ISNULL(m.Strength, 0) AS Strength
                 FROM Characters c
                 LEFT JOIN CharacterMastery m ON m.CharacterID = c.CharacterID AND m.UserID = @userId
                 WHERE c.LevelID = @levelId",
@@ -69,14 +69,52 @@ namespace NihonCloud
             }
 
             // Which characters may be asked, and how likely each is:
-            // wrong last time = 4, never seen = 3, otherwise 1. Mistakes mode: only the wrong ones.
+            // Strength-based adaptive learning: weight inversely proportional to mastery (Strength 0-5).
+            // Characters with lower strength, or recent mistakes, get higher weights to focus on weak areas.
+            // Fully mastered (strength 5) have much lower weight.
             var pool = new List<KeyValuePair<DataRow, double>>();
             foreach (DataRow row in characters.Rows)
             {
                 bool wrong = row["LastQuizCorrect"] != DBNull.Value && !(bool)row["LastQuizCorrect"];
                 bool unseen = (int)row["QuizSeen"] == 0;
+                int strength = (int)row["Strength"];
+
                 if (mode == "Mistakes" && !wrong) continue;
-                pool.Add(new KeyValuePair<DataRow, double>(row, wrong ? 4.0 : unseen ? 3.0 : 1.0));
+
+                // Calculate weight based on strength and recent performance
+                // Strength ranges from 0 (new) to 5 (mastered)
+                double weight;
+                if (mode == "Mistakes")
+                {
+                    // Mistakes mode: boost wrong answers, consider strength
+                    weight = 5.0 + (5.0 - strength);  // Range: 5.0 to 10.0
+                }
+                else
+                {
+                    // Normal mode: adaptive learning based on strength
+                    if (wrong)
+                    {
+                        // Recent mistake: high priority (base 4.0 + strength penalty)
+                        weight = 4.0 + (5.0 - strength) * 0.5;  // Range: 2.5 to 6.5
+                    }
+                    else if (unseen)
+                    {
+                        // Never seen: medium priority (base 3.0 + strength penalty)
+                        weight = 3.0 + (5.0 - strength) * 0.3;  // Range: 1.5 to 4.5
+                    }
+                    else
+                    {
+                        // Seen before: base weight with strength degradation
+                        // Fully mastered (strength 5) has very low weight (0.1)
+                        // Newer (strength 0) has weight 1.0
+                        weight = 1.0 - (strength * 0.18);  // Range: 0.1 to 1.0
+                    }
+                }
+
+                if (weight > 0)
+                {
+                    pool.Add(new KeyValuePair<DataRow, double>(row, weight));
+                }
             }
 
             // Draw characters one at a time by weight, without repeating, until we have enough questions
