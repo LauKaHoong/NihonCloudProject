@@ -10258,6 +10258,9 @@
     <Content Include="media\audio\zu-haka%28ru%29_06_f.mp3" />
     <Content Include="media\audio\zu-haka%28ru%29_06_g.mp3" />
     <Content Include="Member\Daily.aspx" />
+    <Content Include="Member\DeckDetail.aspx" />
+    <Content Include="Member\Decks.aspx" />
+    <Content Include="Member\Flashcards.aspx" />
     <Content Include="Member\Practice.aspx" />
     <Content Include="Scripts\nihon-audio.js" />
     <Content Include="Scripts\hanzi-writer.min.js" />
@@ -11635,6 +11638,27 @@
     </Compile>
     <Compile Include="Member\Dashboard.aspx.designer.cs">
       <DependentUpon>Dashboard.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Member\DeckDetail.aspx.cs">
+      <DependentUpon>DeckDetail.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Member\DeckDetail.aspx.designer.cs">
+      <DependentUpon>DeckDetail.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Member\Decks.aspx.cs">
+      <DependentUpon>Decks.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Member\Decks.aspx.designer.cs">
+      <DependentUpon>Decks.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Member\Flashcards.aspx.cs">
+      <DependentUpon>Flashcards.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Member\Flashcards.aspx.designer.cs">
+      <DependentUpon>Flashcards.aspx</DependentUpon>
     </Compile>
     <Compile Include="Member\Library.aspx.cs">
       <DependentUpon>Library.aspx</DependentUpon>

@@ -57,6 +57,7 @@
                             <li class="nav-item"><a class="nav-link" runat="server" href="~/Member/Writing">Writing</a></li>
                             <li class="nav-item"><a class="nav-link" runat="server" href="~/Member/Quiz">Quiz</a></li>
                             <li class="nav-item"><a class="nav-link" runat="server" href="~/Member/Dashboard">Progress</a></li>
+                            <li class="nav-item"><a class="nav-link" runat="server" href="~/Member/Flashcards">Flash Cards</a></li>
                             <%-- Teammates: add Flashcards, Forum links here --%>
                         </asp:PlaceHolder>
 

@@ -10754,4 +10754,18 @@ CREATE TABLE [dbo].[DailyCheckIns](
 	CONSTRAINT [FK_DailyCheckIns_Users] FOREIGN KEY ([UserID]) REFERENCES [dbo].[Users]([UserID]) ON DELETE CASCADE
 )
 GO
-
+-- Table to store user-created decks
+CREATE TABLE CustomDecks (
+    DeckID INT IDENTITY(1,1) PRIMARY KEY,
+    UserID INT NOT NULL FOREIGN KEY REFERENCES Users(UserID) ON DELETE CASCADE,
+    DeckName NVARCHAR(100) NOT NULL,
+    CreatedAt DATETIME2 DEFAULT SYSDATETIME()
+);
+GO
+-- Table to store characters inside each custom deck
+CREATE TABLE CustomDeckItems (
+    DeckID INT NOT NULL FOREIGN KEY REFERENCES CustomDecks(DeckID) ON DELETE CASCADE,
+    CharacterID INT NOT NULL FOREIGN KEY REFERENCES Characters(CharacterID) ON DELETE CASCADE,
+    PRIMARY KEY (DeckID, CharacterID)
+);
+GO
