@@ -3,6 +3,7 @@
     <asp:Label ID="lblMessage" runat="server" CssClass="alert alert-warning d-block" Visible="false" />
 
     <asp:Panel ID="pnlResult" runat="server">
+        <a runat="server" href="~/Member/Quiz" class="nc-back-link"><span class="nc-back-arrow" aria-hidden="true">&larr;</span> Back to quiz</a>
         <h2>Quiz result</h2>
         <p class="text-muted mb-1"><asp:Literal ID="litLevel" runat="server" /></p>
         <p class="display-4 mb-3"><asp:Literal ID="litScore" runat="server" /></p>

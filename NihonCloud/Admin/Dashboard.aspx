@@ -1,5 +1,101 @@
-﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Dashboard.aspx.cs" Inherits="NihonCloud.Admin.Dashboard" %>
+﻿<%@ Page Title="Admin dashboard" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Dashboard.aspx.cs" Inherits="NihonCloud.Admin.Dashboard" %>
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
-    <h2>Admin dashboard</h2>
-    <asp:GridView ID="gvStats" runat="server" CssClass="table table-bordered" />
+    <div class="nc-admin">
+        <div class="nc-page-head">
+            <h1>Admin dashboard</h1>
+            <p>An overview of the site, and the pages for managing users, content and the forum.</p>
+        </div>
+
+        <%-- site totals --%>
+        <div class="row g-3 mb-4">
+            <asp:Literal ID="litStats" runat="server" />
+        </div>
+
+        <h2 class="h5 mb-3">Manage</h2>
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-lg-3">
+                <a class="nc-tile h-100" runat="server" href="~/Admin/Users">
+                    <span class="nc-tile-glyph" lang="ja">人</span>
+                    <span class="nc-tile-title">Users</span>
+                    <span class="nc-tile-sub">View, disable or remove accounts</span>
+                </a>
+            </div>
+            <div class="col-6 col-lg-3">
+                <a class="nc-tile h-100" runat="server" href="~/Admin/Characters">
+                    <span class="nc-tile-glyph" lang="ja">字</span>
+                    <span class="nc-tile-title">Characters</span>
+                    <span class="nc-tile-sub">Add, edit or delete library characters</span>
+                </a>
+            </div>
+            <div class="col-6 col-lg-3">
+                <a class="nc-tile h-100" runat="server" href="~/Admin/Questions">
+                    <span class="nc-tile-glyph" lang="ja">問</span>
+                    <span class="nc-tile-title">Quiz questions</span>
+                    <span class="nc-tile-sub">Question types and custom questions</span>
+                </a>
+            </div>
+            <div class="col-6 col-lg-3">
+                <a class="nc-tile h-100" runat="server" href="~/Admin/Forum">
+                    <span class="nc-tile-glyph" lang="ja">話</span>
+                    <span class="nc-tile-title">Forum</span>
+                    <span class="nc-tile-sub">Remove posts and replies</span>
+                </a>
+            </div>
+        </div>
+
+        <%-- the latest five of each, newest first --%>
+        <h2 class="h5 mb-3">Recent activity</h2>
+        <div class="row g-3 mb-4">
+            <div class="col-lg-4">
+                <section class="nc-panel h-100">
+                    <h3 class="h6 mb-3">New members</h3>
+                    <asp:Repeater ID="rptMembers" runat="server">
+                        <ItemTemplate>
+                            <div class="d-flex justify-content-between border-bottom py-2">
+                                <div>
+                                    <div class="fw-bold"><%#: Eval("FullName") %></div>
+                                    <div class="small text-muted"><%#: Eval("Username") %> · <%#: Eval("LevelName") %></div>
+                                </div>
+                                <span class="small text-muted text-nowrap"><%# Eval("CreatedAt", "{0:yyyy-MM-dd}") %></span>
+                            </div>
+                        </ItemTemplate>
+                    </asp:Repeater>
+                    <asp:Label ID="lblNoMembers" runat="server" CssClass="small text-muted" Text="No members yet." Visible="false" />
+                </section>
+            </div>
+            <div class="col-lg-4">
+                <section class="nc-panel h-100">
+                    <h3 class="h6 mb-3">Latest quizzes</h3>
+                    <asp:Repeater ID="rptQuizzes" runat="server">
+                        <ItemTemplate>
+                            <div class="d-flex justify-content-between border-bottom py-2">
+                                <div>
+                                    <div class="fw-bold"><%#: Eval("Username") %></div>
+                                    <div class="small text-muted"><%#: Eval("LevelName") %> · <%# Eval("CompletedAt", "{0:yyyy-MM-dd HH:mm}") %></div>
+                                </div>
+                                <span class='badge align-self-center <%# (int)Eval("Score") * 100 >= (int)Eval("PassMark") * (int)Eval("TotalQuestions") ? "nc-badge-good" : "nc-badge-warn" %>'>
+                                    <%# Eval("Score") %> / <%# Eval("TotalQuestions") %>
+                                </span>
+                            </div>
+                        </ItemTemplate>
+                    </asp:Repeater>
+                    <asp:Label ID="lblNoQuizzes" runat="server" CssClass="small text-muted" Text="No quizzes taken yet." Visible="false" />
+                </section>
+            </div>
+            <div class="col-lg-4">
+                <section class="nc-panel h-100">
+                    <h3 class="h6 mb-3">Latest forum posts</h3>
+                    <asp:Repeater ID="rptPosts" runat="server">
+                        <ItemTemplate>
+                            <div class="border-bottom py-2">
+                                <a class="fw-bold" href='<%# ResolveUrl("~/Admin/Forum?post=" + Eval("PostID")) %>'><%#: Eval("Title") %></a>
+                                <div class="small text-muted"><%#: Eval("Username") %> · <%# Eval("CreatedAt", "{0:yyyy-MM-dd HH:mm}") %></div>
+                            </div>
+                        </ItemTemplate>
+                    </asp:Repeater>
+                    <asp:Label ID="lblNoPosts" runat="server" CssClass="small text-muted" Text="No forum posts yet." Visible="false" />
+                </section>
+            </div>
+        </div>
+    </div>
 </asp:Content>

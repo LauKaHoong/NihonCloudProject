@@ -98,6 +98,12 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="Admin\Dashboard.aspx" />
+    <Content Include="Admin\Users.aspx" />
+    <Content Include="Admin\Characters.aspx" />
+    <Content Include="Admin\CharacterEdit.aspx" />
+    <Content Include="Admin\Questions.aspx" />
+    <Content Include="Admin\QuestionEdit.aspx" />
+    <Content Include="Admin\Forum.aspx" />
     <Content Include="App_Data\NihonCloud_Setup.sql" />
     <Content Include="Content\fonts\OFL-Zen-Maru-Gothic.txt" />
     <Content Include="Content\fonts\zen-maru-gothic-700.css" />
@@ -11586,6 +11592,48 @@
     </Compile>
     <Compile Include="Admin\Dashboard.aspx.designer.cs">
       <DependentUpon>Dashboard.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Admin\Users.aspx.cs">
+      <DependentUpon>Users.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Admin\Users.aspx.designer.cs">
+      <DependentUpon>Users.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Admin\Characters.aspx.cs">
+      <DependentUpon>Characters.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Admin\Characters.aspx.designer.cs">
+      <DependentUpon>Characters.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Admin\CharacterEdit.aspx.cs">
+      <DependentUpon>CharacterEdit.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Admin\CharacterEdit.aspx.designer.cs">
+      <DependentUpon>CharacterEdit.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Admin\Questions.aspx.cs">
+      <DependentUpon>Questions.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Admin\Questions.aspx.designer.cs">
+      <DependentUpon>Questions.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Admin\QuestionEdit.aspx.cs">
+      <DependentUpon>QuestionEdit.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Admin\QuestionEdit.aspx.designer.cs">
+      <DependentUpon>QuestionEdit.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Admin\Forum.aspx.cs">
+      <DependentUpon>Forum.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Admin\Forum.aspx.designer.cs">
+      <DependentUpon>Forum.aspx</DependentUpon>
     </Compile>
     <Compile Include="App_Start\BundleConfig.cs" />
     <Compile Include="App_Start\RouteConfig.cs" />

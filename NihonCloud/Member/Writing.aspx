@@ -1,4 +1,4 @@
-﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Writing.aspx.cs" Inherits="NihonCloud.Member.Writing" %>
+﻿<%@ Page Title="Writing" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Writing.aspx.cs" Inherits="NihonCloud.Member.Writing" %>
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
     <asp:Label ID="lblMessage" runat="server" CssClass="alert alert-warning d-block" Visible="false" />
 
@@ -31,7 +31,7 @@
 
         <%-- View 1: practise one character --%>
         <asp:View ID="vPractice" runat="server">
-            <p class="mb-3"><a runat="server" href="~/Member/Writing" class="text-decoration-none">&larr; All characters</a></p>
+            <a runat="server" href="~/Member/Writing" class="nc-back-link"><span class="nc-back-arrow" aria-hidden="true">&larr;</span> Back to all characters</a>
 
             <div class="row g-3 align-items-stretch">
                 <div class="col-md-5">

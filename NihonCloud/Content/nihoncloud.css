@@ -496,6 +496,36 @@ h1, h2, h3, h4, h5 {
     padding-bottom: .45rem;
 }
 
+/* Wide admin tables scroll sideways on a phone instead of running off the screen */
+.nc-admin .nc-table-wrap {
+    overflow-x: auto;
+}
+
+/* GridView pager row: <PagerStyle CssClass="nc-pager" /> */
+.nc-admin .table > tbody > tr.nc-pager > td {
+    background: var(--nc-tint);
+    border-bottom: 0;
+}
+
+.nc-pager table td {
+    padding: 0 .15rem;
+}
+
+.nc-pager a, .nc-pager span {
+    display: inline-block;
+    min-width: 2rem;
+    padding: .2rem .5rem;
+    border-radius: 8px;
+    text-align: center;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.nc-pager span {
+    background: var(--nc-primary);
+    color: #fff;
+}
+
 /* ---------- small screens ---------- */
 @media (max-width: 575.98px) {
     .body-content {
@@ -561,3 +591,38 @@ h1, h2, h3, h4, h5 {
     font-weight: 700;
     font-size: .95rem;
 }
+
+/* ---------- back link (admin and member sub-pages) ---------- */
+.nc-back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    margin-bottom: 1.1rem;
+    padding: .3rem .85rem .3rem .65rem;
+    border: 1px solid var(--nc-guide);
+    border-radius: 999px;
+    background: var(--nc-tint);
+    color: var(--nc-primary);
+    font-size: .85rem;
+    font-weight: 600;
+    line-height: 1.4;
+    text-decoration: none;
+    transition: background-color .15s, border-color .15s, color .15s;
+}
+
+    .nc-back-link:hover,
+    .nc-back-link:focus-visible {
+        background: var(--nc-surface);
+        border-color: var(--nc-primary);
+        color: var(--nc-primary-hover);
+        text-decoration: none;
+    }
+
+    .nc-back-arrow {
+        display: inline-block;
+        transition: transform .15s;
+    }
+
+    .nc-back-link:hover .nc-back-arrow {
+        transform: translateX(-3px);
+    }

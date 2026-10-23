@@ -73,7 +73,7 @@
                         </asp:PlaceHolder>
 
                         <asp:PlaceHolder ID="phUserLinks" runat="server" Visible="false">
-                            <li class="nav-item"><span class="nav-link"><asp:Literal ID="litUsername" runat="server" /></span></li>
+                            <li class="nav-item"><span class="nav-link"><asp:Literal ID="litUsername" runat="server" /><asp:PlaceHolder ID="phAdminTag" runat="server" Visible="false"><span class="nc-admin-tag">Admin</span></asp:PlaceHolder></span></li>
                             <li class="nav-item">
                                 <asp:LinkButton ID="lnkLogout" runat="server" CssClass="nav-link"
                                     OnClick="lnkLogout_Click" CausesValidation="false">Log out</asp:LinkButton>

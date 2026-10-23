@@ -2,12 +2,12 @@
 
 <asp:Content ID="Content1" ContentPlaceHolderID="MainContent" runat="server">
     <div class="container mt-4">
+        <a runat="server" href="~/Member/Decks" class="nc-back-link"><span class="nc-back-arrow" aria-hidden="true">&larr;</span> Back to my decks</a>
         <div class="d-flex justify-content-between align-items-center mb-3">
             <div>
                 <h2><asp:Literal ID="litDeckName" runat="server" /></h2>
                 <p class="text-muted">Manage characters inside this custom flashcard deck.</p>
             </div>
-            <asp:HyperLink runat="server" NavigateUrl="~/Member/Decks" CssClass="btn btn-outline-secondary btn-sm">&larr; Back to My Decks</asp:HyperLink>
         </div>
 
         <!-- Add Character Section -->

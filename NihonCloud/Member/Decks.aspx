@@ -2,6 +2,7 @@
 
 <asp:Content ID="Content1" ContentPlaceHolderID="MainContent" runat="server">
     <div class="container mt-4">
+        <a runat="server" href="~/Member/Flashcards" class="nc-back-link"><span class="nc-back-arrow" aria-hidden="true">&larr;</span> Back to flash cards</a>
         <h2>My Custom Decks</h2>
         <p class="text-muted">Create and manage your personalized flashcard collections.</p>
 

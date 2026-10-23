@@ -37,8 +37,9 @@
                             <asp:HiddenField ID="hfNo" runat="server" Value='<%# Eval("QuestionNo") %>' />
                             <p class="fw-semibold mb-2"><span class="text-muted"><%# Eval("QuestionNo") %>.</span> <%#: Eval("Prompt") %></p>
                             <asp:RadioButtonList ID="rblAnswer" runat="server" RepeatLayout="Flow" />
-                            <asp:RequiredFieldValidator ID="rfvAnswer" runat="server" ControlToValidate="rblAnswer"
-                                ErrorMessage="Choose an answer." Display="Dynamic" CssClass="text-danger small d-block" />
+                            <%-- not d-block: its !important would keep the hidden message showing --%>
+                            <div><asp:RequiredFieldValidator ID="rfvAnswer" runat="server" ControlToValidate="rblAnswer"
+                                ErrorMessage="Choose an answer." Display="Dynamic" CssClass="text-danger small" /></div>
                         </div>
                     </div>
                 </ItemTemplate>
