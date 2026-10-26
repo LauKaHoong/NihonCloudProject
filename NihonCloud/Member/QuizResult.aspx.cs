@@ -28,26 +28,28 @@ namespace NihonCloud.Member
             litLevel.Text = Server.HtmlEncode((string)a["LevelName"]) + (isLevelQuiz ? " quiz" : " mistakes review");
             litScore.Text = $"{a["Score"]} / {a["TotalQuestions"]} ({percentage:0}%)";
 
-            if (!isLevelQuiz)
-            {
-                litOutcome.Text = "Mistakes reviews don't count towards unlocking the next level.";
-            }
-            else if (Request.QueryString["up"] == "1" && passed)
+            // Levels unlock by character strength, not by the pass mark, so either mode can level you up
+            if (Request.QueryString["up"] == "1")
             {
                 string newLevel = Convert.ToString(Db.Scalar(
                     "SELECT l.LevelName FROM Users u JOIN Levels l ON l.LevelID = u.CurrentLevelID WHERE u.UserID = @id",
                     Db.P("@id", CurrentUser.UserId)));
-                pnlOutcome.CssClass = "alert alert-success";
+                pnlOutcome.CssClass = "alert alert-success mb-0";
                 litOutcome.Text = "Passed! You unlocked <strong>" + Server.HtmlEncode(newLevel) + "</strong>.";
+            }
+            else if (!isLevelQuiz)
+            {
+                litOutcome.Text = "Every answer in a mistakes review still changes how strong each character is.";
             }
             else if (passed)
             {
-                pnlOutcome.CssClass = "alert alert-success";
+                pnlOutcome.CssClass = "alert alert-success mb-0";
                 litOutcome.Text = $"Passed (the pass mark is {passMark}%).";
             }
             else
             {
-                litOutcome.Text = $"The pass mark is {passMark}%. Try again to unlock the next level.";
+                litOutcome.Text = $"The pass mark is {passMark}%. Keep practising: right answers make characters stronger, " +
+                                  "and the next level unlocks when enough of them are strong.";
             }
 
 

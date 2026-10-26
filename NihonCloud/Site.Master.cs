@@ -37,7 +37,8 @@ namespace NihonCloud
 
             var links = phMemberLinks.Controls.OfType<HtmlAnchor>()
                         .Concat(phAdminLinks.Controls.OfType<HtmlAnchor>())
-                        .Concat(phGuestLinks.Controls.OfType<HtmlAnchor>());
+                        .Concat(phGuestLinks.Controls.OfType<HtmlAnchor>())
+                        .Concat(phUserLinks.Controls.OfType<HtmlAnchor>());
             foreach (HtmlAnchor link in links)
             {
                 if (link.Attributes["class"] != "nav-link") continue;   // not the Register button

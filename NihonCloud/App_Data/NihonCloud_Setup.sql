@@ -196,38 +196,6 @@ PRIMARY KEY CLUSTERED
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 ) ON [PRIMARY]
 GO
-/****** Object:  Table [dbo].[FlashcardDeckCards]    Script Date: 13/10/2026 3:57:55 PM ******/
-SET ANSI_NULLS ON
-GO
-SET QUOTED_IDENTIFIER ON
-GO
-CREATE TABLE [dbo].[FlashcardDeckCards](
-	[DeckID] [int] NOT NULL,
-	[CharacterID] [int] NOT NULL,
-	[AddedAt] [datetime2](7) NOT NULL,
- CONSTRAINT [PK_FlashcardDeckCards] PRIMARY KEY CLUSTERED 
-(
-	[DeckID] ASC,
-	[CharacterID] ASC
-)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
-) ON [PRIMARY]
-GO
-/****** Object:  Table [dbo].[FlashcardDecks]    Script Date: 13/10/2026 3:57:55 PM ******/
-SET ANSI_NULLS ON
-GO
-SET QUOTED_IDENTIFIER ON
-GO
-CREATE TABLE [dbo].[FlashcardDecks](
-	[DeckID] [int] IDENTITY(1,1) NOT NULL,
-	[UserID] [int] NOT NULL,
-	[Name] [nvarchar](50) NOT NULL,
-	[CreatedAt] [datetime2](7) NOT NULL,
-PRIMARY KEY CLUSTERED 
-(
-	[DeckID] ASC
-)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
-) ON [PRIMARY]
-GO
 /****** Object:  Table [dbo].[ForumPosts]    Script Date: 13/10/2026 3:57:55 PM ******/
 SET ANSI_NULLS ON
 GO
@@ -10197,7 +10165,7 @@ SET IDENTITY_INSERT [dbo].[QuizQuestionTypes] OFF
 GO
 SET IDENTITY_INSERT [dbo].[Users] ON 
 
-INSERT [dbo].[Users] ([UserID], [FullName], [Username], [Email], [PasswordHash], [Role], [CurrentLevelID], [IsActive], [CreatedAt], [LastLoginAt]) VALUES (1, N'System Administrator', N'admin', N'admin@nihoncloud.com', N'AQAAAAIAAYagAAAAEAECAwQFBgcICQoLDA0ODxC4Vfi0qQkSmYHu90bn+npXVY8SV7hce3oCneX4Rm4Txw==', N'Admin', 8, 1, CAST(N'2026-09-29T18:14:25.4591234' AS DateTime2), CAST(N'2026-10-02T16:50:06.9275358' AS DateTime2))
+INSERT [dbo].[Users] ([UserID], [FullName], [Username], [Email], [PasswordHash], [Role], [CurrentLevelID], [IsActive], [CreatedAt], [LastLoginAt]) VALUES (1, N'System Administrator', N'admin', N'admin@nihoncloud.com', N'AQAAAAIAAYagAAAAEEaS+emINZQwUzMcro0VIP9aEPrE17fLO0mgvhJ1Tr2ArzkAxBlHWUwT29vvgiCKMQ==', N'Admin', 8, 1, CAST(N'2026-09-29T18:14:25.4591234' AS DateTime2), CAST(N'2026-10-02T16:50:06.9275358' AS DateTime2))
 SET IDENTITY_INSERT [dbo].[Users] OFF
 GO
 /****** Object:  Index [IX_Examples_Character]    Script Date: 13/10/2026 3:57:56 PM ******/
@@ -10229,13 +10197,6 @@ CREATE NONCLUSTERED INDEX [IX_Characters_Level] ON [dbo].[Characters]
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 GO
 SET ANSI_PADDING ON
-GO
-/****** Object:  Index [UQ_Decks_UserName]    Script Date: 13/10/2026 3:57:56 PM ******/
-ALTER TABLE [dbo].[FlashcardDecks] ADD  CONSTRAINT [UQ_Decks_UserName] UNIQUE NONCLUSTERED 
-(
-	[UserID] ASC,
-	[Name] ASC
-)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, IGNORE_DUP_KEY = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 GO
 /****** Object:  Index [IX_Posts_Created]    Script Date: 13/10/2026 3:57:56 PM ******/
 CREATE NONCLUSTERED INDEX [IX_Posts_Created] ON [dbo].[ForumPosts]
@@ -10319,10 +10280,6 @@ ALTER TABLE [dbo].[Characters] ADD  DEFAULT ((0)) FOR [IsPreview]
 GO
 ALTER TABLE [dbo].[Characters] ADD  DEFAULT ((0)) FOR [SortOrder]
 GO
-ALTER TABLE [dbo].[FlashcardDeckCards] ADD  DEFAULT (sysdatetime()) FOR [AddedAt]
-GO
-ALTER TABLE [dbo].[FlashcardDecks] ADD  DEFAULT (sysdatetime()) FOR [CreatedAt]
-GO
 ALTER TABLE [dbo].[ForumPosts] ADD  DEFAULT (sysdatetime()) FOR [CreatedAt]
 GO
 ALTER TABLE [dbo].[ForumReplies] ADD  DEFAULT (sysdatetime()) FOR [CreatedAt]
@@ -10378,24 +10335,6 @@ ALTER TABLE [dbo].[Characters]  WITH CHECK ADD  CONSTRAINT [FK_Characters_Levels
 REFERENCES [dbo].[Levels] ([LevelID])
 GO
 ALTER TABLE [dbo].[Characters] CHECK CONSTRAINT [FK_Characters_Levels]
-GO
-ALTER TABLE [dbo].[FlashcardDeckCards]  WITH CHECK ADD  CONSTRAINT [FK_DeckCards_Characters] FOREIGN KEY([CharacterID])
-REFERENCES [dbo].[Characters] ([CharacterID])
-ON DELETE CASCADE
-GO
-ALTER TABLE [dbo].[FlashcardDeckCards] CHECK CONSTRAINT [FK_DeckCards_Characters]
-GO
-ALTER TABLE [dbo].[FlashcardDeckCards]  WITH CHECK ADD  CONSTRAINT [FK_DeckCards_Decks] FOREIGN KEY([DeckID])
-REFERENCES [dbo].[FlashcardDecks] ([DeckID])
-ON DELETE CASCADE
-GO
-ALTER TABLE [dbo].[FlashcardDeckCards] CHECK CONSTRAINT [FK_DeckCards_Decks]
-GO
-ALTER TABLE [dbo].[FlashcardDecks]  WITH CHECK ADD  CONSTRAINT [FK_Decks_Users] FOREIGN KEY([UserID])
-REFERENCES [dbo].[Users] ([UserID])
-ON DELETE CASCADE
-GO
-ALTER TABLE [dbo].[FlashcardDecks] CHECK CONSTRAINT [FK_Decks_Users]
 GO
 ALTER TABLE [dbo].[ForumPosts]  WITH CHECK ADD  CONSTRAINT [FK_Posts_Characters] FOREIGN KEY([CharacterID])
 REFERENCES [dbo].[Characters] ([CharacterID])
@@ -10484,10 +10423,6 @@ GO
 ALTER TABLE [dbo].[Characters]  WITH CHECK ADD  CONSTRAINT [CK_Characters_Type] CHECK  (([CharType]='Kanji' OR [CharType]='Katakana' OR [CharType]='Hiragana'))
 GO
 ALTER TABLE [dbo].[Characters] CHECK CONSTRAINT [CK_Characters_Type]
-GO
-ALTER TABLE [dbo].[FlashcardDecks]  WITH CHECK ADD  CONSTRAINT [CK_Decks_Name] CHECK  ((len([Name])>(0)))
-GO
-ALTER TABLE [dbo].[FlashcardDecks] CHECK CONSTRAINT [CK_Decks_Name]
 GO
 ALTER TABLE [dbo].[ForumPosts]  WITH CHECK ADD  CONSTRAINT [CK_Posts_Content] CHECK  ((len([Content])>(0)))
 GO

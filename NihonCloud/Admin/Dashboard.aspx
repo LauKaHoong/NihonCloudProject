@@ -56,7 +56,7 @@
                                     <div class="fw-bold"><%#: Eval("FullName") %></div>
                                     <div class="small text-muted"><%#: Eval("Username") %> · <%#: Eval("LevelName") %></div>
                                 </div>
-                                <span class="small text-muted text-nowrap"><%# Eval("CreatedAt", "{0:yyyy-MM-dd}") %></span>
+                                <span class="small text-muted text-nowrap"><%# Eval("CreatedAt", "{0:d MMM yyyy}") %></span>
                             </div>
                         </ItemTemplate>
                     </asp:Repeater>
@@ -71,7 +71,7 @@
                             <div class="d-flex justify-content-between border-bottom py-2">
                                 <div>
                                     <div class="fw-bold"><%#: Eval("Username") %></div>
-                                    <div class="small text-muted"><%#: Eval("LevelName") %> · <%# Eval("CompletedAt", "{0:yyyy-MM-dd HH:mm}") %></div>
+                                    <div class="small text-muted"><%#: Eval("LevelName") %> · <%# Eval("CompletedAt", "{0:d MMM yyyy, HH:mm}") %></div>
                                 </div>
                                 <span class='badge align-self-center <%# (int)Eval("Score") * 100 >= (int)Eval("PassMark") * (int)Eval("TotalQuestions") ? "nc-badge-good" : "nc-badge-warn" %>'>
                                     <%# Eval("Score") %> / <%# Eval("TotalQuestions") %>
@@ -89,7 +89,7 @@
                         <ItemTemplate>
                             <div class="border-bottom py-2">
                                 <a class="fw-bold" href='<%# ResolveUrl("~/Admin/Forum?post=" + Eval("PostID")) %>'><%#: Eval("Title") %></a>
-                                <div class="small text-muted"><%#: Eval("Username") %> · <%# Eval("CreatedAt", "{0:yyyy-MM-dd HH:mm}") %></div>
+                                <div class="small text-muted"><%#: Eval("Username") %> · <%# Eval("CreatedAt", "{0:d MMM yyyy, HH:mm}") %></div>
                             </div>
                         </ItemTemplate>
                     </asp:Repeater>

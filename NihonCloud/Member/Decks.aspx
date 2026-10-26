@@ -1,40 +1,42 @@
 ﻿<%@ Page Title="My Decks" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Decks.aspx.cs" Inherits="NihonCloud.Member.Decks" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="MainContent" runat="server">
-    <div class="container mt-4">
-        <a runat="server" href="~/Member/Flashcards" class="nc-back-link"><span class="nc-back-arrow" aria-hidden="true">&larr;</span> Back to flash cards</a>
-        <h2>My Custom Decks</h2>
-        <p class="text-muted">Create and manage your personalized flashcard collections.</p>
+    <a runat="server" href="~/Member/Flashcards" class="nc-back-link"><span class="nc-back-arrow" aria-hidden="true">&larr;</span> Back to flash cards</a>
+    <div class="nc-page-head">
+        <h1>My decks</h1>
+        <p>Make your own sets of characters to study as flashcards.</p>
+    </div>
 
-        <!-- Create Deck Form -->
-        <div class="card p-3 mb-4 bg-light">
-            <h5 class="mb-3">Create a New Deck</h5>
-            <div class="row g-3">
-                <div class="col-md-4">
-                    <asp:TextBox ID="txtDeckName" runat="server" CssClass="form-control" Placeholder="Deck Name (e.g., Hard Kanji)"></asp:TextBox>
-                </div>
-                <div class="col-md-2">
-                    <asp:Button ID="btnCreateDeck" runat="server" CssClass="btn btn-primary w-100" Text="Create Deck" OnClick="btnCreateDeck_Click" />
-                </div>
+    <%-- create a deck --%>
+    <asp:Panel runat="server" CssClass="nc-panel nc-panel-tint mb-4" DefaultButton="btnCreateDeck">
+        <h2 class="h6 mb-3">Create a new deck</h2>
+        <div class="row g-2 align-items-start">
+            <div class="col-md-6">
+                <asp:Label runat="server" AssociatedControlID="txtDeckName" CssClass="visually-hidden" Text="Deck name" />
+                <asp:TextBox ID="txtDeckName" runat="server" CssClass="form-control" MaxLength="100" placeholder="Deck name (e.g. Hard kanji)"></asp:TextBox>
+                <asp:RequiredFieldValidator runat="server" ControlToValidate="txtDeckName" ValidationGroup="deck"
+                    ErrorMessage="Please enter a deck name." CssClass="text-danger small" Display="Dynamic" />
             </div>
-            <asp:Label ID="lblMessage" runat="server" CssClass="text-danger mt-2 d-block" Visible="false"></asp:Label>
+            <div class="col-auto">
+                <asp:Button ID="btnCreateDeck" runat="server" CssClass="btn btn-primary" Text="Create deck"
+                    ValidationGroup="deck" OnClick="btnCreateDeck_Click" />
+            </div>
         </div>
+        <asp:Label ID="lblMessage" runat="server" CssClass="text-danger small mt-2 d-block" Visible="false"></asp:Label>
+    </asp:Panel>
 
-        <!-- List of User Decks -->
-        <div class="row">
-            <asp:Repeater ID="rptDecks" runat="server">
-                <ItemTemplate>
-                    <div class="col-md-4 mb-3">
-                        <div class="card shadow-sm">
-                            <div class="card-body">
-                                <h5 class="card-title fw-bold"><%# Eval("DeckName") %></h5>
-                                <p class="text-muted small">Created: <%# Eval("CreatedAt", "{0:yyyy-MM-dd}") %></p>
-                                <a href='<%# "DeckDetail.aspx?id=" + Eval("DeckID") %>' class="btn btn-outline-primary btn-sm">View Deck</a>
-                            </div>
-                        </div>
-                    </div>
-                </ItemTemplate>
-            </asp:Repeater>
-        </div>
+    <%-- the member's decks --%>
+    <div class="row g-3">
+        <asp:Repeater ID="rptDecks" runat="server">
+            <ItemTemplate>
+                <div class="col-md-6 col-lg-4">
+                    <a class="nc-tile h-100" href='<%# ResolveUrl("~/Member/DeckDetail?id=" + Eval("DeckID")) %>'>
+                        <span class="nc-tile-title"><%#: Eval("DeckName") %></span>
+                        <span class="nc-tile-sub">Created <%# Eval("CreatedAt", "{0:d MMM yyyy}") %></span>
+                        <span class="small fw-bold text-primary mt-2">Open deck &rarr;</span>
+                    </a>
+                </div>
+            </ItemTemplate>
+        </asp:Repeater>
     </div>
 </asp:Content>

@@ -28,8 +28,9 @@ namespace NihonCloud
         private class Question
         {
             public string Text;
-            public int CharacterId;
-            public int TypeId;
+            public int? CharacterId;   // null for a custom question that isn't about one character
+            public int? TypeId;        // a generated question's type ...
+            public int? CustomId;      // ... or the admin's QuizQuestions row
             public string[] Options;   // 4 options, already shuffled
             public char Correct;       // 'A'..'D'
         }
@@ -117,8 +118,15 @@ namespace NihonCloud
                 }
             }
 
+            // Up to a third of the quiz comes from the admin's custom questions for this level.
+            // Mistakes mode only takes the ones about a character the member got wrong.
+            var questions = CustomQuestions(levelId, questionCount / 3,
+                mode == "Mistakes" ? new HashSet<int>(pool.Select(p => (int)p.Key["CharacterID"])) : null);
+
+            // A character a custom question is about isn't asked again
+            pool.RemoveAll(p => questions.Any(q => q.CharacterId == (int)p.Key["CharacterID"]));
+
             // Draw characters one at a time by weight, without repeating, until we have enough questions
-            var questions = new List<Question>();
             while (pool.Count > 0 && questions.Count < questionCount)
             {
                 double pick = NextDouble() * pool.Sum(p => p.Value);
@@ -135,6 +143,7 @@ namespace NihonCloud
                 if (q != null) questions.Add(q);
             }
             if (questions.Count == 0) return 0;
+            Shuffle(questions);   // custom questions mixed in, not all at the start
 
             // Save the attempt and its questions (status InProgress until it is submitted)
             int attemptId = Convert.ToInt32(Db.Scalar(@"
@@ -149,14 +158,52 @@ namespace NihonCloud
                 Question q = questions[i];
                 Db.Execute(@"
                     INSERT INTO QuizAttemptQuestions
-                        (AttemptID, QuestionNo, CharacterID, QuestionTypeID, Prompt, OptionA, OptionB, OptionC, OptionD, CorrectOption)
-                    VALUES (@attemptId, @no, @characterId, @typeId, @prompt, @a, @b, @c, @d, @correct)",
+                        (AttemptID, QuestionNo, CharacterID, QuestionTypeID, CustomQuestionID, Prompt, OptionA, OptionB, OptionC, OptionD, CorrectOption)
+                    VALUES (@attemptId, @no, @characterId, @typeId, @customId, @prompt, @a, @b, @c, @d, @correct)",
                     Db.P("@attemptId", attemptId), Db.P("@no", i + 1), Db.P("@characterId", q.CharacterId),
-                    Db.P("@typeId", q.TypeId), Db.P("@prompt", q.Text),
+                    Db.P("@typeId", q.TypeId), Db.P("@customId", q.CustomId), Db.P("@prompt", q.Text),
                     Db.P("@a", q.Options[0]), Db.P("@b", q.Options[1]), Db.P("@c", q.Options[2]), Db.P("@d", q.Options[3]),
                     Db.P("@correct", q.Correct.ToString()));
             }
             return attemptId;
+        }
+
+        // Up to max random enabled custom questions for this level (written on Admin/Questions).
+        // onlyCharacters: if set, only questions about one of these characters.
+        // The admin's option order is kept, since an option may refer to another ("both A and B").
+        private static List<Question> CustomQuestions(int levelId, int max, HashSet<int> onlyCharacters)
+        {
+            var picked = new List<Question>();
+            if (max <= 0) return picked;
+
+            DataTable rows = Db.Query(@"
+                SELECT QuestionID, CharacterID, QuestionText, OptionA, OptionB, OptionC, OptionD, CorrectOption
+                FROM QuizQuestions
+                WHERE LevelID = @levelId AND IsEnabled = 1", Db.P("@levelId", levelId));
+
+            var candidates = rows.Rows.Cast<DataRow>()
+                .Where(r => onlyCharacters == null
+                            || (r["CharacterID"] != DBNull.Value && onlyCharacters.Contains((int)r["CharacterID"])))
+                .ToList();
+            Shuffle(candidates);
+
+            foreach (DataRow r in candidates)
+            {
+                int? characterId = r["CharacterID"] == DBNull.Value ? (int?)null : (int)r["CharacterID"];
+                // One question per character: skip a second custom question about the same one
+                if (characterId != null && picked.Any(q => q.CharacterId == characterId)) continue;
+
+                picked.Add(new Question
+                {
+                    Text = (string)r["QuestionText"],
+                    CharacterId = characterId,
+                    CustomId = (int)r["QuestionID"],
+                    Options = new[] { (string)r["OptionA"], (string)r["OptionB"], (string)r["OptionC"], (string)r["OptionD"] },
+                    Correct = ((string)r["CorrectOption"])[0]
+                });
+                if (picked.Count == max) break;
+            }
+            return picked;
         }
 
         // One question for one character, using a random enabled question type that fits it.

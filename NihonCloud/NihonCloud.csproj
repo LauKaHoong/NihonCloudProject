@@ -10266,6 +10266,8 @@
     <Content Include="Member\Daily.aspx" />
     <Content Include="Member\DeckDetail.aspx" />
     <Content Include="Member\Decks.aspx" />
+    <Content Include="Member\Forum.aspx" />
+    <Content Include="Member\Profile.aspx" />
     <Content Include="Member\Flashcards.aspx" />
     <Content Include="Member\Practice.aspx" />
     <Content Include="Scripts\nihon-audio.js" />
@@ -11700,6 +11702,20 @@
     </Compile>
     <Compile Include="Member\Decks.aspx.designer.cs">
       <DependentUpon>Decks.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Member\Forum.aspx.cs">
+      <DependentUpon>Forum.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Member\Forum.aspx.designer.cs">
+      <DependentUpon>Forum.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Member\Profile.aspx.cs">
+      <DependentUpon>Profile.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Member\Profile.aspx.designer.cs">
+      <DependentUpon>Profile.aspx</DependentUpon>
     </Compile>
     <Compile Include="Member\Flashcards.aspx.cs">
       <DependentUpon>Flashcards.aspx</DependentUpon>

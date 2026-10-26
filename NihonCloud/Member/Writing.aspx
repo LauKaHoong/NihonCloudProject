@@ -51,6 +51,7 @@
                             <asp:HyperLink ID="lnkPrevious" runat="server" CssClass="btn btn-outline-secondary btn-sm">&larr; Previous</asp:HyperLink>
                             <asp:HyperLink ID="lnkNext" runat="server" CssClass="btn btn-outline-secondary btn-sm">Next &rarr;</asp:HyperLink>
                         </div>
+                        <asp:HyperLink ID="lnkForum" runat="server" CssClass="d-inline-block small mt-3">Questions about this character? Ask in the forum</asp:HyperLink>
                     </section>
                 </div>
 

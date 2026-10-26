@@ -58,7 +58,7 @@ namespace NihonCloud.Admin
 
             DataRow post = found.Rows[0];
             litTitle.Text = Server.HtmlEncode((string)post["Title"]);
-            litByline.Text = Server.HtmlEncode("By " + post["Username"] + " on " + ((DateTime)post["CreatedAt"]).ToString("yyyy-MM-dd HH:mm"));
+            litByline.Text = Server.HtmlEncode("By " + post["Username"] + " on " + ((DateTime)post["CreatedAt"]).ToString("d MMM yyyy, HH:mm"));
             litContent.Text = Server.HtmlEncode((string)post["Content"]);
 
             gvReplies.DataSource = Db.Query(@"

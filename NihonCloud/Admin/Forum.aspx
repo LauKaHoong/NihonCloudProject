@@ -31,7 +31,7 @@
                     <Columns>
                         <asp:TemplateField HeaderText="Reply">
                             <ItemTemplate>
-                                <div class="small text-muted mb-1"><%#: Eval("Username") %> · <%# Eval("CreatedAt", "{0:yyyy-MM-dd HH:mm}") %></div>
+                                <div class="small text-muted mb-1"><%#: Eval("Username") %> · <%# Eval("CreatedAt", "{0:d MMM yyyy, HH:mm}") %></div>
                                 <div style="white-space: pre-line;"><%#: Eval("Content") %></div>
                             </ItemTemplate>
                         </asp:TemplateField>
@@ -61,7 +61,7 @@
                         <asp:TemplateField HeaderText="Post">
                             <ItemTemplate>
                                 <a class="fw-bold" href='<%# ResolveUrl("~/Admin/Forum?post=" + Eval("PostID")) %>'><%#: Eval("Title") %></a>
-                                <div class="small text-muted"><%#: Eval("Username") %> · <%# Eval("CreatedAt", "{0:yyyy-MM-dd HH:mm}") %></div>
+                                <div class="small text-muted"><%#: Eval("Username") %> · <%# Eval("CreatedAt", "{0:d MMM yyyy, HH:mm}") %></div>
                             </ItemTemplate>
                         </asp:TemplateField>
                         <asp:TemplateField HeaderText="Replies">

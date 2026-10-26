@@ -626,3 +626,19 @@ h1, h2, h3, h4, h5 {
     .nc-back-link:hover .nc-back-arrow {
         transform: translateX(-3px);
     }
+
+/* ---------- choice lists: an asp:RadioButtonList with RepeatLayout="Flow" and CssClass="nc-choice-list" ---------- */
+.nc-choice-list {
+    display: block;
+    line-height: 2.1;
+}
+
+    .nc-choice-list input[type="radio"] {
+        accent-color: var(--nc-primary);
+        margin-right: .45rem;
+        vertical-align: -.1em;
+    }
+
+    .nc-choice-list label {
+        cursor: pointer;
+    }

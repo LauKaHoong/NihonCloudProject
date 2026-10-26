@@ -39,7 +39,7 @@
         <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-2">
             <div>
                 <h2 class="h5 mb-1">Custom questions</h2>
-                <p class="small text-muted mb-0">Questions written by an admin, with four options each.</p>
+                <p class="small text-muted mb-0">Questions written by an admin, with four options each. Up to a third of each quiz is drawn from the enabled ones for its level.</p>
             </div>
             <a runat="server" href="~/Admin/QuestionEdit" class="btn btn-primary">Add question</a>
         </div>

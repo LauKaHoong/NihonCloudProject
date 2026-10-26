@@ -165,6 +165,7 @@ namespace NihonCloud.Member
             if (File.Exists(Server.MapPath("~/Member/Flashcards.aspx")))
                 sb.Append(Tool("~/Member/Flashcards", "&#26413;", "Flashcards", "Review by memory"));
             sb.Append(Tool("~/Member/Dashboard", "&#36914;", "Progress", "See how far you've come"));
+            sb.Append(Tool("~/Member/Forum", "&#35441;", "Forum", "Ask and help others"));
             litTools.Text = sb.ToString();
         }
 

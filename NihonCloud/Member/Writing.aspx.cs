@@ -74,7 +74,7 @@ namespace NihonCloud.Member
             int levelId = (int)c["LevelID"];
             if (!LevelAccess.IsLevelUnlocked(levelId))
             {
-                ShowChooser("That character's level is locked. Pass the previous level's quiz to unlock it.");
+                ShowChooser("That character's level is locked. Build up strength on your current level's characters to unlock it.");
                 return;
             }
 
@@ -100,6 +100,7 @@ namespace NihonCloud.Member
             ShowExamples(characterId, symbol);
             SetNeighbour(lnkPrevious, levelId, (int)c["SortOrder"], "<", "DESC");
             SetNeighbour(lnkNext, levelId, (int)c["SortOrder"], ">", "ASC");
+            lnkForum.NavigateUrl = "~/Member/Forum?character=" + characterId;
 
             litScriptData.Text = "<script>var writing = { symbol: \"" + HttpUtility.JavaScriptStringEncode(symbol) +
                                  "\", reading: \"" + HttpUtility.JavaScriptStringEncode(reading) +

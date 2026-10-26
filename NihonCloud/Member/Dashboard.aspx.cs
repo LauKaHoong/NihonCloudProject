@@ -19,7 +19,7 @@ namespace NihonCloud.Member
                 Db.Scalar("SELECT CurrentLevelID FROM Users WHERE UserID = @id", Db.P("@id", userId)));
 
             DataTable rows = Db.Query(@"
-                SELECT LevelID, LevelName, PassMark, TotalCharacters, MasteredCharacters,
+                SELECT LevelID, LevelName, TotalCharacters, MasteredCharacters, StrongCharacters, UnlockCoverage,
                        WeakCharacters, SeenCharacters, BestQuizPercentage, IsUnlocked
                 FROM vw_UserLevelProgress
                 WHERE UserID = @id
@@ -47,11 +47,13 @@ namespace NihonCloud.Member
                 if ((int)r["LevelID"] == currentLevelId)
                 {
                     string nextLevel = i + 1 < rows.Rows.Count ? (string)rows.Rows[i + 1]["LevelName"] : null;
+                    // The next level unlocks when enough of this level's characters reach strength 3 (same rule as sp_TryAdvanceLevel)
+                    int needed = (int)Math.Ceiling((int)r["UnlockCoverage"] * total / 100.0);
                     litCurrentLevel.Text = Server.HtmlEncode((string)r["LevelName"]);
                     litCurrentSummary.Text =
                         $"{mastered} of {total} mastered · {r["WeakCharacters"]} weak · {r["SeenCharacters"]} seen" +
                         (nextLevel != null
-                            ? $" · pass the quiz with {r["PassMark"]}% to unlock {Server.HtmlEncode(nextLevel)}"
+                            ? $" · {r["StrongCharacters"]} of {needed} characters at strength 3 needed to unlock {Server.HtmlEncode(nextLevel)}"
                             : " · this is the final level");
                     barMastered.Style["width"] = (total == 0 ? 0 : mastered * 100 / total) + "%";
                 }

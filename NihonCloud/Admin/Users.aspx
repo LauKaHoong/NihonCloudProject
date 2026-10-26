@@ -59,7 +59,7 @@
                             <span class='badge <%# (bool)Eval("IsActive") ? "nc-badge-good" : "nc-badge-bad" %>'><%# (bool)Eval("IsActive") ? "Active" : "Disabled" %></span>
                         </ItemTemplate>
                     </asp:TemplateField>
-                    <asp:BoundField DataField="LastLoginAt" HeaderText="Last login" DataFormatString="{0:yyyy-MM-dd}" NullDisplayText="Never" />
+                    <asp:BoundField DataField="LastLoginAt" HeaderText="Last login" DataFormatString="{0:d MMM yyyy}" NullDisplayText="Never" />
                     <asp:TemplateField>
                         <ItemStyle CssClass="text-end text-nowrap" />
                         <ItemTemplate>

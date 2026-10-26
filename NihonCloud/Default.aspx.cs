@@ -83,7 +83,7 @@ namespace NihonCloud
         {
             if (d.Levels.Count == 0) { bandLevels.Visible = false; return; }
 
-            const int width = 320, step = 108, top = 44, amplitude = 78, radius = 30;
+            const int width = 320, step = 108, top = 44, amplitude = 78;
             int n = d.Levels.Count;
             int height = top * 2 + step * (n - 1) + 40;
 
