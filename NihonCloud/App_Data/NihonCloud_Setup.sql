@@ -10377,6 +10377,11 @@ ON DELETE SET NULL
 GO
 ALTER TABLE [dbo].[QuizAttemptQuestions] CHECK CONSTRAINT [FK_AttemptQuestions_Types]
 GO
+-- No ON DELETE action here: SET NULL would give SQL Server two cascade paths from Characters.
+-- Admin/Questions and Admin/Characters clear CustomQuestionID themselves before deleting a question.
+ALTER TABLE [dbo].[QuizAttemptQuestions]  WITH CHECK ADD  CONSTRAINT [FK_AttemptQuestions_CustomQuestions] FOREIGN KEY([CustomQuestionID])
+REFERENCES [dbo].[QuizQuestions] ([QuestionID])
+GO
 ALTER TABLE [dbo].[QuizAttempts]  WITH CHECK ADD  CONSTRAINT [FK_Attempts_Levels] FOREIGN KEY([LevelID])
 REFERENCES [dbo].[Levels] ([LevelID])
 GO
@@ -10694,7 +10699,8 @@ CREATE TABLE CustomDecks (
     DeckID INT IDENTITY(1,1) PRIMARY KEY,
     UserID INT NOT NULL FOREIGN KEY REFERENCES Users(UserID) ON DELETE CASCADE,
     DeckName NVARCHAR(100) NOT NULL,
-    CreatedAt DATETIME2 DEFAULT SYSDATETIME()
+    CreatedAt DATETIME2 DEFAULT SYSDATETIME(),
+    CONSTRAINT UQ_CustomDecks_UserName UNIQUE (UserID, DeckName)   -- one deck per name for each member
 );
 GO
 -- Table to store characters inside each custom deck

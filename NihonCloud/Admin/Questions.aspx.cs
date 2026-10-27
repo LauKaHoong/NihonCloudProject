@@ -107,7 +107,11 @@ namespace NihonCloud.Admin
         {
             if (e.CommandName != "DeleteQuestion") return;   // paging also comes through here
 
-            Db.Execute("DELETE FROM QuizQuestions WHERE QuestionID = @id", Db.P("@id", Convert.ToInt32(e.CommandArgument)));
+            // Past quizzes keep their copy of the question; they just stop pointing at it
+            Db.Execute(@"
+                UPDATE QuizAttemptQuestions SET CustomQuestionID = NULL WHERE CustomQuestionID = @id;
+                DELETE FROM QuizQuestions WHERE QuestionID = @id;",
+                Db.P("@id", Convert.ToInt32(e.CommandArgument)));
 
             lblMessage.Text = "Question deleted.";
             lblMessage.Visible = true;

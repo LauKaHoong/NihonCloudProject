@@ -48,7 +48,7 @@ namespace NihonCloud.Member
             }
             else
             {
-                litOutcome.Text = $"The pass mark is {passMark}%. Keep practising: right answers make characters stronger, " +
+                litOutcome.Text = $"The pass mark is {passMark}%. Keep practicing: right answers make characters stronger, " +
                                   "and the next level unlocks when enough of them are strong.";
             }
 

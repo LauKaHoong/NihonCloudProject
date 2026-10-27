@@ -80,7 +80,7 @@ namespace NihonCloud.Member
         {
             if (status.Total == 0)
             {
-                litHubTitle.Text = "Nothing to practise yet";
+                litHubTitle.Text = "Nothing to practice yet";
                 litHubText.Text = "There are no characters available for you today.";
                 litStart.Text = "";
                 return;
@@ -93,7 +93,7 @@ namespace NihonCloud.Member
             {
                 litHubText.Text = "Done for today. You can go through them again whenever you like.";
                 litStart.Text = "<span class=\"badge nc-badge-good\">All done for today</span> " +
-                                "<a class=\"btn btn-outline-primary btn-sm ms-2\" href=\"" + start + "\">Practise again</a>";
+                                "<a class=\"btn btn-outline-primary btn-sm ms-2\" href=\"" + start + "\">Practice again</a>";
             }
             else if (status.Touched > 0)
             {

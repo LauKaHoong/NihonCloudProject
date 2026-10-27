@@ -11,7 +11,7 @@ namespace NihonCloud.Member
     // Data for the daily practice session (Daily.aspx). The page talks to this with fetch():
     //   GET  ?action=start                        today's characters, their words, and wrong-answer choices
     //   POST action=learned  id=<character>       the member has seen the learn screen
-    //   POST action=answer   id=<character> correct=0|1 giveUp=0|1
+    //   POST action=answer   id=<character> type=<question type> answer=<chosen text> word=<example word> giveUp=0|1
     //   POST action=finish                        checks the member in for today, returns the streak
     public class DailySession : IHttpHandler, IRequiresSessionState
     {
@@ -34,6 +34,14 @@ namespace NihonCloud.Member
                 int userId = CurrentUser.UserId;
                 bool isPost = string.Equals(context.Request.HttpMethod, "POST", StringComparison.OrdinalIgnoreCase);
                 string action = isPost ? context.Request.Form["action"] : context.Request.QueryString["action"];
+
+                // Saves only from Daily.aspx's own fetch() calls, which add this header. A form on another
+                // site can't, so it can't post answers in a logged-in member's name.
+                if (isPost && context.Request.Headers["X-Requested-With"] != "fetch")
+                {
+                    Fail(context, 403, "Please use the practice page.");
+                    return;
+                }
 
                 if (!isPost && action == "start") { Start(context, userId); return; }
                 if (isPost && action == "learned") { Learned(context, userId); return; }
@@ -199,9 +207,11 @@ namespace NihonCloud.Member
             int characterId;
             if (!ReadCharacter(context, userId, out characterId)) return;
 
-            string correctText = context.Request.Form["correct"];
-            if (correctText != "0" && correctText != "1") { Fail(context, 400, "Bad request."); return; }
-            int correct = correctText == "1" ? 1 : 0;
+            // The server decides whether the chosen answer is right; the browser only says what was chosen
+            bool? right = IsRightAnswer(characterId, context.Request.Form["type"],
+                                        (context.Request.Form["answer"] ?? "").Trim(), (context.Request.Form["word"] ?? "").Trim());
+            if (right == null) { Fail(context, 400, "Bad request."); return; }
+            int correct = right.Value ? 1 : 0;
             bool giveUp = context.Request.Form["giveUp"] == "1";
 
             // stored strength: one step up or down from what it is now (2 if never answered), kept between 1 and 5
@@ -234,6 +244,42 @@ namespace NihonCloud.Member
             context.Response.Write(newLevel == null
                 ? "{\"ok\":true}"
                 : "{\"ok\":true,\"levelUp\":" + Q(newLevel) + "}");
+        }
+
+        // Is the chosen answer right for this question type (the same types Daily.aspx builds)?
+        // null when the request doesn't describe a real question. word: the example word a word question is about.
+        // Text answers ignore case like the page does; characters must match exactly, so あ and ア stay different.
+        private static bool? IsRightAnswer(int characterId, string type, string answer, string word)
+        {
+            if (type == "sound" || type == "kana" || type == "meaning" || type == "kanji")
+            {
+                DataTable found = Db.Query("SELECT Symbol, Romaji, Meaning FROM Characters WHERE CharacterID = @c",
+                    Db.P("@c", characterId));
+                if (found.Rows.Count == 0) return null;
+                DataRow c = found.Rows[0];
+
+                if (type == "sound") return SameText(answer, c["Romaji"]);
+                if (type == "meaning") return SameText(answer, c["Meaning"]);
+                return answer == Convert.ToString(c["Symbol"]).Trim();
+            }
+
+            if (type == "wordMeaning" || type == "meaningWord")
+            {
+                // the word must be one of this character's own examples
+                foreach (DataRow e in Db.Query("SELECT Word, Meaning FROM CharacterExamples WHERE CharacterID = @c",
+                                               Db.P("@c", characterId)).Rows)
+                {
+                    if (Convert.ToString(e["Word"]).Trim() != word) continue;
+                    return type == "wordMeaning" ? SameText(answer, e["Meaning"]) : answer == word;
+                }
+            }
+            return null;
+        }
+
+        private static bool SameText(string answer, object value)
+        {
+            string expected = value == null || value == DBNull.Value ? "" : Convert.ToString(value).Trim();
+            return expected.Length > 0 && string.Equals(answer, expected, StringComparison.OrdinalIgnoreCase);
         }
 
         private static void Finish(HttpContext context, int userId)

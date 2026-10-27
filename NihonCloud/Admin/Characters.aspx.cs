@@ -91,7 +91,12 @@ namespace NihonCloud.Admin
             if (e.CommandName != "DeleteCharacter") return;   // paging also comes through here
 
             int characterId = Convert.ToInt32(e.CommandArgument);
-            Db.Execute("DELETE FROM Characters WHERE CharacterID = @id", Db.P("@id", characterId));
+            // Its custom questions go too (cascade), so past quizzes stop pointing at them first
+            Db.Execute(@"
+                UPDATE QuizAttemptQuestions SET CustomQuestionID = NULL
+                 WHERE CustomQuestionID IN (SELECT QuestionID FROM QuizQuestions WHERE CharacterID = @id);
+                DELETE FROM Characters WHERE CharacterID = @id;",
+                Db.P("@id", characterId));
 
             lblMessage.Text = "Character deleted.";
             lblMessage.Visible = true;

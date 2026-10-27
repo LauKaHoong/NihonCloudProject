@@ -26,6 +26,9 @@
     </asp:Panel>
 
     <%-- the member's decks --%>
+    <asp:Panel ID="pnlEmpty" runat="server" CssClass="text-muted mb-4" Visible="false">
+        No decks yet. Create one above.
+    </asp:Panel>
     <div class="row g-3">
         <asp:Repeater ID="rptDecks" runat="server">
             <ItemTemplate>

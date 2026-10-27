@@ -4,6 +4,8 @@ using System.Web.UI.WebControls;
 
 namespace NihonCloud.Member
 {
+    // Flashcards: every character of the member's unlocked levels, or the characters of one of their decks.
+    // Both filters can be used together (a deck, only its characters from one level).
     public partial class Flashcards : MemberPage
     {
         protected void Page_Load(object sender, EventArgs e)
@@ -16,26 +18,15 @@ namespace NihonCloud.Member
 
         private void LoadFilters()
         {
-            // 1. Load Levels Dropdown
-            DataTable levels = Db.Query(@"
-                SELECT DISTINCT l.LevelID, l.LevelName 
-                FROM Levels l
-                WHERE l.LevelID <= (SELECT CurrentLevelID FROM Users WHERE UserID = @userId)
-                ORDER BY l.LevelID",
-                Db.P("@userId", CurrentUser.UserId));
-
-            ddlLevelFilter.DataSource = levels;
+            ddlLevelFilter.DataSource = LevelAccess.UnlockedLevels();
             ddlLevelFilter.DataTextField = "LevelName";
             ddlLevelFilter.DataValueField = "LevelID";
             ddlLevelFilter.DataBind();
             ddlLevelFilter.Items.Insert(0, new ListItem("All Unlocked Levels", "0"));
 
-            // 2. Load Custom Decks Dropdown
-            DataTable decks = Db.Query(
+            ddlDeckFilter.DataSource = Db.Query(
                 "SELECT DeckID, DeckName FROM CustomDecks WHERE UserID = @userId ORDER BY DeckName",
                 Db.P("@userId", CurrentUser.UserId));
-
-            ddlDeckFilter.DataSource = decks;
             ddlDeckFilter.DataTextField = "DeckName";
             ddlDeckFilter.DataValueField = "DeckID";
             ddlDeckFilter.DataBind();
@@ -49,53 +40,29 @@ namespace NihonCloud.Member
 
         private void LoadFlashcards()
         {
-            int selectedLevelId = 0;
-            int.TryParse(ddlLevelFilter.SelectedValue, out selectedLevelId);
+            int levelId, deckId;
+            int.TryParse(ddlLevelFilter.SelectedValue, out levelId);
+            int.TryParse(ddlDeckFilter.SelectedValue, out deckId);
 
-            int selectedDeckId = 0;
-            int.TryParse(ddlDeckFilter.SelectedValue, out selectedDeckId);
-
-            string query = @"
+            // 0 = no filter. A deck must be the member's own; locked levels never show, even from a deck.
+            DataTable cards = Db.Query(@"
                 SELECT c.CharacterID, c.Symbol, c.Meaning, c.Romaji, c.CharType, l.LevelName, l.LevelID
                 FROM Characters c
-                JOIN Levels l ON l.LevelID = c.LevelID ";
-
-            if (selectedDeckId > 0)
-            {
-                query += " JOIN CustomDeckItems di ON di.CharacterID = c.CharacterID WHERE di.DeckID = @deckId ";
-            }
-            else
-            {
-                query += " WHERE c.LevelID <= (SELECT CurrentLevelID FROM Users WHERE UserID = @userId) ";
-            }
-
-            if (selectedLevelId > 0)
-            {
-                query += " AND c.LevelID = @levelId ";
-            }
-
-            query += " ORDER BY c.LevelID, c.CharacterID";
-
-            DataTable availableCharacters;
-            if (selectedDeckId > 0 && selectedLevelId > 0)
-            {
-                availableCharacters = Db.Query(query, Db.P("@deckId", selectedDeckId), Db.P("@levelId", selectedLevelId));
-            }
-            else if (selectedDeckId > 0)
-            {
-                availableCharacters = Db.Query(query, Db.P("@deckId", selectedDeckId));
-            }
-            else if (selectedLevelId > 0)
-            {
-                availableCharacters = Db.Query(query, Db.P("@userId", CurrentUser.UserId), Db.P("@levelId", selectedLevelId));
-            }
-            else
-            {
-                availableCharacters = Db.Query(query, Db.P("@userId", CurrentUser.UserId));
-            }
-
-            rptFlashcards.DataSource = availableCharacters;
+                JOIN Levels l ON l.LevelID = c.LevelID
+                WHERE " + LevelAccess.UnlockedRule + @"
+                  AND (@levelId = 0 OR c.LevelID = @levelId)
+                  AND (@deckId = 0 OR c.CharacterID IN (SELECT di.CharacterID
+                                                        FROM CustomDeckItems di JOIN CustomDecks d ON d.DeckID = di.DeckID
+                                                        WHERE di.DeckID = @deckId AND d.UserID = @userId))
+                ORDER BY l.SortOrder, c.SortOrder",
+                LevelAccess.Parameters(Db.P("@levelId", levelId), Db.P("@deckId", deckId)));
+            rptFlashcards.DataSource = cards;
             rptFlashcards.DataBind();
+
+            lblEmpty.Visible = cards.Rows.Count == 0;
+            lblEmpty.Text = deckId != 0 && levelId == 0
+                ? "This deck has no characters yet. <a href=\"" + ResolveUrl("~/Member/DeckDetail?id=" + deckId) + "\">Add some to it</a>."
+                : "No characters match these filters.";
         }
     }
 }

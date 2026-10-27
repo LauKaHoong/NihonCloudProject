@@ -8,7 +8,7 @@
         <asp:View ID="vChoose" runat="server">
             <div class="nc-page-head">
                 <h1>Writing</h1>
-                <p>Choose a character. You can practise any level you have unlocked.</p>
+                <p>Choose a character. You can practice any level you have unlocked.</p>
             </div>
             <div class="mb-3 col-md-4">
                 <asp:Label runat="server" AssociatedControlID="ddlLevel" CssClass="form-label" Text="Level" />
@@ -29,7 +29,7 @@
             </asp:Repeater>
         </asp:View>
 
-        <%-- View 1: practise one character --%>
+        <%-- View 1: practice one character --%>
         <asp:View ID="vPractice" runat="server">
             <a runat="server" href="~/Member/Writing" class="nc-back-link"><span class="nc-back-arrow" aria-hidden="true">&larr;</span> Back to all characters</a>
 
@@ -68,7 +68,7 @@
                 </div>
             </div>
 
-            <h2 class="h4 mt-4">Practise</h2>
+            <h2 class="h4 mt-4">Practice</h2>
             <p class="text-muted">Box 1 shows the outline. Box 2 hides it. Box 3 is from memory, with no hints.</p>
             <div class="row g-3 text-center">
                 <div class="col-md-4">

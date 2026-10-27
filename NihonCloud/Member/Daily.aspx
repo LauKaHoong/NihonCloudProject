@@ -149,7 +149,8 @@
             Object.keys(data || {}).forEach(function (k) { body.append(k, data[k]); });
             return fetch(API, {
                 method: 'POST', credentials: 'same-origin', cache: 'no-store',
-                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                // the extra header proves the request came from this page: another site's form can't add one
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-Requested-With': 'fetch' },
                 body: body.toString()
             }).then(function (r) {
                 if (!r.ok) throw new Error('save failed');
@@ -294,11 +295,11 @@
                 others = S.words.filter(function (w) { return w.w !== ex.w && w.m && !overlap(w.m, ex.m); });
                 if (type === 'wordMeaning') {
                     wrong = wrongFrom(unique(others, function (w) { return norm(w.m); }), 5);
-                    return finish({ type: type, prompt: { kind: 'word', symbol: ex.w, sub: ex.r, label: 'What does this word mean?' },
+                    return finish({ type: type, word: ex.w, prompt: { kind: 'word', symbol: ex.w, sub: ex.r, label: 'What does this word mean?' },
                         correct: { text: ex.m }, wrong: wrong.map(function (w) { return { text: w.m }; }) });
                 }
                 wrong = wrongFrom(unique(others, function (w) { return w.w; }), 5);
-                return finish({ type: type, prompt: { kind: 'text', text: ex.m, label: 'Which word means this?' },
+                return finish({ type: type, word: ex.w, prompt: { kind: 'text', text: ex.m, label: 'Which word means this?' },
                     correct: { text: ex.w, word: true }, wrong: wrong.map(function (w) { return { text: w.w, word: true }; }) });
             }
             return null;
@@ -534,7 +535,8 @@
             S.lastType[id] = q.type;
             var giveUp = s < GOOD && S.asked[id] >= MAX_ASKS;
 
-            save('answer', { id: id, correct: ok ? 1 : 0, giveUp: giveUp ? 1 : 0 });
+            // what was chosen, not whether it was right: the server checks it
+            save('answer', { id: id, type: q.type, answer: q.options[index].text, word: q.word || '', giveUp: giveUp ? 1 : 0 });
 
             if (s >= GOOD || giveUp) markDone(id);
             else S.pending.push({ id: id, kind: 'ask', notBefore: S.screen + GAP });
@@ -572,7 +574,7 @@
         function showEmpty() {
             clearRoot();
             var box = el('div', 'dp-message');
-            box.appendChild(el('h1', null, 'Nothing to practise yet'));
+            box.appendChild(el('h1', null, 'Nothing to practice yet'));
             box.appendChild(el('p', 'text-muted', 'There are no characters available for you today.'));
             var a = el('a', 'btn btn-primary', 'Back to Practice');
             a.href = HOME;
@@ -605,7 +607,7 @@
             var row = el('div', 'd-flex flex-column gap-2 align-items-center');
             var home = el('a', 'btn btn-primary', 'Back to Practice');
             home.href = HOME;
-            var again = el('button', 'btn btn-outline-primary', 'Practise these again');
+            var again = el('button', 'btn btn-outline-primary', 'Practice these again');
             again.type = 'button';
             again.addEventListener('click', function () { clearRoot(); root.appendChild(el('p', 'dp-message text-muted', 'Loading…')); load(); });
             row.appendChild(home);

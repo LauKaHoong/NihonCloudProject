@@ -27,6 +27,10 @@ namespace NihonCloud
                 CurrentUser.SignOut();
                 Response.Redirect("~/Login?reason=inactive");
             }
+
+            // Ties every form on the page to this login, so another site can't post a button
+            // (Delete, Disable, ...) in the member's name: ASP.NET rejects the page's ViewState otherwise
+            ViewStateUserKey = Session.SessionID;
         }
     }
 }

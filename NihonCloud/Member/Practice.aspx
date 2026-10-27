@@ -38,7 +38,7 @@
 
     <asp:Literal ID="litWeak" runat="server" />
 
-    <h2 class="h5 mb-3">Practise another way</h2>
+    <h2 class="h5 mb-3">Practice another way</h2>
     <div class="row g-3 mb-4">
         <asp:Literal ID="litTools" runat="server" />
     </div>

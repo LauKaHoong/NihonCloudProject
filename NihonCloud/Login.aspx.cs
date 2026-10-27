@@ -55,9 +55,11 @@ namespace NihonCloud
             Db.Execute("UPDATE Users SET LastLoginAt = SYSDATETIME() WHERE UserID = @id", Db.P("@id", userId));
             CurrentUser.SignIn(userId, (string)user["Username"], (string)user["FullName"], (string)user["Role"]);
 
-            // Back to the page that sent us here, but only if it's on this site
+            // Back to the page that sent us here, but only if it's on this site.
+            // "//x" and "/\x" both mean another site to a browser, so no second slash and no backslash.
             string returnUrl = Request.QueryString["returnUrl"];
-            bool isLocal = !string.IsNullOrEmpty(returnUrl) && returnUrl.StartsWith("/") && !returnUrl.StartsWith("//");
+            bool isLocal = !string.IsNullOrEmpty(returnUrl) && returnUrl.StartsWith("/") && !returnUrl.StartsWith("//")
+                           && returnUrl.IndexOf('\\') < 0;
             Response.Redirect(isLocal ? returnUrl : CurrentUser.HomeUrl);
         }
 

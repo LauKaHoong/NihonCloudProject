@@ -41,7 +41,7 @@
         </div>
     </section>
 
-    <asp:Label ID="lblMsg" runat="server" CssClass="alert alert-success d-block mb-3" Visible="false"></asp:Label>
+    <asp:Label ID="lblEmpty" runat="server" CssClass="text-muted d-block mb-3" Visible="false" EnableViewState="false"></asp:Label>
 
     <%-- the cards --%>
     <div class="row g-3">

@@ -514,7 +514,7 @@ var LandingStroke = (function () {
 
         var chars = data.tryChars || [];
         if (!canDraw || !chars.length) {
-            status.textContent = 'The tracing canvas needs scripts to be switched on. Register to practise writing.';
+            status.textContent = 'The tracing canvas needs scripts to be switched on. Register to practice writing.';
             if (again) again.hidden = true;
             if (next) next.hidden = true;
             return;

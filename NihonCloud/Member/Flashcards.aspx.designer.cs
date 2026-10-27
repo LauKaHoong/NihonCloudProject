@@ -33,13 +33,13 @@ namespace NihonCloud.Member
         protected global::System.Web.UI.WebControls.DropDownList ddlDeckFilter;
 
         /// <summary>
-        /// lblMsg control.
+        /// lblEmpty control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Label lblMsg;
+        protected global::System.Web.UI.WebControls.Label lblEmpty;
 
         /// <summary>
         /// rptFlashcards control.

@@ -2,7 +2,7 @@
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
     <div class="nc-page-head">
         <h1>Library</h1>
-        <p>Every character you have unlocked. Tap one to see it, hear it and practise writing it.</p>
+        <p>Every character you have unlocked. Tap one to see it, hear it and practice writing it.</p>
     </div>
 
     <asp:Label ID="lblMessage" runat="server" CssClass="alert alert-warning d-block" Visible="false" />

@@ -19,11 +19,14 @@
                 <asp:Button ID="btnAddCharacter" runat="server" CssClass="btn btn-primary" Text="Add character" OnClick="btnAddCharacter_Click" />
             </div>
         </div>
-        <asp:Label ID="lblMessage" runat="server" CssClass="text-danger small mt-2 d-block" Visible="false"></asp:Label>
+        <asp:Label ID="lblMessage" runat="server" CssClass="text-danger small mt-2 d-block" Visible="false" EnableViewState="false"></asp:Label>
     </asp:Panel>
 
     <%-- characters already in the deck --%>
     <h2 class="h5 mb-3">Characters in this deck</h2>
+    <asp:Panel ID="pnlEmpty" runat="server" CssClass="text-muted mb-4" Visible="false">
+        No characters yet. Add some above.
+    </asp:Panel>
     <div class="nc-card-grid">
         <asp:Repeater ID="rptDeckCharacters" runat="server">
             <ItemTemplate>
@@ -38,4 +41,27 @@
             </ItemTemplate>
         </asp:Repeater>
     </div>
+
+    <%-- rename or delete the deck --%>
+    <asp:Panel runat="server" CssClass="nc-panel mt-4" DefaultButton="btnRename">
+        <h2 class="h6 mb-3">Deck settings</h2>
+        <div class="row g-2 align-items-start">
+            <div class="col-md-6">
+                <asp:Label runat="server" AssociatedControlID="txtNewName" CssClass="visually-hidden" Text="Deck name" />
+                <asp:TextBox ID="txtNewName" runat="server" CssClass="form-control" MaxLength="100" />
+                <asp:RequiredFieldValidator runat="server" ControlToValidate="txtNewName" ValidationGroup="rename"
+                    ErrorMessage="Please enter a deck name." CssClass="text-danger small" Display="Dynamic" />
+            </div>
+            <div class="col-auto">
+                <asp:Button ID="btnRename" runat="server" CssClass="btn btn-outline-primary" Text="Rename"
+                    ValidationGroup="rename" OnClick="btnRename_Click" />
+            </div>
+            <div class="col-auto ms-md-auto">
+                <asp:Button ID="btnDeleteDeck" runat="server" CssClass="btn btn-outline-danger" Text="Delete deck"
+                    CausesValidation="false" OnClick="btnDeleteDeck_Click"
+                    OnClientClick="return confirm('Delete this deck? The characters stay in the library.');" />
+            </div>
+        </div>
+        <asp:Label ID="lblRenameMessage" runat="server" CssClass="text-danger small mt-2 d-block" Visible="false" EnableViewState="false"></asp:Label>
+    </asp:Panel>
 </asp:Content>

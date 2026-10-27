@@ -57,7 +57,7 @@ namespace NihonCloud.Member
             rptCharacters.DataBind();
         }
 
-        // ---------- View 1: practise one character ----------
+        // ---------- View 1: practice one character ----------
 
         private void ShowPractice(int characterId)
         {
