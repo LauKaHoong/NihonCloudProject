@@ -598,22 +598,16 @@ h1, h2, h3, h4, h5 {
     align-items: center;
     gap: .4rem;
     margin-bottom: 1.1rem;
-    padding: .3rem .85rem .3rem .65rem;
-    border: 1px solid var(--nc-guide);
-    border-radius: 999px;
-    background: var(--nc-tint);
     color: var(--nc-primary);
     font-size: .85rem;
     font-weight: 600;
     line-height: 1.4;
     text-decoration: none;
-    transition: background-color .15s, border-color .15s, color .15s;
+    transition: color .15s;
 }
 
     .nc-back-link:hover,
     .nc-back-link:focus-visible {
-        background: var(--nc-surface);
-        border-color: var(--nc-primary);
         color: var(--nc-primary-hover);
         text-decoration: none;
     }
