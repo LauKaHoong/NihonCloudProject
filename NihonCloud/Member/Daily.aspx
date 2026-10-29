@@ -161,7 +161,6 @@
         // saves go out one after another; a failed save is noted but never stops the session
         function save(action, data) {
             S.saveChain = S.saveChain.then(function () { return post(action, data); })
-                .then(function (r) { if (r && r.levelUp && !S.newLevel) S.newLevel = r.levelUp; })
                 .catch(function () { S.saveFailed = true; });
         }
 
@@ -205,7 +204,7 @@
             var items = data.items || [];
             S = {
                 items: items, byId: {}, total: items.length, doneCount: 0,
-                newLevel: null, strength: {}, asked: {}, lastType: {}, finished: {},
+                strength: {}, asked: {}, lastType: {}, finished: {},
                 pending: [], screen: 0, lastId: null, current: null, locked: false,
                 saveChain: Promise.resolve(), saveFailed: false,
                 chars: [], words: []
@@ -598,7 +597,6 @@
             root.appendChild(topBar());
             var box = el('div', 'dp-message');
             box.appendChild(el('h2', null, 'That’s today’s practice done'));
-            if (S.newLevel) box.appendChild(el('p', 'lead fw-semibold', 'New level unlocked: ' + S.newLevel));
             if (streak !== null) box.appendChild(el('p', 'lead', streak + (streak === 1 ? ' day' : ' days') + ' in a row'));
             if (!saved || S.saveFailed) {
                 box.appendChild(el('p', 'text-muted', 'We could not save everything. Check your connection; your next practice will still work.'));
@@ -621,5 +619,6 @@
     })();
     </script>
 </asp:Content>
+
 
 

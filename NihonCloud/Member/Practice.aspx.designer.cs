@@ -60,6 +60,15 @@ namespace NihonCloud.Member
         protected global::System.Web.UI.WebControls.Literal litHubText;
 
         /// <summary>
+        /// ddlNewFrom control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.DropDownList ddlNewFrom;
+
+        /// <summary>
         /// ddlGoal control.
         /// </summary>
         /// <remarks>
@@ -76,15 +85,6 @@ namespace NihonCloud.Member
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.Literal litStart;
-
-        /// <summary>
-        /// litLevelCheck control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Literal litLevelCheck;
 
         /// <summary>
         /// litWeak control.

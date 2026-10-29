@@ -57,7 +57,7 @@ namespace NihonCloud.Member
             pnlEmpty.Visible = characters.Rows.Count == 0;
         }
 
-        // Characters of unlocked levels that aren't in this deck yet
+        // Characters that aren't in this deck yet
         private void LoadAvailableCharacters()
         {
             ddlAvailableCharacters.DataSource = Db.Query(@"
@@ -82,7 +82,7 @@ namespace NihonCloud.Member
                 return;
             }
 
-            // Only an unlocked character, and only once (a double click adds nothing the second time)
+            // Only once (a double click adds nothing the second time)
             Db.Execute(@"
                 INSERT INTO CustomDeckItems (DeckID, CharacterID)
                 SELECT @deckId, c.CharacterID

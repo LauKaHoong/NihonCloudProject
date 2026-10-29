@@ -19,8 +19,12 @@
                 <h2 id="pcTitle" class="h5 mb-1"><asp:Literal ID="litHubTitle" runat="server" /></h2>
                 <p class="text-muted mb-0"><asp:Literal ID="litHubText" runat="server" /></p>
             </div>
-            <div class="d-flex align-items-center gap-2">
-                <label for="<%= ddlGoal.ClientID %>" class="small text-muted mb-0">Per day</label>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <label for="<%= ddlNewFrom.ClientID %>" class="small text-muted mb-0">New from</label>
+                <asp:DropDownList ID="ddlNewFrom" runat="server" CssClass="form-select form-select-sm w-auto"
+                    ToolTip="Which level new characters come from. Automatic goes in order: hiragana, katakana, then kanji."
+                    AutoPostBack="true" OnSelectedIndexChanged="ddlNewFrom_SelectedIndexChanged" />
+                <label for="<%= ddlGoal.ClientID %>" class="small text-muted mb-0 ms-2">Per day</label>
                 <asp:DropDownList ID="ddlGoal" runat="server" CssClass="form-select form-select-sm w-auto"
                     AutoPostBack="true" OnSelectedIndexChanged="ddlGoal_SelectedIndexChanged">
                     <asp:ListItem Value="10">10 cards</asp:ListItem>
@@ -32,9 +36,8 @@
         <div class="mt-3">
             <asp:Literal ID="litStart" runat="server" />
         </div>
+        <p class="small text-muted mt-2 mb-0">New from: Automatic goes in order. Pick a level to learn its characters first. A change applies today if you haven't started, otherwise from tomorrow.</p>
     </section>
-
-    <asp:Literal ID="litLevelCheck" runat="server" />
 
     <asp:Literal ID="litWeak" runat="server" />
 
@@ -44,5 +47,6 @@
     </div>
 
 </asp:Content>
+
 
 

@@ -8,10 +8,6 @@ namespace NihonCloud
     public static class DailyPractice
     {
         public static readonly int[] Goals = { 10, 15, 20 };
-        private const string UnlockedRule = @"
-            (@isAdmin = 1 OR l.SortOrder <= (SELECT cl.SortOrder FROM Users u
-                                             JOIN Levels cl ON cl.LevelID = u.CurrentLevelID
-                                             WHERE u.UserID = @u))";
         private const string NotSeen = @"
             (m.CharacterID IS NULL OR (m.QuizSeen = 0 AND m.WritingAttempts = 0 AND m.LastReviewedAt IS NULL))";
 
@@ -38,32 +34,34 @@ namespace NihonCloud
             if (have == goal) return;
 
             int need = goal - have;
-            int isAdmin = CurrentUser.IsAdmin ? 1 : 0;
+
+            // The level the member chose for new characters (0 = automatic, in order)
+            int newFromLevel = Convert.ToInt32(Db.Scalar(
+                "SELECT COALESCE(DailyLevelID, 0) FROM Users WHERE UserID = @u", Db.P("@u", userId)));
 
             DataTable review = Db.Query(@"
                 SELECT TOP (@need) c.CharacterID
                 FROM Characters c
                 JOIN Levels l ON l.LevelID = c.LevelID
                 JOIN CharacterMastery m ON m.UserID = @u AND m.CharacterID = c.CharacterID
-                WHERE " + UnlockedRule + @"
-                  AND NOT " + NotSeen + @"
+                WHERE NOT " + NotSeen + @"
                   AND " + NotInTodaysSet + @"
                 ORDER BY CASE WHEN " + LevelProgress.EffectiveStrengthSql + @" = 0 THEN 3
                               ELSE " + LevelProgress.EffectiveStrengthSql + @" END,
                          COALESCE(m.LastQuizAt, m.LastReviewedAt, m.LastWrittenAt),
                          l.SortOrder, c.SortOrder",
-                Db.P("@need", need), Db.P("@u", userId), Db.P("@isAdmin", isAdmin));
+                Db.P("@need", need), Db.P("@u", userId));
 
             DataTable fresh = Db.Query(@"
                 SELECT TOP (@need) c.CharacterID
                 FROM Characters c
                 JOIN Levels l ON l.LevelID = c.LevelID
                 LEFT JOIN CharacterMastery m ON m.UserID = @u AND m.CharacterID = c.CharacterID
-                WHERE " + UnlockedRule + @"
-                  AND " + NotSeen + @"
+                WHERE " + NotSeen + @"
                   AND " + NotInTodaysSet + @"
-                ORDER BY l.SortOrder, c.SortOrder",
-                Db.P("@need", need), Db.P("@u", userId), Db.P("@isAdmin", isAdmin));
+                ORDER BY CASE WHEN @newFrom <> 0 AND l.LevelID = @newFrom THEN 0 ELSE 1 END,
+                         l.SortOrder, c.SortOrder",
+                Db.P("@need", need), Db.P("@u", userId), Db.P("@newFrom", newFromLevel));
 
             int wantNew = Math.Min(fresh.Rows.Count, Math.Max((need + 1) / 2, need - review.Rows.Count));
             int wantReview = Math.Min(review.Rows.Count, need - wantNew);
@@ -71,6 +69,19 @@ namespace NihonCloud
             int slot = have;
             for (int i = 0; i < wantReview; i++) AddToSet(userId, Convert.ToInt32(review.Rows[i]["CharacterID"]), slot++);
             for (int i = 0; i < wantNew; i++) AddToSet(userId, Convert.ToInt32(fresh.Rows[i]["CharacterID"]), slot++);
+        }
+
+        // After the member changes where new characters come from: if today's practice has not been
+        // started, build today's set again so the change applies straight away.
+        // Otherwise today's set stays as it is and the change applies from tomorrow.
+        public static bool RestartSetIfNotStarted(int userId)
+        {
+            Status status = GetStatus(userId);
+            if (status.Touched > 0 || status.CheckedIn) return false;
+
+            Db.Execute("DELETE FROM DailyCards WHERE UserID = @u AND CardDate = CAST(SYSDATETIME() AS date)",
+                Db.P("@u", userId));
+            return true;
         }
 
         private static void AddToSet(int userId, int characterId, int slot)

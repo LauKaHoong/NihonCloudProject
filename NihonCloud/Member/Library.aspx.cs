@@ -8,7 +8,7 @@ using System.Web;
 namespace NihonCloud.Member
 {
     // Character library: filter by level, search, 50 per page.
-    // Locked levels are shown but cannot be opened (the server checks, not just the menu).
+    // Every level is open to every member.
     public partial class Library : MemberPage
     {
         private const int PageSize = 50;
@@ -25,7 +25,7 @@ namespace NihonCloud.Member
         {
             if (IsPostBack) return;
 
-            // Which levels may this member open?
+            // Which levels may this member open? (all of them)
             var unlockedIds = new List<int>();
             foreach (DataRow r in LevelAccess.UnlockedLevels().Rows) unlockedIds.Add((int)r["LevelID"]);
 
@@ -39,14 +39,14 @@ namespace NihonCloud.Member
             int.TryParse(Request.QueryString["level"], out levelId);   // 0 if missing or not a number
             if (levelId != 0 && !unlockedIds.Contains(levelId))
             {
-                lblMessage.Text = "That level is locked. Showing all unlocked levels.";
+                lblMessage.Text = "That level isn't available. Showing all levels.";
                 lblMessage.Visible = true;
                 levelId = 0;
             }
 
-            // Level pills: "All unlocked", then every level, locked ones greyed out
+            // Level pills: "All levels", then every level
             var pills = new StringBuilder();
-            pills.Append(Pill("All unlocked", Url(0, search, 1), levelId == 0, false));
+            pills.Append(Pill("All levels", Url(0, search, 1), levelId == 0, false));
             foreach (DataRow r in Db.Query("SELECT LevelID, LevelName FROM Levels ORDER BY SortOrder").Rows)
             {
                 int id = (int)r["LevelID"];

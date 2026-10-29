@@ -40,6 +40,7 @@ CREATE TABLE [dbo].[Users](
 	[CreatedAt] [datetime2](7) NOT NULL,
 	[LastLoginAt] [datetime2](7) NULL,
 	[DailyCardGoal] [int] NOT NULL DEFAULT ((10)) CHECK ([DailyCardGoal] IN (10, 15, 20)),
+	[DailyLevelID] [int] NULL,   -- level new daily characters come from; NULL = automatic (in order)
 PRIMARY KEY CLUSTERED 
 (
 	[UserID] ASC
@@ -139,7 +140,6 @@ GO
 --   mastered = last quiz answer correct AND (3+ correct answers OR written from memory)
 --   weak     = last quiz answer wrong
 --   seen     = quizzed, written or reviewed at least once
---   strong   = stored strength 3 or more (this is what unlocks the next level)
 CREATE VIEW [dbo].[vw_UserLevelProgress] AS
 SELECT  u.UserID,
         l.LevelID,
@@ -168,14 +168,9 @@ SELECT  u.UserID,
         (SELECT COUNT(*) FROM QuizAttempts a
           WHERE a.UserID = u.UserID AND a.LevelID = l.LevelID
             AND a.Status = 'Completed')                                              AS QuizAttemptCount,
-        CASE WHEN l.SortOrder <= cur.SortOrder THEN 1 ELSE 0 END                     AS IsUnlocked,
-        (SELECT COUNT(*) FROM CharacterMastery m
-            JOIN Characters c ON c.CharacterID = m.CharacterID
-          WHERE m.UserID = u.UserID AND c.LevelID = l.LevelID
-            AND m.Strength >= 3)                                                     AS StrongCharacters
+        1                                                                            AS IsUnlocked   -- every level is open
 FROM    Users u
-CROSS JOIN Levels l
-JOIN    Levels cur ON cur.LevelID = u.CurrentLevelID;
+CROSS JOIN Levels l;
 GO
 /****** Object:  Table [dbo].[CharacterExamples]    Script Date: 13/10/2026 3:57:55 PM ******/
 SET ANSI_NULLS ON
@@ -10409,6 +10404,11 @@ REFERENCES [dbo].[Levels] ([LevelID])
 GO
 ALTER TABLE [dbo].[Users] CHECK CONSTRAINT [FK_Users_Levels]
 GO
+ALTER TABLE [dbo].[Users]  WITH CHECK ADD  CONSTRAINT [FK_Users_DailyLevel] FOREIGN KEY([DailyLevelID])
+REFERENCES [dbo].[Levels] ([LevelID])
+GO
+ALTER TABLE [dbo].[Users] CHECK CONSTRAINT [FK_Users_DailyLevel]
+GO
 ALTER TABLE [dbo].[CharacterMastery]  WITH CHECK ADD  CONSTRAINT [CK_Mastery_Cards] CHECK  (([CardIntervalDays]>=(0) AND ([CardEase]>=(1.30) AND [CardEase]<=(3.00)) AND [CardRepetitions]>=(0) AND [CardLapses]>=(0)))
 GO
 ALTER TABLE [dbo].[CharacterMastery] CHECK CONSTRAINT [CK_Mastery_Cards]
@@ -10519,42 +10519,6 @@ BEGIN
     END;
 END
 GO
--- Moves the member to the next level once enough of their CURRENT level is strong
--- (stored strength 3 or more in at least UnlockCoverage percent of its characters).
-CREATE PROCEDURE [dbo].[sp_TryAdvanceLevel]
-    @UserID    INT,
-    @Advanced  BIT OUTPUT
-AS
-BEGIN
-    SET NOCOUNT ON;
-    SET @Advanced = 0;
-
-    DECLARE @CurrentID INT, @CurrentOrder INT, @Coverage INT, @Total INT, @Strong INT, @NextID INT;
-    SELECT @CurrentID = l.LevelID, @CurrentOrder = l.SortOrder, @Coverage = l.UnlockCoverage
-      FROM Users u JOIN Levels l ON l.LevelID = u.CurrentLevelID
-     WHERE u.UserID = @UserID;
-
-    IF @CurrentID IS NULL RETURN;
-
-    SELECT @Total = COUNT(*) FROM Characters WHERE LevelID = @CurrentID;
-    SELECT @Strong = COUNT(*)
-      FROM CharacterMastery m JOIN Characters c ON c.CharacterID = m.CharacterID
-     WHERE m.UserID = @UserID AND c.LevelID = @CurrentID AND m.Strength >= 3;
-
-    IF @Total > 0 AND @Strong * 100.0 >= @Coverage * @Total
-    BEGIN
-        SELECT TOP 1 @NextID = LevelID FROM Levels
-         WHERE SortOrder > @CurrentOrder ORDER BY SortOrder;
-
-        IF @NextID IS NOT NULL
-        BEGIN
-            UPDATE Users SET CurrentLevelID = @NextID
-             WHERE UserID = @UserID AND CurrentLevelID = @CurrentID;
-            IF @@ROWCOUNT = 1 SET @Advanced = 1;
-        END
-    END
-END
-GO
 /****** Object:  StoredProcedure [dbo].[sp_CompleteQuizAttempt]    Script Date: 13/10/2026 3:57:56 PM ******/
 SET ANSI_NULLS ON
 GO
@@ -10563,8 +10527,7 @@ GO
 
 -- Marks a submitted quiz. The API saves each SelectedOption first, then calls this.
 --   1. marks every question, 2. stores the score, 3. updates each character's mastery and strength,
---   4. moves the member up a level when enough of their current level is strong (sp_TryAdvanceLevel).
--- Passing a quiz is not required to level up; @LeveledUp only reports whether the member advanced.
+--   (There is no level unlocking: every level is open. @LeveledUp stays so callers keep working; it is always 0.)
 -- All or nothing: any error rolls the whole thing back.
 CREATE PROCEDURE [dbo].[sp_CompleteQuizAttempt]
     @AttemptID       INT,
@@ -10647,9 +10610,6 @@ BEGIN
           FROM @perCharacter p
          WHERE NOT EXISTS (SELECT 1 FROM CharacterMastery m
                             WHERE m.UserID = @UserID AND m.CharacterID = p.CharacterID);
-
-        -- 4. level up (by strength, not by passing)
-        EXEC dbo.sp_TryAdvanceLevel @UserID = @UserID, @Advanced = @LeveledUp OUTPUT;
 
     COMMIT TRANSACTION;
 END

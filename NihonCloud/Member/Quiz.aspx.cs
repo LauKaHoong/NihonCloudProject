@@ -139,8 +139,7 @@ namespace NihonCloud.Member
                     Db.P("@selected", answers.SelectedValue), Db.P("@attemptId", attemptId), Db.P("@questionNo", questionNo));
             }
 
-            // 2. Mark it: score, mastery and level-up all happen inside the procedure
-            bool leveledUp;
+            // 2. Mark it: score, mastery and strength all happen inside the procedure
             try
             {
                 DataTable done = Db.Query(@"
@@ -149,7 +148,6 @@ namespace NihonCloud.Member
                          @Score = @score OUTPUT, @TotalQuestions = @total OUTPUT, @LeveledUp = @up OUTPUT;
                     SELECT @score AS Score, @total AS Total, @up AS LeveledUp;",
                     Db.P("@a", attemptId), Db.P("@u", CurrentUser.UserId));
-                leveledUp = (bool)done.Rows[0]["LeveledUp"];
             }
             catch (SqlException ex) when (ex.Number == 50002)
             {
@@ -158,8 +156,6 @@ namespace NihonCloud.Member
                 return;
             }
 
-            // Kept on the server, so typing it into the address can't fake an unlock
-            Session["LevelUpAttempt"] = leveledUp ? (object)attemptId : null;
             Response.Redirect("~/Member/QuizResult?id=" + attemptId);
         }
     }

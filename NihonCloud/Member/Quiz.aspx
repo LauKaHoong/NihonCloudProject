@@ -8,7 +8,7 @@
         <asp:View ID="vStart" runat="server">
             <div class="nc-page-head">
                 <h1>Quiz</h1>
-                <p>Choose a level. Right answers make characters stronger; the next level unlocks when enough characters on your current level are strong.</p>
+                <p>Choose a level. Right answers make characters stronger and wrong ones weaker, so Daily practice knows what to bring back.</p>
             </div>
             <div class="row"><div class="col-lg-6">
                 <asp:Panel runat="server" CssClass="nc-panel" DefaultButton="btnStart">
@@ -55,3 +55,4 @@
         </asp:View>
     </asp:MultiView>
 </asp:Content>
+

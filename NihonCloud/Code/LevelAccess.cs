@@ -4,16 +4,14 @@ using System.Data.SqlClient;
 
 namespace NihonCloud
 {
-    // Which levels may the logged-in user open? Admins: all. Members: up to their current level.
+    // Every level is open to every member. This class stays so pages that ask "may this member use this level?" keep working.
     public static class LevelAccess
     {
-        // The rule as SQL, for a query that has the Levels table as l. Pass Parameters() with the query.
-        public const string UnlockedRule = @"
-            (@isAdmin = 1 OR l.SortOrder <= (SELECT cl.SortOrder
-                                             FROM Users u JOIN Levels cl ON cl.LevelID = u.CurrentLevelID
-                                             WHERE u.UserID = @userId))";
+        // The rule as SQL, for a query that has the Levels table as l. Every level is open, so it is always true.
+        // Kept so pages that put it into their queries keep working; pass Parameters() with the query as before.
+        public const string UnlockedRule = "(1 = 1)";
 
-        // @isAdmin and @userId for UnlockedRule, plus any of the query's own parameters
+        // @isAdmin and @userId, plus any of the query's own parameters. Unused parameters do no harm.
         public static SqlParameter[] Parameters(params SqlParameter[] others)
         {
             var all = new SqlParameter[others.Length + 2];
@@ -23,7 +21,7 @@ namespace NihonCloud
             return all;
         }
 
-        // For dropdowns: LevelID, LevelName of every unlocked level, in order
+        // For dropdowns: LevelID, LevelName of every level, in order
         public static DataTable UnlockedLevels()
         {
             return Db.Query("SELECT l.LevelID, l.LevelName FROM Levels l WHERE " + UnlockedRule + " ORDER BY l.SortOrder",

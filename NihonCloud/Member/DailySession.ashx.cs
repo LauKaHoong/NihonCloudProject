@@ -242,11 +242,7 @@ namespace NihonCloud.Member
                     Db.P("@u", userId), Db.P("@c", characterId));
             }
 
-            // enough strong characters in the current level? then the next level opens
-            string newLevel = LevelProgress.TryAdvance(userId);
-            context.Response.Write(newLevel == null
-                ? "{\"ok\":true}"
-                : "{\"ok\":true,\"levelUp\":" + Q(newLevel) + "}");
+            context.Response.Write("{\"ok\":true}");
         }
 
         // Is the chosen answer right for this question type (the same types Daily.aspx builds)?

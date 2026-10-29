@@ -12,7 +12,7 @@ namespace NihonCloud
     public partial class _Default : Page
     {
         // How many nodes of the level path look "open": a new member starts with Hiragana only
-        private const int OpenPathNodes = 1;
+        private const int OpenPathNodes = int.MaxValue;   // every level is open
 
         protected void Page_Load(object sender, EventArgs e)
         {

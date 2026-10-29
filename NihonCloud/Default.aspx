@@ -364,7 +364,7 @@ main:has(.lp-closing) + footer .nc-footer { border-top: 0; margin-top: 0; }
             <div class="row align-items-center g-5">
                 <div class="col-lg-6 order-lg-2">
                     <h2 id="lpLevelsTitle" class="lp-h">Climb one level at a time</h2>
-                    <p class="lp-body">Start with hiragana, move on to katakana, then work through kanji grade by grade. Each new level opens as you make progress, so you are never thrown in at the deep end.</p>
+                    <p class="lp-body">Start with hiragana, move on to katakana, then work through kanji grade by grade. Every level is open from the start, so you can begin where you like and move on when you are ready.</p>
                 </div>
                 <div class="col-lg-6 order-lg-1">
                     <asp:Literal ID="litPath" runat="server" />
@@ -408,7 +408,7 @@ main:has(.lp-closing) + footer .nc-footer { border-top: 0; margin-top: 0; }
         <div class="container">
             <div class="lp-block">
                 <h2 id="lpStripTitle" class="lp-h">Take a peek inside</h2>
-                <p class="lp-body">These characters are open to everyone. Register to start on all of hiragana, and each new level opens as you learn.</p>
+                <p class="lp-body">These characters are open to everyone. Register to start on all of hiragana, with every other level open whenever you want it.</p>
             </div>
             <div class="lp-block">
                 <asp:Literal ID="litTiles" runat="server" />
@@ -441,6 +441,7 @@ main:has(.lp-closing) + footer .nc-footer { border-top: 0; margin-top: 0; }
     <script src='<%= ResolveUrl("~/Scripts/hanzi-writer.min.js") %>'></script>
     <script src='<%= ResolveUrl("~/Scripts/landing.js") %>'></script>
 </asp:Content>
+
 
 
 

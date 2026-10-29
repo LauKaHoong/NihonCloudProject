@@ -28,12 +28,39 @@ namespace NihonCloud.Member
             ShowPage();
         }
 
+        protected void ddlNewFrom_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            int levelId;
+            if (int.TryParse(ddlNewFrom.SelectedValue, out levelId))
+            {
+                // 0 = automatic. Anything else must be a real level.
+                bool valid = levelId == 0 ||
+                    Convert.ToInt32(Db.Scalar("SELECT COUNT(*) FROM Levels WHERE LevelID = @l", Db.P("@l", levelId))) > 0;
+                if (valid)
+                {
+                    Db.Execute("UPDATE Users SET DailyLevelID = @l WHERE UserID = @u",
+                        Db.P("@l", levelId == 0 ? (object)DBNull.Value : levelId), Db.P("@u", CurrentUser.UserId));
+                    DailyPractice.RestartSetIfNotStarted(CurrentUser.UserId);
+                }
+            }
+            ShowPage();
+        }
+
         private void ShowPage()
         {
             int userId = CurrentUser.UserId;
 
             int goal = Convert.ToInt32(Db.Scalar("SELECT DailyCardGoal FROM Users WHERE UserID = @u", Db.P("@u", userId)));
             ddlGoal.SelectedValue = goal.ToString();
+
+            // the "New from" choices: Automatic, then every level
+            if (ddlNewFrom.Items.Count == 0)
+            {
+                ddlNewFrom.Items.Add(new System.Web.UI.WebControls.ListItem("Automatic", "0"));
+                foreach (DataRow lv in Db.Query("SELECT LevelID, LevelName FROM Levels ORDER BY SortOrder").Rows)
+                    ddlNewFrom.Items.Add(new System.Web.UI.WebControls.ListItem((string)lv["LevelName"], Convert.ToString(lv["LevelID"])));
+            }
+            ddlNewFrom.SelectedValue = Convert.ToString(Db.Scalar("SELECT COALESCE(DailyLevelID, 0) FROM Users WHERE UserID = @u", Db.P("@u", userId)));
 
             DailyPractice.EnsureTodaysSet(userId, goal);
             DailyPractice.Status status = DailyPractice.GetStatus(userId);
@@ -46,7 +73,6 @@ namespace NihonCloud.Member
 
             BuildStats(userId, streak, status);
             BuildHub(status);
-            BuildLevelCheck(userId);
             BuildWeak(userId);
             BuildTools();
         }
@@ -59,12 +85,12 @@ namespace NihonCloud.Member
             sb.Append(Stat(streak.ToString(), "day streak"));
             sb.Append(Stat(status.Touched + " / " + status.Total, "studied today"));
 
-            DataTable lv = CurrentLevelRow(userId);
-            if (lv.Rows.Count == 1)
-            {
-                int seen = (int)lv.Rows[0]["SeenCharacters"], all = (int)lv.Rows[0]["TotalCharacters"];
-                sb.Append(Stat(seen + " / " + all, "studied in " + Server.HtmlEncode((string)lv.Rows[0]["LevelName"])));
-            }
+
+            int seen = Convert.ToInt32(Db.Scalar(@"
+                SELECT COUNT(*) FROM CharacterMastery
+                WHERE UserID = @u AND (QuizSeen > 0 OR WritingAttempts > 0 OR LastReviewedAt IS NOT NULL)", Db.P("@u", userId)));
+            int all = Convert.ToInt32(Db.Scalar("SELECT COUNT(*) FROM Characters"));
+            sb.Append(Stat(seen + " / " + all, "characters studied"));
             litStats.Text = sb.ToString();
         }
 
@@ -104,34 +130,6 @@ namespace NihonCloud.Member
                 litHubText.Text = "A mix of new characters and review.";
                 litStart.Text = "<a class=\"btn btn-primary\" href=\"" + start + "\">Start today's practice</a>";
             }
-        }
-
-        private DataTable CurrentLevelRow(int userId)
-        {
-            return Db.Query(@"
-                SELECT v.LevelName, v.SeenCharacters, v.StrongCharacters, v.TotalCharacters, v.UnlockCoverage,
-                       (SELECT COUNT(*) FROM Levels n WHERE n.SortOrder > v.SortOrder) AS NextCount
-                FROM vw_UserLevelProgress v
-                JOIN Users u ON u.UserID = v.UserID AND u.CurrentLevelID = v.LevelID
-                WHERE v.UserID = @u", Db.P("@u", userId));
-        }
-
-        // Tells the member how close they are to the next level (no quiz needed)
-        private void BuildLevelCheck(int userId)
-        {
-            DataTable lv = CurrentLevelRow(userId);
-            if (lv.Rows.Count != 1 || (int)lv.Rows[0]["NextCount"] == 0) { litLevelCheck.Text = ""; return; }
-
-            DataRow r = lv.Rows[0];
-            int strong = (int)r["StrongCharacters"], total = (int)r["TotalCharacters"];
-            int coverage = (int)r["UnlockCoverage"];
-            int needed = (int)Math.Ceiling(coverage * total / 100.0);
-            string level = Server.HtmlEncode((string)r["LevelName"]);
-
-            litLevelCheck.Text =
-                "<div class=\"alert alert-info mb-4\"><strong>Next level:</strong> " + strong + " of " + total + " " + level +
-                " characters at strength 3 or more. You need " + needed + " (" + coverage + "%). " +
-                "Keep up your daily practice to build strength.</div>";
         }
 
         private void BuildWeak(int userId)

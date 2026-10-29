@@ -4,7 +4,7 @@ using System.Web.UI.WebControls;
 
 namespace NihonCloud.Member
 {
-    // Flashcards: every character of the member's unlocked levels, or the characters of one of their decks.
+    // Flashcards: every character of any level, or the characters of one of their decks.
     // Both filters can be used together (a deck, only its characters from one level).
     public partial class Flashcards : MemberPage
     {
@@ -22,7 +22,7 @@ namespace NihonCloud.Member
             ddlLevelFilter.DataTextField = "LevelName";
             ddlLevelFilter.DataValueField = "LevelID";
             ddlLevelFilter.DataBind();
-            ddlLevelFilter.Items.Insert(0, new ListItem("All unlocked levels", "0"));
+            ddlLevelFilter.Items.Insert(0, new ListItem("All levels", "0"));
 
             ddlDeckFilter.DataSource = Db.Query(
                 "SELECT DeckID, DeckName FROM CustomDecks WHERE UserID = @userId ORDER BY DeckName",
@@ -44,7 +44,7 @@ namespace NihonCloud.Member
             int.TryParse(ddlLevelFilter.SelectedValue, out levelId);
             int.TryParse(ddlDeckFilter.SelectedValue, out deckId);
 
-            // 0 = no filter. A deck must be the member's own; locked levels never show, even from a deck.
+            // 0 = no filter. A deck must be the member's own; 
             DataTable cards = Db.Query(@"
                 SELECT c.CharacterID, c.Symbol, c.Meaning, c.Romaji, c.CharType, l.LevelName, l.LevelID
                 FROM Characters c

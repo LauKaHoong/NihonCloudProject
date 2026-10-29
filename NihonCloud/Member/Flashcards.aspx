@@ -20,7 +20,7 @@
     <div class="nc-page-head d-flex flex-wrap justify-content-between align-items-end gap-3">
         <div>
             <h1>Flashcards</h1>
-            <p>Review characters from levels you have unlocked, or study one of your own decks. Tap a card to flip it.</p>
+            <p>Review characters from any level, or study one of your own decks. Tap a card to flip it.</p>
         </div>
         <asp:HyperLink runat="server" NavigateUrl="~/Member/Decks" CssClass="btn btn-outline-primary">Manage my decks</asp:HyperLink>
     </div>
@@ -66,3 +66,4 @@
         </asp:Repeater>
     </div>
 </asp:Content>
+
