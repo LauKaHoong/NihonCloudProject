@@ -10274,6 +10274,7 @@
     <Content Include="Scripts\hanzi-writer.min.js" />
     <Content Include="Content\landing.css" />
     <Content Include="Scripts\landing.js" />
+    <Content Include="Scripts\nihon-forms.js" />
     <Content Include="Content\nihoncloud.css" />
     <Content Include="Content\bootstrap-grid.css" />
     <Content Include="Content\bootstrap-grid.min.css" />

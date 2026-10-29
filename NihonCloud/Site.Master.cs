@@ -41,10 +41,11 @@ namespace NihonCloud
                         .Concat(phUserLinks.Controls.OfType<HtmlAnchor>());
             foreach (HtmlAnchor link in links)
             {
-                if (link.Attributes["class"] != "nav-link") continue;   // not the Register button
+                string cls = link.Attributes["class"] ?? "";
+                if (cls != "nav-link" && !cls.StartsWith("nav-link ")) continue;   // not the Register button
                 if (!string.Equals(link.HRef, page, StringComparison.OrdinalIgnoreCase)) continue;
 
-                link.Attributes["class"] = "nav-link active";
+                link.Attributes["class"] = cls + " active";
                 link.Attributes["aria-current"] = "page";
             }
         }

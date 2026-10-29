@@ -783,7 +783,7 @@ h2.lp-h {
     }
 
     /* the footer sits right under the closing band on this page */
-    .lp-closing ~ .body-content .nc-footer {
+    main:has(.lp-closing) + footer .nc-footer {
         border-top: 0;
         margin-top: 0;
     }

@@ -20,10 +20,19 @@ namespace NihonCloud
 
             if (!IsPostBack)
             {
-                if (Request.QueryString["reason"] == "inactive")
-                    ShowNotice("Your account is no longer active. Please contact an administrator.");
+                // Just registered: Register.aspx left the new username here, so the box is already filled in
+                string newUsername = Session["NewUsername"] as string;
+                if (newUsername != null)
+                {
+                    Session.Remove("NewUsername");
+                    txtUsername.Text = newUsername;
+                    txtPassword.Focus();
+                    ShowNotice("Your account is ready. Log in to start.", "alert alert-success d-block");
+                }
+                else if (Request.QueryString["reason"] == "inactive")
+                    ShowNotice("Your account is no longer active. Please contact an administrator.", "alert alert-warning d-block");
                 else if (Request.QueryString["returnUrl"] != null)
-                    ShowNotice("Please log in to continue.");
+                    ShowNotice("Please log in to continue.", "alert alert-info d-block");
             }
         }
 
@@ -40,14 +49,14 @@ namespace NihonCloud
             if (found.Rows.Count == 0 ||
                 !PasswordHelper.Verify(txtPassword.Text, (string)found.Rows[0]["PasswordHash"]))
             {
-                lblError.Text = "Username or password is incorrect.";
+                ShowError("Username or password is incorrect.");
                 return;
             }
 
             DataRow user = found.Rows[0];
             if (!(bool)user["IsActive"])
             {
-                lblError.Text = "This account has been disabled. Please contact an administrator.";
+                ShowError("This account has been disabled. Please contact an administrator.");
                 return;
             }
 
@@ -63,10 +72,17 @@ namespace NihonCloud
             Response.Redirect(isLocal ? returnUrl : CurrentUser.HomeUrl);
         }
 
-        private void ShowNotice(string text)
+        private void ShowNotice(string text, string cssClass)
         {
             lblNotice.Text = text;
+            lblNotice.CssClass = cssClass;
             lblNotice.Visible = true;
+        }
+
+        private void ShowError(string text)
+        {
+            lblError.Text = text;
+            lblError.Visible = true;
         }
     }
 }

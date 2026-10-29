@@ -5,7 +5,7 @@ using System.Data;
 
 namespace NihonCloud.Member
 {
-    // Member dashboard (M1): current level and progress on every level, from vw_UserLevelProgress
+    // Member progress page: current level and progress on every level, from vw_UserLevelProgress
     public partial class Dashboard : MemberPage
     {
         protected void Page_Load(object sender, EventArgs e)

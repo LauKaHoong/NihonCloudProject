@@ -7,13 +7,13 @@ using System.Web;
 
 namespace NihonCloud.Member
 {
-    // M2: character library: filter by level, search, 50 per page.
+    // Character library: filter by level, search, 50 per page.
     // Locked levels are shown but cannot be opened (the server checks, not just the menu).
     public partial class Library : MemberPage
     {
         private const int PageSize = 50;
 
-        // Where a card leads. W9c changes this to "~/Member/Character?id="
+        // Where a card leads: the writing practice page for that character
         private const string CharacterUrl = "~/Member/Writing?id=";
 
         protected string CharacterLink(object characterId)
@@ -29,8 +29,9 @@ namespace NihonCloud.Member
             var unlockedIds = new List<int>();
             foreach (DataRow r in LevelAccess.UnlockedLevels().Rows) unlockedIds.Add((int)r["LevelID"]);
 
-            // The filters come from the address
-            string search = (Request.QueryString["q"] ?? "").Trim();
+            // The filters come from the address. The search may contain < (it is only ever shown encoded),
+            // so it is read without ASP.NET's request check, which would otherwise stop the page.
+            string search = (Request.Unvalidated.QueryString["q"] ?? "").Trim();
             if (search.Length > 30) search = search.Substring(0, 30);
             txtSearch.Text = search;
 
@@ -62,7 +63,7 @@ namespace NihonCloud.Member
             string where = "c.LevelID IN (" + string.Join(",", names) + ")";
             if (search.Length > 0)
             {
-                // Symbol compared as plain code points, so あ and ア stay different characters (N7)
+                // Symbol compared as plain code points, so あ and ア stay different characters
                 where += " AND (c.Symbol = @q COLLATE Latin1_General_100_BIN2 OR c.Romaji LIKE @like OR c.Meaning LIKE @like)";
             }
 
@@ -81,6 +82,10 @@ namespace NihonCloud.Member
             int page;
             if (!int.TryParse(Request.QueryString["page"], out page) || page < 1) page = 1;
             if (page > pages) page = pages;
+
+            // The form posts back to this address. Built here because ASP.NET's own version re-reads
+            // the raw search and would stop the page on a <.
+            Form.Action = Url(levelId, search, page);
 
             var paged = filterParameters();
             paged.Add(Db.P("@skip", (page - 1) * PageSize));

@@ -67,7 +67,12 @@ namespace NihonCloud.Admin
                 Db.P("@symbol", symbol), Db.P("@id", characterId)));
             cvSymbolTaken.IsValid = taken == 0;
 
-            if (symbol.Length == 1 && ddlType.SelectedValue != "" && !MatchesType(symbol[0], ddlType.SelectedValue))
+            if (symbol.Length > 1)
+            {
+                cvSymbolType.IsValid = false;
+                cvSymbolType.ErrorMessage = "Enter one character only.";
+            }
+            else if (symbol.Length == 1 && ddlType.SelectedValue != "" && !MatchesType(symbol[0], ddlType.SelectedValue))
             {
                 cvSymbolType.IsValid = false;
                 cvSymbolType.ErrorMessage = "That character is not " + ddlType.SelectedValue.ToLower() + ".";

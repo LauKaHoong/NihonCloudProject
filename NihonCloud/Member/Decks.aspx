@@ -1,7 +1,7 @@
-﻿<%@ Page Title="My Decks" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Decks.aspx.cs" Inherits="NihonCloud.Member.Decks" %>
+﻿<%@ Page Title="My decks" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Decks.aspx.cs" Inherits="NihonCloud.Member.Decks" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="MainContent" runat="server">
-    <a runat="server" href="~/Member/Flashcards" class="nc-back-link"><span class="nc-back-arrow" aria-hidden="true">&larr;</span> Back to flash cards</a>
+    <a runat="server" href="~/Member/Flashcards" class="nc-back-link"><span class="nc-back-arrow" aria-hidden="true">&larr;</span> Back to flashcards</a>
     <div class="nc-page-head">
         <h1>My decks</h1>
         <p>Make your own sets of characters to study as flashcards.</p>
@@ -13,7 +13,7 @@
         <div class="row g-2 align-items-start">
             <div class="col-md-6">
                 <asp:Label runat="server" AssociatedControlID="txtDeckName" CssClass="visually-hidden" Text="Deck name" />
-                <asp:TextBox ID="txtDeckName" runat="server" CssClass="form-control" MaxLength="100" placeholder="Deck name (e.g. Hard kanji)"></asp:TextBox>
+                <asp:TextBox ID="txtDeckName" runat="server" ValidateRequestMode="Disabled" CssClass="form-control" MaxLength="100" placeholder="Deck name (e.g. Hard kanji)"></asp:TextBox>
                 <asp:RequiredFieldValidator runat="server" ControlToValidate="txtDeckName" ValidationGroup="deck"
                     ErrorMessage="Please enter a deck name." CssClass="text-danger small" Display="Dynamic" />
             </div>
@@ -34,7 +34,7 @@
             <ItemTemplate>
                 <div class="col-md-6 col-lg-4">
                     <a class="nc-tile h-100" href='<%# ResolveUrl("~/Member/DeckDetail?id=" + Eval("DeckID")) %>'>
-                        <span class="nc-tile-title"><%#: Eval("DeckName") %></span>
+                        <span class="nc-tile-title nc-wrap"><%#: Eval("DeckName") %></span>
                         <span class="nc-tile-sub">Created <%# Eval("CreatedAt", "{0:d MMM yyyy}") %></span>
                         <span class="small fw-bold text-primary mt-2">Open deck &rarr;</span>
                     </a>

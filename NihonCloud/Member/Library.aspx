@@ -1,4 +1,4 @@
-﻿<%@ Page Title="Library" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" ValidateRequest="false" CodeBehind="Library.aspx.cs" Inherits="NihonCloud.Member.Library" %>
+﻿<%@ Page Title="Library" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Library.aspx.cs" Inherits="NihonCloud.Member.Library" %>
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
     <div class="nc-page-head">
         <h1>Library</h1>
@@ -15,7 +15,7 @@
         <div class="col-12 col-md-6">
             <asp:Label runat="server" AssociatedControlID="txtSearch" CssClass="visually-hidden"
                 Text="Search by character, romaji or meaning" />
-            <asp:TextBox ID="txtSearch" runat="server" CssClass="form-control" MaxLength="30"
+            <asp:TextBox ID="txtSearch" runat="server" ValidateRequestMode="Disabled" CssClass="form-control" MaxLength="30"
                 placeholder="Search by character, romaji or meaning" />
         </div>
         <div class="col-auto">

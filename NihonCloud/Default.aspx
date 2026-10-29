@@ -230,11 +230,13 @@ h2.lp-h { font-size: clamp(1.9rem, 3.6vw, 2.7rem); margin: 0 0 1rem; }
 .lp-closing { padding: clamp(3.75rem, 7vw, 6rem) 0; background: var(--lp-accent-dark); color: #fff; }
 .lp-closing .lp-h { color: #fff; font-size: clamp(2rem, 4.2vw, 3rem); margin: 0 0 .4rem; }
 .lp-closing .lp-actions { margin-top: 1.75rem; flex-direction: column; gap: 1.1rem; }
-.lp-closing ~ .body-content .nc-footer { border-top: 0; margin-top: 0; }
+main:has(.lp-closing) .body-content { padding-bottom: 0; }
+main:has(.lp-closing) + footer .nc-footer { border-top: 0; margin-top: 0; }
 
 /* ---------- small screens ---------- */
 
-@media (max-width: 991.98px) { .row.g-5 { --bs-gutter-x: 1.5rem; } }
+/* The wide gap between columns reaches past the container's edge, so it is only kept where the page has room for it */
+@media (max-width: 1199.98px) { .row.g-5 { --bs-gutter-x: 1.5rem; } }
 
 @media (max-width: 575.98px) {
     .lp-stage { border-radius: 26px; padding: .9rem; }
@@ -377,7 +379,7 @@ h2.lp-h { font-size: clamp(1.9rem, 3.6vw, 2.7rem); margin: 0 0 1rem; }
             <div class="row align-items-center g-5">
                 <div class="col-lg-6">
                     <h2 id="lpCardsTitle" class="lp-h">Remember what you learn</h2>
-                    <p class="lp-body">Quizzes are built fresh every time, and lean on the characters you have not met yet or got wrong. Flashcards bring each one back just before you would forget it.</p>
+                    <p class="lp-body">Quizzes are built fresh every time, and lean on the characters you have not met yet or got wrong. Daily practice brings back the ones you find hardest.</p>
                 </div>
                 <div class="col-lg-6">
                     <div class="lp-card-wrap">
@@ -406,7 +408,7 @@ h2.lp-h { font-size: clamp(1.9rem, 3.6vw, 2.7rem); margin: 0 0 1rem; }
         <div class="container">
             <div class="lp-block">
                 <h2 id="lpStripTitle" class="lp-h">Take a peek inside</h2>
-                <p class="lp-body">These characters are open to everyone. The rest unlock when you register.</p>
+                <p class="lp-body">These characters are open to everyone. Register to start on all of hiragana, and each new level opens as you learn.</p>
             </div>
             <div class="lp-block">
                 <asp:Literal ID="litTiles" runat="server" />

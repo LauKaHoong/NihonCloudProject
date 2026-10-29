@@ -13,7 +13,7 @@
         <asp:Panel ID="pnlPost" runat="server" Visible="false" CssClass="mb-4">
             <section class="nc-panel mb-4">
                 <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
-                    <div>
+                    <div class="nc-wrap">
                         <h2 class="h4 mb-1"><asp:Literal ID="litTitle" runat="server" /></h2>
                         <p class="small text-muted"><asp:Literal ID="litByline" runat="server" /></p>
                     </div>
@@ -21,7 +21,7 @@
                         CausesValidation="false" OnClick="btnDeletePost_Click"
                         OnClientClick="return confirm('Delete this post and all its replies? This cannot be undone.');" />
                 </div>
-                <p class="mb-0" style="white-space: pre-line;"><asp:Literal ID="litContent" runat="server" /></p>
+                <p class="mb-0 nc-wrap" style="white-space: pre-line;"><asp:Literal ID="litContent" runat="server" /></p>
             </section>
 
             <h3 class="h5 mb-3">Replies</h3>
@@ -32,7 +32,7 @@
                         <asp:TemplateField HeaderText="Reply">
                             <ItemTemplate>
                                 <div class="small text-muted mb-1"><%#: Eval("Username") %> · <%# Eval("CreatedAt", "{0:d MMM yyyy, HH:mm}") %></div>
-                                <div style="white-space: pre-line;"><%#: Eval("Content") %></div>
+                                <div class="nc-wrap" style="white-space: pre-line;"><%#: Eval("Content") %></div>
                             </ItemTemplate>
                         </asp:TemplateField>
                         <asp:TemplateField>
@@ -60,7 +60,7 @@
                     <Columns>
                         <asp:TemplateField HeaderText="Post">
                             <ItemTemplate>
-                                <a class="fw-bold" href='<%# ResolveUrl("~/Admin/Forum?post=" + Eval("PostID")) %>'><%#: Eval("Title") %></a>
+                                <a class="fw-bold nc-wrap" href='<%# ResolveUrl("~/Admin/Forum?post=" + Eval("PostID")) %>'><%#: Eval("Title") %></a>
                                 <div class="small text-muted"><%#: Eval("Username") %> · <%# Eval("CreatedAt", "{0:d MMM yyyy, HH:mm}") %></div>
                             </ItemTemplate>
                         </asp:TemplateField>

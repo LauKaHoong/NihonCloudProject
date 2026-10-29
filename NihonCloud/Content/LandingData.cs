@@ -40,7 +40,6 @@ namespace NihonCloud
         public int? LevelCount;
         public int? ExampleCount;
         public int? AudioExampleCount;      // example words that have a recording listed in the database
-        public int LockedCount;             // characters that are not in the guest preview
 
         public List<LandingLevel> Levels = new List<LandingLevel>();
         public List<LandingChar> Preview = new List<LandingChar>();
@@ -115,7 +114,6 @@ namespace NihonCloud
                 {
                     Preview.Add(ToChar(r));
                 }
-                LockedCount = Convert.ToInt32(Db.Scalar("SELECT COUNT(*) FROM Characters WHERE IsPreview = 0"));
             });
 
             // Hero characters: a preview hiragana and kanji that are quick to draw (a few strokes),

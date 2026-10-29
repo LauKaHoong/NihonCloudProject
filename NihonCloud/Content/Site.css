@@ -1,16 +1,7 @@
 ﻿/* Wrapping element */
-/* Set some basic padding to keep content from hitting the edges */
+/* The side padding is Bootstrap's .container padding, so page content lines up with the logo and the footer */
 .body-content {
     margin-top: 15px;
-    padding-left: 15px;
-    padding-right: 15px;
-}
-
-/* Responsive: Portrait tablets and up */
-@media screen and (min-width: 768px) {
-    .body-content {
-        padding: 0;
-    }
 }
 
 /* Stroke boxes: a practice grid like a Japanese writing sheet */

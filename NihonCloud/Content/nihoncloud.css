@@ -91,7 +91,7 @@ a:where(:not(.btn):not(.nav-link):not(.page-link):not(.card):not(.navbar-brand))
     box-shadow: 0 0 0 .2rem rgba(83, 74, 183, .25);
 }
 
-/* Keyboard focus is always visible (N9) */
+/* Keyboard focus is always visible */
 :focus-visible {
     outline: 3px solid var(--nc-primary);
     outline-offset: 2px;
@@ -103,7 +103,12 @@ a:where(:not(.btn):not(.nav-link):not(.page-link):not(.card):not(.navbar-brand))
     border-bottom: 1px solid var(--nc-border);
 }
 
+    /* Logo and name centred on one line, with a fixed gap between them */
     .nc-navbar .navbar-brand {
+        display: inline-flex;
+        align-items: center;
+        gap: .55rem;
+        margin-right: 1.5rem; /* room between the logo and the first link */
         color: var(--nc-text);
         font-weight: 500;
     }
@@ -124,18 +129,11 @@ a:where(:not(.btn):not(.nav-link):not(.page-link):not(.card):not(.navbar-brand))
         box-shadow: 0 8px 16px -10px rgba(83, 74, 183, .9);
     }
 
+/* The book and ring logo from the proposal (Content/logo.svg) */
 .nc-logo {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 30px;
-    height: 30px;
-    margin-right: .5rem;
-    border-radius: 6px;
-    background: var(--nc-primary);
-    color: #fff;
-    font-size: 18px;
-    line-height: 1;
+    width: 39px;
+    height: 28px;
+    margin-top: 1.5px; /* lines the logo's middle up with the middle of the capital letters */
 }
 
 /* Footer (the data credits live here, so keep it on every page) */
@@ -148,7 +146,7 @@ a:where(:not(.btn):not(.nav-link):not(.page-link):not(.card):not(.navbar-brand))
 /* =====================================================================
    SHARED COMPONENTS (member and admin pages)
    Same look for everyone. Only the layout and the menu change by role.
-   Teammates: use these class names instead of writing page-specific CSS.
+   Pages use these class names instead of their own page-specific CSS.
    ===================================================================== */
 :root {
     --nc-primary-dark: #3C3489;
@@ -265,7 +263,7 @@ h1, h2, h3, h4, h5 {
     opacity: 1;
 }
 
-/* big clickable tile: <a class="nc-tile"><span class="nc-tile-glyph">あ</span><span class="nc-tile-title">..</span><span class="nc-tile-sub">..</span></a> */
+/* big clickable tile: <a class="nc-tile"><span class="nc-tile-glyph">ã‚</span><span class="nc-tile-title">..</span><span class="nc-tile-sub">..</span></a> */
 .nc-tile {
     display: flex;
     flex-direction: column;
@@ -338,6 +336,157 @@ h1, h2, h3, h4, h5 {
 .input-group > .form-control:not(:last-child), .input-group > .form-select:not(:last-child) {
     border-top-right-radius: 0;
     border-bottom-right-radius: 0;
+}
+
+/* A field with a problem: red border, and the message right under it (nihon-forms.js adds is-invalid) */
+.form-control.is-invalid {
+    border-color: var(--nc-bad);
+}
+
+/* WebForms hides and shows these messages itself, with an inline style: "display: none" or "display: inline".
+   Each message goes on its own line, so "inline" is turned into block; "none" is left alone. */
+.invalid-feedback {
+    display: block;
+    color: var(--nc-bad);
+    font-size: .875rem;
+    margin-top: .3rem;
+}
+
+    .invalid-feedback:not([style*="none"]) {
+        display: block !important;
+    }
+
+/* Show / hide password: the eye button sits at the end of the box */
+.nc-password .btn {
+    border: 1px solid #D5D0C4;
+    border-left: 0;
+    border-radius: 0 10px 10px 0;
+    background: #fff;
+    color: var(--nc-muted);
+    box-shadow: none;
+    transform: none;
+    --bs-btn-padding-x: .75rem;
+}
+
+    .nc-password .btn:hover, .nc-password .btn:focus-visible {
+        color: var(--nc-primary);
+        background: var(--nc-tint);
+    }
+
+.nc-password .form-control.is-invalid + .btn {
+    border-color: var(--nc-bad);
+}
+
+/* Password rules that tick as the member types */
+.nc-checklist {
+    list-style: none;
+    padding: 0;
+    margin: .5rem 0 0;
+    font-size: .875rem;
+    color: var(--nc-muted);
+    display: flex;
+    flex-wrap: wrap;
+    gap: .2rem .75rem;
+}
+
+    .nc-checklist li::before {
+        content: "\25CB";   /* empty circle */
+        display: inline-block;
+        width: 1.1em;
+    }
+
+    .nc-checklist li.is-met {
+        color: var(--nc-good);
+    }
+
+        .nc-checklist li.is-met::before {
+            content: "\2713";   /* tick */
+            font-weight: 700;
+        }
+
+/* ---------- log in and register: one card, a tinted brand half and the form half ---------- */
+/* .nc-panel.nc-auth so the phone rule that pads every .nc-panel can't pad this card: the halves reach its edges */
+.nc-panel.nc-auth {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0;
+    overflow: hidden;
+}
+
+.nc-auth-brand {
+    background: var(--nc-tint);
+    border-right: 1px solid var(--nc-border);
+    padding: 2rem 1.75rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+    .nc-auth-brand .nc-sheet {
+        width: 180px;
+        height: 180px;
+        margin-bottom: 1.25rem;
+    }
+
+    .nc-auth-brand h2 {
+        color: var(--nc-primary-dark);
+        margin-bottom: .35rem;
+    }
+
+    .nc-auth-brand ul {
+        list-style: none;
+        padding: 0;
+        margin: 1rem 0 0;
+        text-align: left;
+    }
+
+        .nc-auth-brand ul li {
+            padding: .3rem 0;
+        }
+
+            .nc-auth-brand ul li::before {
+                content: "\2713";
+                color: var(--nc-primary);
+                font-weight: 700;
+                margin-right: .5rem;
+            }
+
+.nc-auth-form {
+    padding: 2rem 1.75rem;
+}
+
+/* Phone: the brand half becomes a short strip on top: a small square and the heading only */
+@media (max-width: 767.98px) {
+    .nc-auth-brand {
+        flex-direction: row;
+        justify-content: flex-start;
+        gap: 1rem;
+        text-align: left;
+        padding: 1rem;
+        border-right: 0;
+        border-bottom: 1px solid var(--nc-border);
+    }
+
+        .nc-auth-brand .nc-sheet {
+            width: 72px;
+            height: 72px;
+            flex-shrink: 0;
+            margin-bottom: 0;
+        }
+
+        .nc-auth-brand h2 {
+            font-size: 1.1rem;
+        }
+
+        .nc-auth-brand p, .nc-auth-brand ul {
+            display: none;
+        }
+
+    .nc-auth-form {
+        padding: 1.25rem 1rem;
+    }
 }
 
 /* ---------- tables (admin lists, leaderboards, history) ---------- */
@@ -460,11 +609,12 @@ h1, h2, h3, h4, h5 {
 }
 
 /* ---------- navigation ---------- */
-.nc-navbar .nav-link {
+/* .navbar-nav is in the selector so this wins over Bootstrap's own link padding (.5rem) */
+.nc-navbar .navbar-nav .nav-link {
     font-weight: 600;
     border-radius: 10px;
-    padding-left: .8rem;
-    padding-right: .8rem;
+    padding-left: 1rem;
+    padding-right: 1rem;
 }
 
     .nc-navbar .nav-link.active {
@@ -472,10 +622,16 @@ h1, h2, h3, h4, h5 {
         background: var(--nc-tint);
     }
 
+/* The username link: name and admin tag centred on the same middle line */
+.nc-navbar .nc-user-link {
+    display: inline-flex;
+    align-items: center;
+}
+
 /* Admin pages: the same theme, plus a small tag in the bar. Add class="nc-admin" to the admin content wrapper. */
 .nc-admin-tag {
     display: inline-block;
-    margin-left: .6rem;
+    margin-left: 1rem; /* the same as the link's side padding, so the three gaps in the pill are equal */
     padding: .1rem .55rem;
     border-radius: 999px;
     background: var(--nc-text);
@@ -636,3 +792,104 @@ h1, h2, h3, h4, h5 {
     .nc-choice-list label {
         cursor: pointer;
     }
+
+/* ---------- Quiz result: score ring and mistake cards ---------- */
+.nc-score {
+    display: flex;
+    align-items: center;
+    gap: 1.75rem;
+}
+
+.nc-score-text {
+    flex: 1;
+}
+
+.nc-score-ring {
+    flex: none;
+    width: 140px;
+    height: 140px;
+    --ring: var(--nc-primary);
+}
+
+    .nc-score-ring.nc-score-pass {
+        --ring: var(--nc-good);
+    }
+
+    .nc-score-ring.nc-score-low {
+        --ring: var(--nc-warn);
+    }
+
+.nc-score-track,
+.nc-score-fill {
+    fill: none;
+    stroke-width: 12;
+}
+
+.nc-score-track {
+    stroke: var(--nc-tint);
+}
+
+.nc-score-fill {
+    stroke: var(--ring);
+    stroke-linecap: round;
+}
+
+.nc-score-percent {
+    fill: var(--ring);
+    font-size: 26px;
+    font-weight: 700;
+    text-anchor: middle;
+    dominant-baseline: central;
+}
+
+/* Wrong answer in red, right answer in green, each with a mark so colour is not the only signal */
+.nc-answer {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+    padding: .5rem .75rem;
+    border-radius: 10px;
+}
+
+.nc-answer-wrong {
+    background: #FBECEA;
+    color: var(--nc-bad);
+}
+
+.nc-answer-right {
+    background: #E8F4EC;
+    color: var(--nc-good);
+}
+
+.nc-answer-mark {
+    width: 1.1rem;
+    font-family: "Segoe UI Symbol", sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    text-align: center;
+}
+
+.nc-answer-label {
+    display: block;
+    font-size: .8rem;
+    color: var(--nc-muted);
+}
+
+.nc-answer [lang="ja"] {
+    font-size: 1.15rem;
+    font-weight: 600;
+}
+
+@media (max-width: 575.98px) {
+    .nc-score {
+        flex-direction: column;
+        text-align: center;
+    }
+}
+
+/* Text members type (forum posts, deck names): a long word or link breaks onto the next line
+   instead of pushing the page wider than the screen */
+.nc-wrap {
+    overflow-wrap: anywhere;
+    min-width: 0;
+}

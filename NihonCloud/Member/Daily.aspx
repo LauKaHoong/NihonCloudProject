@@ -62,7 +62,7 @@
         .dp-actions .btn { width: 100%; padding-top: .7rem; padding-bottom: .7rem; font-size: 1.05rem; }
 
         .dp-message { text-align: center; padding: 3rem 0; }
-        .dp-message h1 { font-size: 1.8rem; }
+        .dp-message h2 { font-size: 1.8rem; }
 
         @media (max-width: 420px) { .dp-opt { min-height: 58px; font-size: 1rem; } .dp-opt-big { font-size: 1.8rem; } }
         @media (prefers-reduced-motion: reduce) { .dp-bar-fill, .dp-opt { transition: none; } .dp-opt:hover:not(:disabled) { transform: none; } }
@@ -70,6 +70,7 @@
 </asp:Content>
 
 <asp:Content ID="DailyBody" ContentPlaceHolderID="MainContent" runat="server">
+    <h1 class="visually-hidden">Daily practice</h1>
     <div id="dp" class="dp"
          data-api="<%= ResolveUrl("~/Member/DailySession.ashx") %>"
          data-home="<%= ResolveUrl("~/Member/Practice") %>"
@@ -176,7 +177,7 @@
                             var msg = '';
                             try { msg = JSON.parse(body).error || ''; } catch (e) { msg = ''; }
                             var err = new Error('load failed');
-                            err.detail = 'HTTP ' + r.status + (msg ? ' \u2013 ' + msg : ' (the server sent a page, not data)');
+                            err.detail = 'HTTP ' + r.status + (msg ? ': ' + msg : ' (the server sent a page, not data)');
                             throw err;
                         });
                     }
@@ -189,7 +190,7 @@
         function showLoadError(err) {
             clearRoot();
             var box = el('div', 'dp-message');
-            box.appendChild(el('h1', null, 'We could not load today\u2019s practice'));
+            box.appendChild(el('h2', null, 'We could not load today\u2019s practice'));
             box.appendChild(el('p', 'text-muted', 'Check your connection and try again.'));
             var detail = err && err.detail ? err.detail : (err && err.message ? err.message : '');
             if (detail) box.appendChild(el('p', 'small text-muted', 'Technical detail: ' + detail));
@@ -237,8 +238,6 @@
                 else markDone(it.id);   // nothing to ask about this one
             });
             shuffle(S.pending);
-
-            if (window.__dpExpose) window.__dpState = S;   // only set by the test page
 
             if (S.total === 0) { showEmpty(); return; }
             next();
@@ -574,7 +573,7 @@
         function showEmpty() {
             clearRoot();
             var box = el('div', 'dp-message');
-            box.appendChild(el('h1', null, 'Nothing to practice yet'));
+            box.appendChild(el('h2', null, 'Nothing to practice yet'));
             box.appendChild(el('p', 'text-muted', 'There are no characters available for you today.'));
             var a = el('a', 'btn btn-primary', 'Back to Practice');
             a.href = HOME;
@@ -598,7 +597,7 @@
             clearRoot();
             root.appendChild(topBar());
             var box = el('div', 'dp-message');
-            box.appendChild(el('h1', null, 'That’s today’s practice done'));
+            box.appendChild(el('h2', null, 'That’s today’s practice done'));
             if (S.newLevel) box.appendChild(el('p', 'lead fw-semibold', 'New level unlocked: ' + S.newLevel));
             if (streak !== null) box.appendChild(el('p', 'lead', streak + (streak === 1 ? ' day' : ' days') + ' in a row'));
             if (!saved || S.saveFailed) {

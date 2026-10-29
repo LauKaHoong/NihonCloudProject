@@ -52,7 +52,7 @@
                     <asp:Repeater ID="rptMembers" runat="server">
                         <ItemTemplate>
                             <div class="d-flex justify-content-between border-bottom py-2">
-                                <div>
+                                <div class="nc-wrap">
                                     <div class="fw-bold"><%#: Eval("FullName") %></div>
                                     <div class="small text-muted"><%#: Eval("Username") %> · <%#: Eval("LevelName") %></div>
                                 </div>
@@ -69,7 +69,7 @@
                     <asp:Repeater ID="rptQuizzes" runat="server">
                         <ItemTemplate>
                             <div class="d-flex justify-content-between border-bottom py-2">
-                                <div>
+                                <div class="nc-wrap">
                                     <div class="fw-bold"><%#: Eval("Username") %></div>
                                     <div class="small text-muted"><%#: Eval("LevelName") %> · <%# Eval("CompletedAt", "{0:d MMM yyyy, HH:mm}") %></div>
                                 </div>
@@ -87,7 +87,7 @@
                     <h3 class="h6 mb-3">Latest forum posts</h3>
                     <asp:Repeater ID="rptPosts" runat="server">
                         <ItemTemplate>
-                            <div class="border-bottom py-2">
+                            <div class="border-bottom py-2 nc-wrap">
                                 <a class="fw-bold" href='<%# ResolveUrl("~/Admin/Forum?post=" + Eval("PostID")) %>'><%#: Eval("Title") %></a>
                                 <div class="small text-muted"><%#: Eval("Username") %> · <%# Eval("CreatedAt", "{0:d MMM yyyy, HH:mm}") %></div>
                             </div>

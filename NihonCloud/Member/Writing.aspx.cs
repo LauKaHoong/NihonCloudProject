@@ -4,7 +4,7 @@ using System.Web;
 
 namespace NihonCloud.Member
 {
-    // M4 writing practice
+    // Writing practice: watch the stroke order, then write the character three times
     public partial class Writing : MemberPage
     {
         protected void Page_Load(object sender, EventArgs e)
@@ -83,7 +83,9 @@ namespace NihonCloud.Member
             Page.Title = "Write " + symbol;
 
             litSymbol.Text = Server.HtmlEncode(symbol);
-            litTypeLevel.Text = Server.HtmlEncode($"{c["CharType"]} · {c["LevelName"]} · {c["StrokeCount"]} strokes");
+            // The level name already says the type ("Hiragana", "Kanji Grade 1")
+            int strokes = Convert.ToInt32(c["StrokeCount"]);
+            litTypeLevel.Text = Server.HtmlEncode($"{c["LevelName"]} · {strokes} {(strokes == 1 ? "stroke" : "strokes")}");
             litMeaning.Text = isKanji ? Server.HtmlEncode(Convert.ToString(c["Meaning"])) : "Sound: " + Server.HtmlEncode((string)c["Romaji"]);
             litReadings.Text = isKanji ? ReadingsHtml(c) : "";
 

@@ -22,7 +22,7 @@
                                 <asp:ListItem Value="" Text="Choose a level" />
                             </asp:DropDownList>
                             <asp:RequiredFieldValidator runat="server" ControlToValidate="ddlLevel" InitialValue=""
-                                ErrorMessage="Choose a level." Text="*" CssClass="text-danger" Display="Dynamic" />
+                                ErrorMessage="Choose a level." CssClass="invalid-feedback" Display="Dynamic" />
                         </div>
                         <div class="col-md-6 mb-3">
                             <asp:Label runat="server" AssociatedControlID="ddlCharacter" Text="About a character (optional)" CssClass="form-label" />
@@ -32,10 +32,10 @@
                             <asp:Label runat="server" AssociatedControlID="txtQuestion" Text="Question *" CssClass="form-label" />
                             <asp:TextBox ID="txtQuestion" runat="server" CssClass="form-control" TextMode="MultiLine" Rows="3" MaxLength="300" style="max-width: 100%;" />
                             <asp:RequiredFieldValidator runat="server" ControlToValidate="txtQuestion"
-                                ErrorMessage="Question is required." Text="*" CssClass="text-danger" Display="Dynamic" />
+                                ErrorMessage="Question is required." CssClass="invalid-feedback" Display="Dynamic" />
                             <asp:RegularExpressionValidator runat="server" ControlToValidate="txtQuestion"
                                 ValidationExpression="^[\s\S]{0,300}$"
-                                ErrorMessage="Question must be 300 characters or fewer." Text="*" CssClass="text-danger" Display="Dynamic" />
+                                ErrorMessage="Question must be 300 characters or fewer." CssClass="invalid-feedback" Display="Dynamic" />
                         </div>
                     </div>
                 </section>
@@ -47,25 +47,25 @@
                             <asp:Label runat="server" AssociatedControlID="txtA" Text="Option A *" CssClass="form-label" />
                             <asp:TextBox ID="txtA" runat="server" CssClass="form-control" MaxLength="200" />
                             <asp:RequiredFieldValidator runat="server" ControlToValidate="txtA"
-                                ErrorMessage="Option A is required." Text="*" CssClass="text-danger" Display="Dynamic" />
+                                ErrorMessage="Option A is required." CssClass="invalid-feedback" Display="Dynamic" />
                         </div>
                         <div class="col-md-6 mb-3">
                             <asp:Label runat="server" AssociatedControlID="txtB" Text="Option B *" CssClass="form-label" />
                             <asp:TextBox ID="txtB" runat="server" CssClass="form-control" MaxLength="200" />
                             <asp:RequiredFieldValidator runat="server" ControlToValidate="txtB"
-                                ErrorMessage="Option B is required." Text="*" CssClass="text-danger" Display="Dynamic" />
+                                ErrorMessage="Option B is required." CssClass="invalid-feedback" Display="Dynamic" />
                         </div>
                         <div class="col-md-6 mb-3">
                             <asp:Label runat="server" AssociatedControlID="txtC" Text="Option C *" CssClass="form-label" />
                             <asp:TextBox ID="txtC" runat="server" CssClass="form-control" MaxLength="200" />
                             <asp:RequiredFieldValidator runat="server" ControlToValidate="txtC"
-                                ErrorMessage="Option C is required." Text="*" CssClass="text-danger" Display="Dynamic" />
+                                ErrorMessage="Option C is required." CssClass="invalid-feedback" Display="Dynamic" />
                         </div>
                         <div class="col-md-6 mb-3">
                             <asp:Label runat="server" AssociatedControlID="txtD" Text="Option D *" CssClass="form-label" />
                             <asp:TextBox ID="txtD" runat="server" CssClass="form-control" MaxLength="200" />
                             <asp:RequiredFieldValidator runat="server" ControlToValidate="txtD"
-                                ErrorMessage="Option D is required." Text="*" CssClass="text-danger" Display="Dynamic" />
+                                ErrorMessage="Option D is required." CssClass="invalid-feedback" Display="Dynamic" />
                         </div>
                         <asp:CustomValidator ID="cvOptions" runat="server"
                             ErrorMessage="The four options must all be different." Display="None" />
@@ -79,7 +79,7 @@
                                 <asp:ListItem Value="D" Text="Option D" />
                             </asp:DropDownList>
                             <asp:RequiredFieldValidator runat="server" ControlToValidate="ddlCorrect" InitialValue=""
-                                ErrorMessage="Choose the correct answer." Text="*" CssClass="text-danger" Display="Dynamic" />
+                                ErrorMessage="Choose the correct answer." CssClass="invalid-feedback" Display="Dynamic" />
                         </div>
                     </div>
                     <asp:CheckBox ID="chkEnabled" runat="server" Checked="true" />
@@ -91,4 +91,6 @@
             </div>
         </asp:Panel>
     </div>
+
+    <script src='<%= ResolveUrl("~/Scripts/nihon-forms.js") %>'></script>
 </asp:Content>

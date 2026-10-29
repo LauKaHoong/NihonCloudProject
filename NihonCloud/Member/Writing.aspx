@@ -36,7 +36,7 @@
             <div class="row g-3 align-items-stretch">
                 <div class="col-md-5">
                     <section class="nc-panel h-100">
-                        <div class="display-1 mb-1" lang="ja"><asp:Literal ID="litSymbol" runat="server" /></div>
+                        <h1 class="display-1 mb-1" lang="ja"><asp:Literal ID="litSymbol" runat="server" /></h1>
                         <p class="text-muted mb-2"><asp:Literal ID="litTypeLevel" runat="server" /></p>
                         <p class="fs-4 mb-1"><asp:Literal ID="litMeaning" runat="server" /></p>
                         <p class="mb-3"><asp:Literal ID="litReadings" runat="server" /></p>

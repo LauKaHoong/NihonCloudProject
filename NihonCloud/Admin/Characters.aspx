@@ -17,7 +17,7 @@
                 <div class="col-12 col-md-auto">
                     <asp:Label runat="server" AssociatedControlID="txtSearch" CssClass="visually-hidden"
                         Text="Search by character, romaji or meaning" />
-                    <asp:TextBox ID="txtSearch" runat="server" CssClass="form-control" MaxLength="30" Columns="35"
+                    <asp:TextBox ID="txtSearch" runat="server" ValidateRequestMode="Disabled" CssClass="form-control" MaxLength="30" Columns="35"
                         placeholder="Character, romaji or meaning" />
                 </div>
                 <div class="col-12 col-md-auto">

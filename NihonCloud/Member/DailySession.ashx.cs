@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Collections.Specialized;
 using System.Data;
 using System.IO;
 using System.Text;
@@ -207,9 +208,11 @@ namespace NihonCloud.Member
             int characterId;
             if (!ReadCharacter(context, userId, out characterId)) return;
 
-            // The server decides whether the chosen answer is right; the browser only says what was chosen
+            // The server decides whether the chosen answer is right; the browser only says what was chosen.
+            // Answers are compared, never shown, so they are read without ASP.NET's check for < and &#.
+            NameValueCollection form = context.Request.Unvalidated.Form;
             bool? right = IsRightAnswer(characterId, context.Request.Form["type"],
-                                        (context.Request.Form["answer"] ?? "").Trim(), (context.Request.Form["word"] ?? "").Trim());
+                                        (form["answer"] ?? "").Trim(), (form["word"] ?? "").Trim());
             if (right == null) { Fail(context, 400, "Bad request."); return; }
             int correct = right.Value ? 1 : 0;
             bool giveUp = context.Request.Form["giveUp"] == "1";
@@ -282,8 +285,14 @@ namespace NihonCloud.Member
             return expected.Length > 0 && string.Equals(answer, expected, StringComparison.OrdinalIgnoreCase);
         }
 
+        // Checks in only if at least one of today's characters was practiced, so a streak needs real practice
         private static void Finish(HttpContext context, int userId)
         {
+            if (DailyPractice.GetStatus(userId).Touched == 0)
+            {
+                Fail(context, 400, "Practice today's characters first.");
+                return;
+            }
             DailyPractice.CheckIn(userId);
             context.Response.Write("{\"ok\":true,\"streak\":" + DailyPractice.Streak(userId) + "}");
         }
@@ -304,6 +313,7 @@ namespace NihonCloud.Member
         private static void Fail(HttpContext context, int status, string message)
         {
             context.Response.StatusCode = status;
+            context.Response.TrySkipIisCustomErrors = true;   // send this JSON, not IIS's own error page
             context.Response.Write("{\"error\":" + Q(message) + "}");
         }
 

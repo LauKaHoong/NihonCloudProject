@@ -19,31 +19,31 @@
                     <asp:Label runat="server" AssociatedControlID="txtFullName" CssClass="form-label" Text="Full name" />
                     <asp:TextBox ID="txtFullName" runat="server" CssClass="form-control" MaxLength="100" />
                     <asp:RequiredFieldValidator runat="server" ControlToValidate="txtFullName" ValidationGroup="details"
-                        ErrorMessage="Full name is required." Text="*" CssClass="text-danger" Display="Dynamic" />
+                        ErrorMessage="Full name is required." CssClass="invalid-feedback" Display="Dynamic" />
                 </div>
                 <div class="mb-3">
                     <asp:Label runat="server" AssociatedControlID="txtUsername" CssClass="form-label" Text="Username" />
                     <asp:TextBox ID="txtUsername" runat="server" CssClass="form-control" MaxLength="20" />
                     <div class="form-text">3-20 letters, digits or underscores. Other members see this on your forum posts.</div>
                     <asp:RequiredFieldValidator runat="server" ControlToValidate="txtUsername" ValidationGroup="details"
-                        ErrorMessage="Username is required." Text="*" CssClass="text-danger" Display="Dynamic" />
+                        ErrorMessage="Username is required." CssClass="invalid-feedback" Display="Dynamic" />
                     <asp:RegularExpressionValidator runat="server" ControlToValidate="txtUsername" ValidationGroup="details"
                         ValidationExpression="^[A-Za-z0-9_]{3,20}$"
-                        ErrorMessage="Username must be 3-20 letters, digits or underscores." Text="*"
-                        CssClass="text-danger" Display="Dynamic" />
-                    <asp:CustomValidator ID="cvUsernameTaken" runat="server" ValidationGroup="details"
-                        ErrorMessage="That username is already taken." Display="None" />
+                        ErrorMessage="Username must be 3-20 letters, digits or underscores."
+                        CssClass="invalid-feedback" Display="Dynamic" />
+                    <asp:CustomValidator ID="cvUsernameTaken" runat="server" ControlToValidate="txtUsername" ValidationGroup="details"
+                        ErrorMessage="That username is already taken." CssClass="invalid-feedback" Display="Dynamic" />
                 </div>
                 <div class="mb-3">
                     <asp:Label runat="server" AssociatedControlID="txtEmail" CssClass="form-label" Text="Email" />
                     <asp:TextBox ID="txtEmail" runat="server" CssClass="form-control" TextMode="Email" MaxLength="100" />
                     <asp:RequiredFieldValidator runat="server" ControlToValidate="txtEmail" ValidationGroup="details"
-                        ErrorMessage="Email is required." Text="*" CssClass="text-danger" Display="Dynamic" />
+                        ErrorMessage="Email is required." CssClass="invalid-feedback" Display="Dynamic" />
                     <asp:RegularExpressionValidator runat="server" ControlToValidate="txtEmail" ValidationGroup="details"
                         ValidationExpression="^[^\s@]+@[^\s@]+\.[^\s@]+$"
-                        ErrorMessage="Enter a valid email address." Text="*" CssClass="text-danger" Display="Dynamic" />
-                    <asp:CustomValidator ID="cvEmailTaken" runat="server" ValidationGroup="details"
-                        ErrorMessage="Another account already uses that email." Display="None" />
+                        ErrorMessage="Enter a valid email address." CssClass="invalid-feedback" Display="Dynamic" />
+                    <asp:CustomValidator ID="cvEmailTaken" runat="server" ControlToValidate="txtEmail" ValidationGroup="details"
+                        ErrorMessage="Another account already uses that email." CssClass="invalid-feedback" Display="Dynamic" />
                 </div>
                 <asp:Button ID="btnSaveDetails" runat="server" Text="Save details" CssClass="btn btn-primary"
                     ValidationGroup="details" OnClick="btnSaveDetails_Click" />
@@ -57,31 +57,31 @@
 
                 <div class="mb-3">
                     <asp:Label runat="server" AssociatedControlID="txtCurrentPassword" CssClass="form-label" Text="Current password" />
-                    <asp:TextBox ID="txtCurrentPassword" runat="server" CssClass="form-control" TextMode="Password" />
+                    <asp:TextBox ID="txtCurrentPassword" runat="server" ValidateRequestMode="Disabled" CssClass="form-control" TextMode="Password" />
                     <asp:RequiredFieldValidator runat="server" ControlToValidate="txtCurrentPassword" ValidationGroup="password"
-                        ErrorMessage="Enter your current password." Text="*" CssClass="text-danger" Display="Dynamic" />
-                    <asp:CustomValidator ID="cvCurrentPassword" runat="server" ValidationGroup="password"
-                        ErrorMessage="Your current password is not correct." Display="None" />
+                        ErrorMessage="Enter your current password." CssClass="invalid-feedback" Display="Dynamic" />
+                    <asp:CustomValidator ID="cvCurrentPassword" runat="server" ControlToValidate="txtCurrentPassword" ValidationGroup="password"
+                        ErrorMessage="Your current password is not correct." CssClass="invalid-feedback" Display="Dynamic" />
                 </div>
                 <div class="mb-3">
                     <asp:Label runat="server" AssociatedControlID="txtNewPassword" CssClass="form-label" Text="New password" />
-                    <asp:TextBox ID="txtNewPassword" runat="server" CssClass="form-control" TextMode="Password" />
+                    <asp:TextBox ID="txtNewPassword" runat="server" ValidateRequestMode="Disabled" CssClass="form-control" TextMode="Password" />
                     <div class="form-text">At least 8 characters, with a letter and a digit</div>
                     <asp:RequiredFieldValidator runat="server" ControlToValidate="txtNewPassword" ValidationGroup="password"
-                        ErrorMessage="Enter a new password." Text="*" CssClass="text-danger" Display="Dynamic" />
+                        ErrorMessage="Enter a new password." CssClass="invalid-feedback" Display="Dynamic" />
                     <asp:RegularExpressionValidator runat="server" ControlToValidate="txtNewPassword" ValidationGroup="password"
                         ValidationExpression="^(?=.*[A-Za-z])(?=.*\d).{8,}$"
                         ErrorMessage="New password must be at least 8 characters and include a letter and a digit."
-                        Text="*" CssClass="text-danger" Display="Dynamic" />
+                        CssClass="invalid-feedback" Display="Dynamic" />
                 </div>
                 <div class="mb-3">
                     <asp:Label runat="server" AssociatedControlID="txtConfirmPassword" CssClass="form-label" Text="Confirm new password" />
-                    <asp:TextBox ID="txtConfirmPassword" runat="server" CssClass="form-control" TextMode="Password" />
+                    <asp:TextBox ID="txtConfirmPassword" runat="server" ValidateRequestMode="Disabled" CssClass="form-control" TextMode="Password" />
                     <asp:RequiredFieldValidator runat="server" ControlToValidate="txtConfirmPassword" ValidationGroup="password"
-                        ErrorMessage="Confirm your new password." Text="*" CssClass="text-danger" Display="Dynamic" />
+                        ErrorMessage="Confirm your new password." CssClass="invalid-feedback" Display="Dynamic" />
                     <asp:CompareValidator runat="server" ControlToValidate="txtConfirmPassword" ControlToCompare="txtNewPassword"
-                        ValidationGroup="password" ErrorMessage="The new passwords do not match." Text="*"
-                        CssClass="text-danger" Display="Dynamic" />
+                        ValidationGroup="password" ErrorMessage="The new passwords do not match."
+                        CssClass="invalid-feedback" Display="Dynamic" />
                 </div>
                 <asp:Button ID="btnChangePassword" runat="server" Text="Change password" CssClass="btn btn-primary"
                     ValidationGroup="password" OnClick="btnChangePassword_Click" />
@@ -104,4 +104,6 @@
             </aside>
         </div>
     </div>
+
+    <script src='<%= ResolveUrl("~/Scripts/nihon-forms.js") %>'></script>
 </asp:Content>

@@ -1,5 +1,5 @@
 ﻿// @ts-nocheck
-// Writing practice page (M4). Needs hanzi-writer, nihon-stroke.js, and "var writing = {...}" written by the server.
+// Writing practice page. Needs hanzi-writer, nihon-stroke.js, and "var writing = {...}" written by the server.
 var watch, boxes = [];
 var prompts = ['Trace over the outline', 'Write it without the outline', 'Write it from memory'];
 
@@ -51,7 +51,6 @@ function finish(mistakes) {
         result.textContent = mistakes + ' mistakes in the memory box. Try again to get it down to 0 or 1.';
     }
     document.getElementById('btnAgain').classList.remove('d-none');
-    // W7c: send the memory box's mistake count to the server here
 }
 
 // Only the practice view has "writing"; the picker view skips all of this

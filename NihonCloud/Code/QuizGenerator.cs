@@ -5,8 +5,8 @@ using System.Linq;
 
 namespace NihonCloud
 {
-    // Builds one quiz attempt (M5). The correct answers are written to QuizAttemptQuestions
-    // and stay on the server; the page never sends them to the browser before submission (N5).
+    // Builds one quiz attempt. The correct answers are written to QuizAttemptQuestions
+    // and stay on the server; the page never sends them to the browser before submission.
     // The caller must check LevelAccess.IsLevelUnlocked first.
     public static class QuizGenerator
     {
@@ -69,10 +69,9 @@ namespace NihonCloud
                 if (!examples.ContainsKey(id)) examples[id] = ex;
             }
 
-            // Which characters may be asked, and how likely each is:
-            // Strength-based adaptive learning: weight inversely proportional to mastery (Strength 0-5).
-            // Characters with lower strength, or recent mistakes, get higher weights to focus on weak areas.
-            // Fully mastered (strength 5) have much lower weight.
+            // Which characters may be asked, and how likely each is.
+            // Strength runs from 0 (new) to 5 (known well); the weaker the character, the bigger its weight.
+            // Last answer wrong > never asked > asked before, so weak and new characters come up most.
             var pool = new List<KeyValuePair<DataRow, double>>();
             foreach (DataRow row in characters.Rows)
             {
@@ -82,34 +81,23 @@ namespace NihonCloud
 
                 if (mode == "Mistakes" && !wrong) continue;
 
-                // Calculate weight based on strength and recent performance
-                // Strength ranges from 0 (new) to 5 (mastered)
                 double weight;
                 if (mode == "Mistakes")
                 {
-                    // Mistakes mode: boost wrong answers, consider strength
-                    weight = 5.0 + (5.0 - strength);  // Range: 5.0 to 10.0
+                    // Only wrong answers get this far
+                    weight = 5.0 + (5.0 - strength);           // 5.0 to 10.0
+                }
+                else if (wrong)
+                {
+                    weight = 4.0 + (5.0 - strength) * 0.5;     // 4.0 to 6.5
+                }
+                else if (unseen)
+                {
+                    weight = 3.0 + (5.0 - strength) * 0.3;     // 3.0 to 4.5
                 }
                 else
                 {
-                    // Normal mode: adaptive learning based on strength
-                    if (wrong)
-                    {
-                        // Recent mistake: high priority (base 4.0 + strength penalty)
-                        weight = 4.0 + (5.0 - strength) * 0.5;  // Range: 2.5 to 6.5
-                    }
-                    else if (unseen)
-                    {
-                        // Never seen: medium priority (base 3.0 + strength penalty)
-                        weight = 3.0 + (5.0 - strength) * 0.3;  // Range: 1.5 to 4.5
-                    }
-                    else
-                    {
-                        // Seen before: base weight with strength degradation
-                        // Fully mastered (strength 5) has very low weight (0.1)
-                        // Newer (strength 0) has weight 1.0
-                        weight = 1.0 - (strength * 0.18);  // Range: 0.1 to 1.0
-                    }
+                    weight = 1.0 - strength * 0.18;            // 1.0 down to 0.1 at strength 5
                 }
 
                 if (weight > 0)

@@ -5,7 +5,7 @@ using System.Web.UI.WebControls;
 
 namespace NihonCloud.Member
 {
-    // M5: choose a level, answer the questions, submit. The server marks the quiz (N5).
+    // Quiz page: choose a level, answer the questions, submit. The server marks the quiz.
     public partial class Quiz : MemberPage
     {
         protected void Page_Load(object sender, EventArgs e)
@@ -88,7 +88,7 @@ namespace NihonCloud.Member
             litTitle.Text = Server.HtmlEncode((string)a["LevelName"]) +
                             ((string)a["Mode"] == "Mistakes" ? " &middot; mistakes review" : " quiz");
 
-            // CorrectOption is deliberately not selected: correct answers never reach the browser (N5)
+            // CorrectOption is deliberately not selected: correct answers never reach the browser
             rptQuestions.DataSource = Db.Query(@"
                 SELECT QuestionNo, Prompt, OptionA, OptionB, OptionC, OptionD
                 FROM QuizAttemptQuestions WHERE AttemptID = @attemptId ORDER BY QuestionNo",
@@ -103,8 +103,9 @@ namespace NihonCloud.Member
 
             DataRowView row = (DataRowView)e.Item.DataItem;
             RadioButtonList answers = (RadioButtonList)e.Item.FindControl("rblAnswer");
+            // A RadioButtonList writes its item text as HTML, so encode it (an option may contain < or &)
             foreach (char letter in "ABCD")
-                answers.Items.Add(new ListItem((string)row["Option" + letter], letter.ToString()));
+                answers.Items.Add(new ListItem(Server.HtmlEncode((string)row["Option" + letter]), letter.ToString()));
         }
 
         protected void btnSubmit_Click(object sender, EventArgs e)
@@ -157,7 +158,9 @@ namespace NihonCloud.Member
                 return;
             }
 
-            Response.Redirect("~/Member/QuizResult?id=" + attemptId + (leveledUp ? "&up=1" : ""));
+            // Kept on the server, so typing it into the address can't fake an unlock
+            Session["LevelUpAttempt"] = leveledUp ? (object)attemptId : null;
+            Response.Redirect("~/Member/QuizResult?id=" + attemptId);
         }
     }
 }

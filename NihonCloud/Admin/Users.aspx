@@ -14,7 +14,7 @@
                 <div class="col-12 col-md-auto">
                     <asp:Label runat="server" AssociatedControlID="txtSearch" CssClass="visually-hidden"
                         Text="Search by name, username or email" />
-                    <asp:TextBox ID="txtSearch" runat="server" CssClass="form-control" MaxLength="50" Columns="35"
+                    <asp:TextBox ID="txtSearch" runat="server" ValidateRequestMode="Disabled" CssClass="form-control" MaxLength="50" Columns="35"
                         placeholder="Search by name, username or email" />
                 </div>
                 <div class="col-12 col-md-auto">

@@ -1,4 +1,4 @@
-﻿<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="Site.master.cs" Inherits="NihonCloud.SiteMaster" %>
+﻿<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="Site.Master.cs" Inherits="NihonCloud.SiteMaster" %>
 
 <!DOCTYPE html>
 
@@ -13,7 +13,11 @@
     </asp:PlaceHolder>
 
     <webopt:bundlereference runat="server" path="~/Content/css" />
-    <link href="~/Content/nihoncloud.css" rel="stylesheet" />
+    <%-- ?v= changes whenever the file is saved, so browsers never keep showing an old copy --%>
+    <asp:PlaceHolder runat="server">
+        <link href="<%: ResolveUrl("~/Content/nihoncloud.css") %>?v=<%: System.IO.File.GetLastWriteTimeUtc(Server.MapPath("~/Content/nihoncloud.css")).Ticks %>" rel="stylesheet" />
+    </asp:PlaceHolder>
+    <link href="~/Content/logo.svg" rel="icon" type="image/svg+xml" />
     <link href="~/favicon.ico" rel="shortcut icon" type="image/x-icon" />
 
     <%-- Pages can add their own stylesheet here (the landing page does) --%>
@@ -41,61 +45,68 @@
             </Scripts>
         </asp:ScriptManager>
 
-        <nav class="navbar navbar-expand-sm nc-navbar">
-            <div class="container">
-                <%-- The logo is the way home, so there is no separate Home link --%>
-                <a class="navbar-brand" runat="server" href="~/"><span class="nc-logo" aria-hidden="true">日</span>NihonCloud</a>
-                <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" title="Toggle navigation" aria-controls="navbarSupportedContent"
-                    aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="collapse navbar-collapse d-sm-inline-flex justify-content-between">
-                    <ul class="nav navbar-nav me-auto">
-                        <asp:PlaceHolder ID="phMemberLinks" runat="server" Visible="false">
-                            <li class="nav-item"><a class="nav-link" runat="server" href="~/Member/Practice">Practice</a></li>
-                            <li class="nav-item"><a class="nav-link" runat="server" href="~/Member/Library">Library</a></li>
-                            <li class="nav-item"><a class="nav-link" runat="server" href="~/Member/Writing">Writing</a></li>
-                            <li class="nav-item"><a class="nav-link" runat="server" href="~/Member/Quiz">Quiz</a></li>
-                            <li class="nav-item"><a class="nav-link" runat="server" href="~/Member/Dashboard">Progress</a></li>
-                            <li class="nav-item"><a class="nav-link" runat="server" href="~/Member/Flashcards">Flash Cards</a></li>
-                            <li class="nav-item"><a class="nav-link" runat="server" href="~/Member/Forum">Forum</a></li>
-                        </asp:PlaceHolder>
+        <header>
+            <nav class="navbar navbar-expand-xl nc-navbar">
+                <div class="container">
+                    <%-- The logo is the way home, so there is no separate Home link --%>
+                    <a class="navbar-brand" runat="server" href="~/"><img runat="server" src="~/Content/logo.svg" class="nc-logo" alt="" />NihonCloud</a>
+                    <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" title="Toggle navigation" aria-controls="navbarSupportedContent"
+                        aria-expanded="false" aria-label="Toggle navigation">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+                    <div id="navbarSupportedContent" class="collapse navbar-collapse d-xl-inline-flex justify-content-between">
+                        <ul class="nav navbar-nav me-auto">
+                            <asp:PlaceHolder ID="phMemberLinks" runat="server" Visible="false">
+                                <li class="nav-item"><a class="nav-link" runat="server" href="~/Member/Practice">Practice</a></li>
+                                <li class="nav-item"><a class="nav-link" runat="server" href="~/Member/Library">Library</a></li>
+                                <li class="nav-item"><a class="nav-link" runat="server" href="~/Member/Writing">Writing</a></li>
+                                <li class="nav-item"><a class="nav-link" runat="server" href="~/Member/Quiz">Quiz</a></li>
+                                <li class="nav-item"><a class="nav-link" runat="server" href="~/Member/Dashboard">Progress</a></li>
+                                <li class="nav-item"><a class="nav-link" runat="server" href="~/Member/Flashcards">Flashcards</a></li>
+                                <li class="nav-item"><a class="nav-link" runat="server" href="~/Member/Forum">Forum</a></li>
+                            </asp:PlaceHolder>
 
-                        <asp:PlaceHolder ID="phAdminLinks" runat="server" Visible="false">
-                            <li class="nav-item"><a class="nav-link" runat="server" href="~/Admin/Dashboard">Admin</a></li>
-                        </asp:PlaceHolder>
-                    </ul>
+                            <asp:PlaceHolder ID="phAdminLinks" runat="server" Visible="false">
+                                <li class="nav-item"><a class="nav-link" runat="server" href="~/Admin/Dashboard">Admin</a></li>
+                            </asp:PlaceHolder>
+                        </ul>
 
-                    <ul class="nav navbar-nav align-items-sm-center">
-                        <asp:PlaceHolder ID="phGuestLinks" runat="server">
-                            <li class="nav-item"><a class="nav-link" runat="server" href="~/Login">Log in</a></li>
-                            <li class="nav-item ms-sm-2"><a class="btn btn-primary btn-sm nc-register" runat="server" href="~/Register">Register</a></li>
-                        </asp:PlaceHolder>
+                        <ul class="nav navbar-nav align-items-xl-center">
+                            <asp:PlaceHolder ID="phGuestLinks" runat="server">
+                                <li class="nav-item"><a class="nav-link" runat="server" href="~/Login">Log in</a></li>
+                                <li class="nav-item ms-xl-2"><a class="btn btn-primary btn-sm nc-register" runat="server" href="~/Register">Register</a></li>
+                            </asp:PlaceHolder>
 
-                        <asp:PlaceHolder ID="phUserLinks" runat="server" Visible="false">
-                            <li class="nav-item"><a class="nav-link" runat="server" href="~/Member/Profile" title="Edit your profile"><asp:Literal ID="litUsername" runat="server" /><asp:PlaceHolder ID="phAdminTag" runat="server" Visible="false"><span class="nc-admin-tag">Admin</span></asp:PlaceHolder></a></li>
-                            <li class="nav-item">
-                                <asp:LinkButton ID="lnkLogout" runat="server" CssClass="nav-link"
-                                    OnClick="lnkLogout_Click" CausesValidation="false">Log out</asp:LinkButton>
-                            </li>
-                        </asp:PlaceHolder>
-                    </ul>
+                            <asp:PlaceHolder ID="phUserLinks" runat="server" Visible="false">
+                                <li class="nav-item"><a class="nav-link nc-user-link" runat="server" href="~/Member/Profile" title="Edit your profile"><asp:Literal ID="litUsername" runat="server" /><asp:PlaceHolder ID="phAdminTag" runat="server" Visible="false"><span class="nc-admin-tag">Admin</span></asp:PlaceHolder></a></li>
+                                <li class="nav-item">
+                                    <asp:LinkButton ID="lnkLogout" runat="server" CssClass="nav-link"
+                                        OnClick="lnkLogout_Click" CausesValidation="false">Log out</asp:LinkButton>
+                                </li>
+                            </asp:PlaceHolder>
+                        </ul>
+                    </div>
                 </div>
-            </div>
-        </nav>
+            </nav>
+        </header>
 
-        <%-- Full-width area: used by the landing page for edge-to-edge bands. Empty on every other page. --%>
-        <asp:ContentPlaceHolder ID="FullWidth" runat="server">
-        </asp:ContentPlaceHolder>
-
-        <div class="container body-content">
-            <asp:ContentPlaceHolder ID="MainContent" runat="server">
+        <main>
+            <%-- Full-width area: used by the landing page for edge-to-edge bands. Empty on every other page. --%>
+            <asp:ContentPlaceHolder ID="FullWidth" runat="server">
             </asp:ContentPlaceHolder>
-            <footer class="nc-footer">
+
+            <div class="container body-content">
+                <asp:ContentPlaceHolder ID="MainContent" runat="server">
+                </asp:ContentPlaceHolder>
+            </div>
+        </main>
+
+        <footer class="container">
+            <div class="nc-footer">
                 <p class="small text-muted mb-1">&copy; <%: DateTime.Now.Year %> NihonCloud</p>
                 <p class="small text-muted">Kanji data and audio: Kanji alive (CC BY 4.0). Stroke order: Hanzi Writer, animCJK, Make Me a Hanzi.</p>
-            </footer>
-        </div>
+            </div>
+        </footer>
     </form>
     <asp:PlaceHolder runat="server">
         <%: Scripts.Render("~/Scripts/bootstrap.js") %>

@@ -28,7 +28,7 @@
             <ItemTemplate>
                 <article class="nc-panel mb-3">
                     <div class="d-flex justify-content-between align-items-start gap-3">
-                        <div class="flex-grow-1">
+                        <div class="flex-grow-1 nc-wrap">
                             <h2 class="h5 mb-1">
                                 <a href='<%# ResolveUrl("~/Member/Forum?post=" + Eval("PostID")) %>'><%#: Eval("Title") %></a>
                                 <%# CharacterTag(Eval("CharacterID"), Eval("Symbol")) %>
@@ -56,7 +56,7 @@
 
         <article class="nc-panel mb-4">
             <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
-                <div>
+                <div class="nc-wrap">
                     <h1 class="h3 mb-1"><asp:Literal ID="litTitle" runat="server" /> <asp:Literal ID="litTag" runat="server" /></h1>
                     <p class="small text-muted"><asp:Literal ID="litByline" runat="server" /></p>
                 </div>
@@ -69,7 +69,7 @@
                     </div>
                 </asp:PlaceHolder>
             </div>
-            <p class="mb-0" style="white-space: pre-line;"><asp:Literal ID="litContent" runat="server" /></p>
+            <p class="mb-0 nc-wrap" style="white-space: pre-line;"><asp:Literal ID="litContent" runat="server" /></p>
         </article>
 
         <section id="replies" aria-labelledby="repliesHeading">
@@ -88,7 +88,7 @@
                                 Text="Delete" CssClass="btn btn-outline-danger btn-sm" CausesValidation="false"
                                 OnClientClick="return confirm('Delete your reply? This cannot be undone.');" />
                         </div>
-                        <p class="mb-0" style="white-space: pre-line;"><%#: Eval("Content") %></p>
+                        <p class="mb-0 nc-wrap" style="white-space: pre-line;"><%#: Eval("Content") %></p>
                     </article>
                 </ItemTemplate>
             </asp:Repeater>
@@ -97,10 +97,10 @@
                 <asp:Label runat="server" AssociatedControlID="txtReply" CssClass="form-label" Text="Your reply" />
                 <asp:TextBox ID="txtReply" runat="server" ValidateRequestMode="Disabled" CssClass="form-control" TextMode="MultiLine" Rows="4" />
                 <asp:RequiredFieldValidator runat="server" ControlToValidate="txtReply" ValidationGroup="reply"
-                    ErrorMessage="Write something before replying." CssClass="text-danger small d-block" Display="Dynamic" />
+                    ErrorMessage="Write something before replying." CssClass="invalid-feedback" Display="Dynamic" />
                 <asp:RegularExpressionValidator runat="server" ControlToValidate="txtReply" ValidationGroup="reply"
                     ValidationExpression="^[\s\S]{0,4000}$"
-                    ErrorMessage="Replies can be at most 4,000 characters." CssClass="text-danger small d-block" Display="Dynamic" />
+                    ErrorMessage="Replies can be at most 4,000 characters." CssClass="invalid-feedback" Display="Dynamic" />
                 <asp:Button ID="btnReply" runat="server" Text="Post reply" CssClass="btn btn-primary mt-3"
                     ValidationGroup="reply" OnClick="btnReply_Click" />
             </asp:Panel>
@@ -123,31 +123,33 @@
                 <asp:Label runat="server" AssociatedControlID="txtTitle" CssClass="form-label" Text="Title" />
                 <asp:TextBox ID="txtTitle" runat="server" ValidateRequestMode="Disabled" CssClass="form-control" MaxLength="150" />
                 <asp:RequiredFieldValidator runat="server" ControlToValidate="txtTitle" ValidationGroup="post"
-                    ErrorMessage="Title is required." Text="*" CssClass="text-danger" Display="Dynamic" />
+                    ErrorMessage="Title is required." CssClass="invalid-feedback" Display="Dynamic" />
                 <asp:RegularExpressionValidator runat="server" ControlToValidate="txtTitle" ValidationGroup="post"
                     ValidationExpression="^[\s\S]{0,150}$"
-                    ErrorMessage="Title can be at most 150 characters." Text="*" CssClass="text-danger" Display="Dynamic" />
+                    ErrorMessage="Title can be at most 150 characters." CssClass="invalid-feedback" Display="Dynamic" />
             </div>
 
             <div class="mb-3">
                 <asp:Label runat="server" AssociatedControlID="txtCharacter" CssClass="form-label" Text="Character (optional)" />
                 <asp:TextBox ID="txtCharacter" runat="server" CssClass="form-control" MaxLength="5" style="max-width: 7rem;" lang="ja" />
                 <div class="form-text">Type one hiragana, katakana or kanji if your post is about it, for example あ or 水.</div>
-                <asp:CustomValidator ID="cvCharacter" runat="server" ValidationGroup="post"
-                    ErrorMessage="That character is not in the library." Text="*" CssClass="text-danger" Display="Dynamic" />
+                <asp:CustomValidator ID="cvCharacter" runat="server" ControlToValidate="txtCharacter" ValidationGroup="post"
+                    ErrorMessage="That character is not in the library." CssClass="invalid-feedback" Display="Dynamic" />
             </div>
 
             <div class="mb-3">
                 <asp:Label runat="server" AssociatedControlID="txtContent" CssClass="form-label" Text="Message" />
                 <asp:TextBox ID="txtContent" runat="server" ValidateRequestMode="Disabled" CssClass="form-control" TextMode="MultiLine" Rows="8" />
                 <asp:RequiredFieldValidator runat="server" ControlToValidate="txtContent" ValidationGroup="post"
-                    ErrorMessage="Message is required." Text="*" CssClass="text-danger" Display="Dynamic" />
+                    ErrorMessage="Message is required." CssClass="invalid-feedback" Display="Dynamic" />
                 <asp:RegularExpressionValidator runat="server" ControlToValidate="txtContent" ValidationGroup="post"
                     ValidationExpression="^[\s\S]{0,4000}$"
-                    ErrorMessage="Message can be at most 4,000 characters." Text="*" CssClass="text-danger" Display="Dynamic" />
+                    ErrorMessage="Message can be at most 4,000 characters." CssClass="invalid-feedback" Display="Dynamic" />
             </div>
 
             <asp:Button ID="btnSave" runat="server" CssClass="btn btn-primary" ValidationGroup="post" OnClick="btnSave_Click" />
         </asp:Panel>
     </asp:Panel>
+
+    <script src='<%= ResolveUrl("~/Scripts/nihon-forms.js") %>'></script>
 </asp:Content>

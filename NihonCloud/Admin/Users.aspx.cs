@@ -17,6 +17,10 @@ namespace NihonCloud.Admin
 
         protected void Page_Load(object sender, EventArgs e)
         {
+            // The form posts back to this address. Set here because ASP.NET's own version re-reads
+            // the raw search and would stop the page on a <.
+            Form.Action = Request.Unvalidated.RawUrl;
+
             if (IsPostBack) return;
 
             txtSearch.Text = Search;
@@ -30,7 +34,8 @@ namespace NihonCloud.Admin
         {
             get
             {
-                string search = (Request.QueryString["q"] ?? "").Trim();
+                // Read without ASP.NET's request check: a search may contain < (it is only ever shown encoded)
+                string search = (Request.Unvalidated.QueryString["q"] ?? "").Trim();
                 return search.Length > 50 ? search.Substring(0, 50) : search;
             }
         }

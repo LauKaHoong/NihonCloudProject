@@ -22,7 +22,7 @@ namespace NihonCloud.Member
             ddlLevelFilter.DataTextField = "LevelName";
             ddlLevelFilter.DataValueField = "LevelID";
             ddlLevelFilter.DataBind();
-            ddlLevelFilter.Items.Insert(0, new ListItem("All Unlocked Levels", "0"));
+            ddlLevelFilter.Items.Insert(0, new ListItem("All unlocked levels", "0"));
 
             ddlDeckFilter.DataSource = Db.Query(
                 "SELECT DeckID, DeckName FROM CustomDecks WHERE UserID = @userId ORDER BY DeckName",
@@ -30,7 +30,7 @@ namespace NihonCloud.Member
             ddlDeckFilter.DataTextField = "DeckName";
             ddlDeckFilter.DataValueField = "DeckID";
             ddlDeckFilter.DataBind();
-            ddlDeckFilter.Items.Insert(0, new ListItem("-- All Decks / Levels --", "0"));
+            ddlDeckFilter.Items.Insert(0, new ListItem("No deck", "0"));
         }
 
         protected void ddlFilter_SelectedIndexChanged(object sender, EventArgs e)

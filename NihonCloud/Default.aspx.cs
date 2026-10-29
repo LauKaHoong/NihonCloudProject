@@ -7,12 +7,12 @@ using System.Web.UI;
 
 namespace NihonCloud
 {
-    // G1 landing page. Everything with a number or a character in it is read from the database (LandingData);
+    // Landing page. Everything with a number or a character in it is read from the database (LandingData);
     // the page never invents a figure. Parts whose data is missing are simply left out.
     public partial class _Default : Page
     {
-        // How many nodes of the level path look "open". Only decoration: a new member really starts with Hiragana only.
-        private const int OpenPathNodes = 2;
+        // How many nodes of the level path look "open": a new member starts with Hiragana only
+        private const int OpenPathNodes = 1;
 
         protected void Page_Load(object sender, EventArgs e)
         {
@@ -155,8 +155,9 @@ namespace NihonCloud
 
             // One button for the whole library (the locked levels are not listed one by one)
             string registerUrl = HttpUtility.HtmlAttributeEncode(ResolveUrl("~/Register"));
-            string label = d.LockedCount > 0
-                ? "Register free to unlock " + d.LockedCount.ToString("N0") + " more characters"
+            // A new member starts on the first level, so the button says what registering opens
+            string label = d.Levels.Count > 0 && d.Levels[0].Count > 0
+                ? "Register free to start on all " + d.Levels[0].Count.ToString("N0") + " " + d.Levels[0].Name.ToLowerInvariant()
                 : "Register free";
             sb.Append("<p class=\"mt-4\"><a class=\"lp-btn lp-btn-primary\" href=\"" + registerUrl + "\">" +
                       HttpUtility.HtmlEncode(label) + "</a></p>");

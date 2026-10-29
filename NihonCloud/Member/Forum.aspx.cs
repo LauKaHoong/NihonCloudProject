@@ -23,7 +23,12 @@ namespace NihonCloud.Member
             int.TryParse(Request.QueryString["post"], out postId);
             int.TryParse(Request.QueryString["edit"], out editId);
             int.TryParse(Request.QueryString["character"], out characterFilter);
-            if (IsPostBack) return;
+            if (IsPostBack)
+            {
+                // The title isn't kept between postbacks; the editor heading is
+                if (pnlEditor.Visible) Page.Title = litEditorHeading.Text;
+                return;
+            }
 
             ShowNotice();
             if (editId != 0 || Request.QueryString["new"] == "1") ShowEditor();

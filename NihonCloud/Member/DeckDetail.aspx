@@ -3,7 +3,7 @@
 <asp:Content ID="Content1" ContentPlaceHolderID="MainContent" runat="server">
     <a runat="server" href="~/Member/Decks" class="nc-back-link"><span class="nc-back-arrow" aria-hidden="true">&larr;</span> Back to my decks</a>
     <div class="nc-page-head">
-        <h1><asp:Literal ID="litDeckName" runat="server" /></h1>
+        <h1 class="nc-wrap"><asp:Literal ID="litDeckName" runat="server" /></h1>
         <p>Add or remove the characters in this deck.</p>
     </div>
 
@@ -48,7 +48,7 @@
         <div class="row g-2 align-items-start">
             <div class="col-md-6">
                 <asp:Label runat="server" AssociatedControlID="txtNewName" CssClass="visually-hidden" Text="Deck name" />
-                <asp:TextBox ID="txtNewName" runat="server" CssClass="form-control" MaxLength="100" />
+                <asp:TextBox ID="txtNewName" runat="server" ValidateRequestMode="Disabled" CssClass="form-control" MaxLength="100" />
                 <asp:RequiredFieldValidator runat="server" ControlToValidate="txtNewName" ValidationGroup="rename"
                     ErrorMessage="Please enter a deck name." CssClass="text-danger small" Display="Dynamic" />
             </div>

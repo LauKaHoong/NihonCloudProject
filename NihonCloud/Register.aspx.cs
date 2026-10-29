@@ -13,6 +13,10 @@ namespace NihonCloud
     {
         protected void Page_Load(object sender, EventArgs e)
         {
+            if (CurrentUser.IsLoggedIn)
+            {
+                Response.Redirect(CurrentUser.HomeUrl);   // already logged in
+            }
         }
 
         protected void btnRegister_Click(object sender, EventArgs e)
@@ -48,9 +52,9 @@ namespace NihonCloud
                 return;
             }
 
-            // 4. Show the success message instead of the form
-            pnlForm.Visible = false;
-            pnlDone.Visible = true;
+            // 4. Off to the Login page, which fills in the new username and says the account is ready
+            Session["NewUsername"] = username;
+            Response.Redirect("~/Login");
         }
     }
 }
