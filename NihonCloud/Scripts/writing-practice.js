@@ -88,7 +88,7 @@ function saveResult(mistakes) {
     });
 }
 
-// Writing.aspx writes "writing" for the character being practised; without it there is nothing to set up
+// Writing.aspx writes "writing" for the character being practiced; without it there is nothing to set up
 if (window.writing) {
     watch = NihonStroke.create('watchBox', writing.symbol, { size: 260 });
     startPractice();

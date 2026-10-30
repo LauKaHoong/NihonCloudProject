@@ -132,17 +132,17 @@ namespace NihonCloud.Member
             if (characterId == null || characterId == DBNull.Value)
                 return "<span class=\"nc-thread-mark is-icon\" aria-hidden=\"true\">" + BubbleIcon + "</span>";
             string glyph = Server.HtmlEncode((string)symbol);
-            return "<a class=\"nc-sheet nc-thread-mark\" lang=\"ja\" title=\"Practise " + glyph + "\" aria-label=\"Practise " + glyph +
+            return "<a class=\"nc-sheet nc-thread-mark\" lang=\"ja\" title=\"Practice " + glyph + "\" aria-label=\"Practice " + glyph +
                    "\" href=\"" + ResolveUrl("~/Member/Writing?id=" + characterId) + "\">" + glyph + "</a>";
         }
 
-        // One post's character: a bigger practice square with a "Practise" link (empty when the post isn't about a character)
+        // One post's character: a bigger practice square with a "Practice" link (empty when the post isn't about a character)
         private string CharacterTag(object characterId, object symbol)
         {
             if (characterId == null || characterId == DBNull.Value) return "";
             string glyph = Server.HtmlEncode((string)symbol);
             return "<a class=\"nc-op-char\" href=\"" + ResolveUrl("~/Member/Writing?id=" + characterId) + "\">" +
-                   "<span class=\"nc-sheet\" lang=\"ja\">" + glyph + "</span><span class=\"nc-op-char-label\">Practise <span lang=\"ja\">" +
+                   "<span class=\"nc-sheet\" lang=\"ja\">" + glyph + "</span><span class=\"nc-op-char-label\">Practice <span lang=\"ja\">" +
                    glyph + "</span></span></a>";
         }
 

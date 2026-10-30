@@ -189,7 +189,7 @@
                 <h2 class="h6">Tips for a good post</h2>
                 <ul>
                     <li>Make the title a clear question or a short summary.</li>
-                    <li>Tag a character and it appears on a practice square beside your post, so others can open it and practise.</li>
+                    <li>Tag a character and it appears on a practice square beside your post, so others can open it and practice.</li>
                     <li>Say what you've already tried. It makes answers easier.</li>
                     <li>Be kind. Everyone here is learning.</li>
                 </ul>

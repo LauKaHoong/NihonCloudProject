@@ -9,6 +9,12 @@
         .fc-search { position: relative; }
         .fc-search svg { position: absolute; left: .85rem; top: 50%; transform: translateY(-50%); color: var(--nc-muted); pointer-events: none; z-index: 5; }
         .fc-search .form-control { padding-left: 2.4rem; }
+        /* The icon comes first in the group, so Bootstrap squares the box's left corners and joins the button
+           to its right edge. Keep both rounded with a small gap; the button's 3px lower edge then lines up
+           with the bottom of the box. */
+        .fc-search { gap: .5rem; flex-wrap: nowrap; }
+        .fc-search > .form-control { border-radius: 10px !important; margin-left: 0 !important; }
+        .fc-search > .btn { border-radius: 12px !important; margin-left: 0 !important; margin-bottom: 3px; }
 
         /* "My progress" chips: a RadioButtonList (input, label, input, label...), each input hidden behind its label */
         .fc-progress-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--nc-border); }
