@@ -34,7 +34,8 @@ h2.lp-h { font-size: clamp(1.9rem, 3.6vw, 2.7rem); margin: 0 0 1rem; }
 
 .lp-btn {
     display: inline-flex; align-items: center; justify-content: center;
-    min-height: 54px; padding: 0 1.9rem;
+    /* 2px of bottom padding lifts the centred letters 1px, since the font sits low in its line */
+    min-height: 54px; padding: 0 1.9rem 2px;
     border: 2px solid transparent; border-radius: 999px;
     font-family: inherit; font-size: 1.05rem; font-weight: 700; line-height: 1;
     text-decoration: none; cursor: pointer;
@@ -44,11 +45,16 @@ h2.lp-h { font-size: clamp(1.9rem, 3.6vw, 2.7rem); margin: 0 0 1rem; }
 .lp-btn:active { transform: translateY(0); }
 .lp-btn-primary { background: var(--lp-accent); color: #fff; box-shadow: 0 3px 0 var(--lp-accent-dark), 0 14px 24px -14px rgba(60, 52, 137, .9); }
 .lp-btn-primary:hover { background: #5B52C4; color: #fff; }
-.lp-btn-ghost { background: #fff; color: var(--lp-accent-dark); border-color: var(--lp-guide); box-shadow: 0 3px 0 var(--lp-guide); }
-.lp-btn-ghost:hover { border-color: var(--lp-accent); color: var(--lp-accent-dark); }
+/* Soft-filled, like the quieter buttons on the rest of the site: a light fill and a darker lower edge,
+   so next to a filled button it looks the same size */
+.lp-btn-ghost { background: #ECE9F8; color: var(--lp-accent-dark); border-color: #ECE9F8; box-shadow: 0 3px 0 #C3BBE6; }
+.lp-btn-ghost:hover { background: #E1DCF4; border-color: #E1DCF4; color: var(--lp-accent-dark); }
+/* on the lavender band it would almost vanish, so there it is white (same edge and size) */
+.lp-tint .lp-btn-ghost { background: #fff; border-color: #fff; }
+.lp-tint .lp-btn-ghost:hover { background: #E1DCF4; border-color: #E1DCF4; }
 .lp-btn-light { background: #fff; color: var(--lp-accent-dark); box-shadow: 0 3px 0 rgba(0, 0, 0, .25); }
 .lp-btn-light:hover { color: var(--lp-accent-dark); }
-.lp-btn-small { min-height: 46px; padding: 0 1.35rem; font-size: 1rem; }
+.lp-btn-small { min-height: 46px; padding: 0 1.35rem 2px; font-size: 1rem; }
 
 .lp-link { font-weight: 700; color: var(--lp-accent); text-decoration: none; border-bottom: 2px solid var(--lp-guide); }
 .lp-link:hover { color: var(--lp-accent-dark); border-bottom-color: var(--lp-accent); text-decoration: none; }
@@ -313,7 +319,7 @@ main:has(.lp-closing) + footer .nc-footer { border-top: 0; margin-top: 0; }
             <div class="row align-items-center g-5">
                 <div class="col-lg-5">
                     <h2 id="lpTryTitle" class="lp-h">Try it now</h2>
-                    <p class="lp-body">Trace the faint outline with your finger or mouse. Wrong strokes are turned away, and you get a hint if you get stuck.</p>
+                    <p class="lp-body">Trace the faint outline with your finger or mouse. Wrong strokes won’t count, and you’ll get a hint if you’re stuck.</p>
                     <div class="lp-actions">
                         <button type="button" id="lpTryAgain" class="lp-btn lp-btn-ghost lp-btn-small">Start over</button>
                         <button type="button" id="lpTryNext" class="lp-btn lp-btn-ghost lp-btn-small">Try another</button>
@@ -364,7 +370,7 @@ main:has(.lp-closing) + footer .nc-footer { border-top: 0; margin-top: 0; }
             <div class="row align-items-center g-5">
                 <div class="col-lg-6 order-lg-2">
                     <h2 id="lpLevelsTitle" class="lp-h">Climb one level at a time</h2>
-                    <p class="lp-body">Start with hiragana, move on to katakana, then work through kanji grade by grade. Every level is open from the start, so you can begin where you like and move on when you are ready.</p>
+                    <p class="lp-body">Start with hiragana, move on to katakana, then work through kanji grade by grade. Every level is open from day one, so you can start wherever you like and move on when you’re ready.</p>
                 </div>
                 <div class="col-lg-6 order-lg-1">
                     <asp:Literal ID="litPath" runat="server" />
@@ -379,7 +385,7 @@ main:has(.lp-closing) + footer .nc-footer { border-top: 0; margin-top: 0; }
             <div class="row align-items-center g-5">
                 <div class="col-lg-6">
                     <h2 id="lpCardsTitle" class="lp-h">Remember what you learn</h2>
-                    <p class="lp-body">Quizzes are built fresh every time, and lean on the characters you have not met yet or got wrong. Daily practice brings back the ones you find hardest.</p>
+                    <p class="lp-body">Every quiz is freshly made and focuses on characters you haven’t seen yet or have got wrong. Daily practice brings back the ones you find hardest.</p>
                 </div>
                 <div class="col-lg-6">
                     <div class="lp-card-wrap">
@@ -408,7 +414,7 @@ main:has(.lp-closing) + footer .nc-footer { border-top: 0; margin-top: 0; }
         <div class="container">
             <div class="lp-block">
                 <h2 id="lpStripTitle" class="lp-h">Take a peek inside</h2>
-                <p class="lp-body">These characters are open to everyone. Register to start on all of hiragana, with every other level open whenever you want it.</p>
+                <p class="lp-body">Anyone can try these characters. Register free to learn all of hiragana, and every other level whenever you’re ready.</p>
             </div>
             <div class="lp-block">
                 <asp:Literal ID="litTiles" runat="server" />

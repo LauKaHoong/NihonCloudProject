@@ -16,14 +16,13 @@ namespace NihonCloud.Member
             else if (Request.QueryString["saved"] == "password") ShowMessage("Your password has been changed.");
 
             DataRow user = Db.Query(@"
-                SELECT u.FullName, u.Username, u.Email, u.Role, u.CreatedAt, l.LevelName
-                FROM Users u JOIN Levels l ON l.LevelID = u.CurrentLevelID
+                SELECT u.FullName, u.Username, u.Email, u.Role, u.CreatedAt
+                FROM Users u
                 WHERE u.UserID = @id", Db.P("@id", CurrentUser.UserId)).Rows[0];
 
             txtFullName.Text = (string)user["FullName"];
             txtUsername.Text = (string)user["Username"];
             txtEmail.Text = (string)user["Email"];
-            litLevel.Text = Server.HtmlEncode((string)user["LevelName"]);
             litJoined.Text = ((DateTime)user["CreatedAt"]).ToString("d MMM yyyy");
             litRole.Text = (string)user["Role"] == "Admin" ? "Administrator" : "Member";
         }

@@ -43,17 +43,7 @@ namespace NihonCloud.Member
             RingOffset = (RingLength * (100 - Percent) / 100).ToString("0.##", CultureInfo.InvariantCulture);   // always a dot, as SVG needs
             if (isLevelQuiz) RingClass = passed ? "nc-score-pass" : "nc-score-low";
 
-            // Levels unlock by character strength, not by the pass mark, so either mode can level you up
-            if (Session["LevelUpAttempt"] as int? == attemptId)
-            {
-                string newLevel = Convert.ToString(Db.Scalar(
-                    "SELECT l.LevelName FROM Users u JOIN Levels l ON l.LevelID = u.CurrentLevelID WHERE u.UserID = @id",
-                    Db.P("@id", CurrentUser.UserId)));
-                pnlOutcome.CssClass = "alert alert-success mb-0";
-                litOutcome.Text = (isLevelQuiz && passed ? "Passed! " : "") +
-                                  "You unlocked <strong>" + Server.HtmlEncode(newLevel) + "</strong>.";
-            }
-            else if (!isLevelQuiz)
+            if (!isLevelQuiz)
             {
                 litOutcome.Text = "Every answer in a mistakes review still changes how strong each character is.";
             }
@@ -64,8 +54,7 @@ namespace NihonCloud.Member
             }
             else
             {
-                litOutcome.Text = "Not passed this time. Keep practicing: right answers make characters stronger, " +
-                                  "and the next level unlocks when enough of them are strong.";
+                litOutcome.Text = "Not passed this time. Keep practicing: every right answer makes a character stronger.";
             }
 
             // Review of wrong answers. An unanswered question is stored as wrong too.

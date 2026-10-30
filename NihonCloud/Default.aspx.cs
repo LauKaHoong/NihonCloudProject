@@ -40,10 +40,10 @@ namespace NihonCloud
         private void BuildHero(LandingData d)
         {
             if (d.CharacterCount.HasValue && d.LevelCount.HasValue && d.CharacterCount.Value > 0)
-                litHeroSub.Text = $"Start free. {d.CharacterCount.Value:N0} characters across {d.LevelCount.Value} levels, " +
-                                  "with animated stroke order, real pronunciation, writing practice and quizzes that keep track of what you know.";
+                litHeroSub.Text = $"Free to start. {d.CharacterCount.Value:N0} characters across {d.LevelCount.Value} levels, " +
+                                  "with animated stroke order, real pronunciation, writing practice and quizzes that track what you know.";
             else
-                litHeroSub.Text = "Start free. Animated stroke order, real pronunciation, writing practice and quizzes that keep track of what you know.";
+                litHeroSub.Text = "Free to start, with animated stroke order, real pronunciation, writing practice and quizzes that track what you know.";
         }
 
         // ---------- 4a See and hear ----------
@@ -54,8 +54,8 @@ namespace NihonCloud
 
             bool hasRecording = d.DemoExample != null && d.DemoExample.AudioUrl != null;
             litHearText.Text = hasRecording
-                ? "Watch the strokes appear in the right order, then listen to a native speaker say an example word. Every kanji comes with readings and words you will actually meet."
-                : "Watch the strokes appear in the right order, then hear how each character sounds. Every kanji comes with readings and words you will actually meet.";
+                ? "Watch the strokes appear in the right order, then listen to a native speaker say an example word. Every kanji comes with its readings and words you’ll actually use."
+                : "Watch the strokes appear in the right order, then hear how each character sounds. Every kanji comes with its readings and words you’ll actually use.";
 
             litHearSymbol.Text = HttpUtility.HtmlEncode(d.DemoKanji.Symbol);
             litHearMeaning.Text = HttpUtility.HtmlEncode(d.DemoKanji.Meaning ?? d.DemoKanji.Reading);
@@ -157,7 +157,7 @@ namespace NihonCloud
             string registerUrl = HttpUtility.HtmlAttributeEncode(ResolveUrl("~/Register"));
             // A new member starts on the first level, so the button says what registering opens
             string label = d.Levels.Count > 0 && d.Levels[0].Count > 0
-                ? "Register free to start on all " + d.Levels[0].Count.ToString("N0") + " " + d.Levels[0].Name.ToLowerInvariant()
+                ? "Register free to learn all " + d.Levels[0].Count.ToString("N0") + " " + d.Levels[0].Name.ToLowerInvariant()
                 : "Register free";
             sb.Append("<p class=\"mt-4\"><a class=\"lp-btn lp-btn-primary\" href=\"" + registerUrl + "\">" +
                       HttpUtility.HtmlEncode(label) + "</a></p>");

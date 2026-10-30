@@ -57,7 +57,13 @@
 
                 <div class="mb-3">
                     <asp:Label runat="server" AssociatedControlID="txtCurrentPassword" CssClass="form-label" Text="Current password" />
-                    <asp:TextBox ID="txtCurrentPassword" runat="server" ValidateRequestMode="Disabled" CssClass="form-control" TextMode="Password" />
+                    <div class="input-group nc-password">
+                        <asp:TextBox ID="txtCurrentPassword" runat="server" ValidateRequestMode="Disabled" CssClass="form-control" TextMode="Password" autocomplete="current-password" />
+                        <button type="button" class="btn" data-toggle-password aria-label="Show password" aria-pressed="false">
+                            <svg class="nc-eye-on" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+                            <svg class="nc-eye-off d-none" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 4l16 16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                        </button>
+                    </div>
                     <asp:RequiredFieldValidator runat="server" ControlToValidate="txtCurrentPassword" ValidationGroup="password"
                         ErrorMessage="Enter your current password." CssClass="invalid-feedback" Display="Dynamic" />
                     <asp:CustomValidator ID="cvCurrentPassword" runat="server" ControlToValidate="txtCurrentPassword" ValidationGroup="password"
@@ -65,7 +71,13 @@
                 </div>
                 <div class="mb-3">
                     <asp:Label runat="server" AssociatedControlID="txtNewPassword" CssClass="form-label" Text="New password" />
-                    <asp:TextBox ID="txtNewPassword" runat="server" ValidateRequestMode="Disabled" CssClass="form-control" TextMode="Password" />
+                    <div class="input-group nc-password">
+                        <asp:TextBox ID="txtNewPassword" runat="server" ValidateRequestMode="Disabled" CssClass="form-control" TextMode="Password" autocomplete="new-password" />
+                        <button type="button" class="btn" data-toggle-password aria-label="Show password" aria-pressed="false">
+                            <svg class="nc-eye-on" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+                            <svg class="nc-eye-off d-none" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 4l16 16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                        </button>
+                    </div>
                     <div class="form-text">At least 8 characters, with a letter and a digit</div>
                     <asp:RequiredFieldValidator runat="server" ControlToValidate="txtNewPassword" ValidationGroup="password"
                         ErrorMessage="Enter a new password." CssClass="invalid-feedback" Display="Dynamic" />
@@ -76,7 +88,13 @@
                 </div>
                 <div class="mb-3">
                     <asp:Label runat="server" AssociatedControlID="txtConfirmPassword" CssClass="form-label" Text="Confirm new password" />
-                    <asp:TextBox ID="txtConfirmPassword" runat="server" ValidateRequestMode="Disabled" CssClass="form-control" TextMode="Password" />
+                    <div class="input-group nc-password">
+                        <asp:TextBox ID="txtConfirmPassword" runat="server" ValidateRequestMode="Disabled" CssClass="form-control" TextMode="Password" autocomplete="new-password" />
+                        <button type="button" class="btn" data-toggle-password aria-label="Show password" aria-pressed="false">
+                            <svg class="nc-eye-on" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+                            <svg class="nc-eye-off d-none" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 4l16 16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                        </button>
+                    </div>
                     <asp:RequiredFieldValidator runat="server" ControlToValidate="txtConfirmPassword" ValidationGroup="password"
                         ErrorMessage="Confirm your new password." CssClass="invalid-feedback" Display="Dynamic" />
                     <asp:CompareValidator runat="server" ControlToValidate="txtConfirmPassword" ControlToCompare="txtNewPassword"
@@ -93,14 +111,11 @@
             <aside class="nc-panel nc-panel-tint">
                 <h2 class="h6 mb-3">Your account</h2>
                 <dl class="mb-0">
-                    <dt class="small text-muted fw-normal">Current level</dt>
-                    <dd class="fw-semibold"><asp:Literal ID="litLevel" runat="server" /></dd>
                     <dt class="small text-muted fw-normal">Member since</dt>
                     <dd class="fw-semibold"><asp:Literal ID="litJoined" runat="server" /></dd>
                     <dt class="small text-muted fw-normal">Account type</dt>
                     <dd class="fw-semibold mb-0"><asp:Literal ID="litRole" runat="server" /></dd>
                 </dl>
-                <a runat="server" href="~/Member/Dashboard" class="btn btn-outline-primary btn-sm mt-3">See your progress</a>
             </aside>
         </div>
     </div>

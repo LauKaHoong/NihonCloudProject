@@ -97,6 +97,7 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
+    <Content Include="Admin\Activity.aspx" />
     <Content Include="Admin\Dashboard.aspx" />
     <Content Include="Admin\Users.aspx" />
     <Content Include="Admin\Characters.aspx" />
@@ -10301,6 +10302,8 @@
     <Content Include="Member\QuizResult.aspx" />
     <Content Include="Member\Writing.aspx" />
     <Content Include="Scripts\nihon-stroke.js" />
+    <Content Include="Error.aspx" />
+    <Content Include="ForgotPassword.aspx" />
     <Content Include="Login.aspx" />
     <Content Include="Member\Dashboard.aspx" />
     <Content Include="Scripts\bootstrap.bundle.js" />
@@ -11553,6 +11556,8 @@
     <Content Include="Content\strokes\9ed2.json" />
     <Content Include="Content\strokes\9f3b.json" />
     <Content Include="Member\DailySession.ashx" />
+    <Content Include="Member\QuizProgress.ashx" />
+    <Content Include="Member\WritingProgress.ashx" />
     <Content Include="media\audio\desktop.ini" />
     <None Include="Scripts\jquery-3.7.0.intellisense.js" />
     <Content Include="Scripts\jquery-3.7.0.js" />
@@ -11587,6 +11592,13 @@
     <Content Include="Bundle.config" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Admin\Activity.aspx.cs">
+      <DependentUpon>Activity.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Admin\Activity.aspx.designer.cs">
+      <DependentUpon>Activity.aspx</DependentUpon>
+    </Compile>
     <Compile Include="Admin\Dashboard.aspx.cs">
       <DependentUpon>Dashboard.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -11664,6 +11676,20 @@
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
+    <Compile Include="Error.aspx.cs">
+      <DependentUpon>Error.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Error.aspx.designer.cs">
+      <DependentUpon>Error.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="ForgotPassword.aspx.cs">
+      <DependentUpon>ForgotPassword.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="ForgotPassword.aspx.designer.cs">
+      <DependentUpon>ForgotPassword.aspx</DependentUpon>
+    </Compile>
     <Compile Include="Login.aspx.cs">
       <DependentUpon>Login.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -11680,6 +11706,12 @@
     </Compile>
     <Compile Include="Member\DailySession.ashx.cs">
       <DependentUpon>DailySession.ashx</DependentUpon>
+    </Compile>
+    <Compile Include="Member\QuizProgress.ashx.cs">
+      <DependentUpon>QuizProgress.ashx</DependentUpon>
+    </Compile>
+    <Compile Include="Member\WritingProgress.ashx.cs">
+      <DependentUpon>WritingProgress.ashx</DependentUpon>
     </Compile>
     <Compile Include="Member\Dashboard.aspx.cs">
       <DependentUpon>Dashboard.aspx</DependentUpon>

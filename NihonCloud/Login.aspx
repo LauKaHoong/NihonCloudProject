@@ -39,7 +39,10 @@
                     </div>
 
                     <div class="mb-4">
-                        <asp:Label runat="server" AssociatedControlID="txtPassword" CssClass="form-label" Text="Password" />
+                        <div class="d-flex justify-content-between">
+                            <asp:Label runat="server" AssociatedControlID="txtPassword" CssClass="form-label" Text="Password" />
+                            <a runat="server" href="~/ForgotPassword" class="small">Forgot password?</a>
+                        </div>
                         <div class="input-group nc-password">
                             <asp:TextBox ID="txtPassword" runat="server" ValidateRequestMode="Disabled" CssClass="form-control" TextMode="Password" autocomplete="current-password" />
                             <button type="button" class="btn" data-toggle-password aria-label="Show password" aria-pressed="false">

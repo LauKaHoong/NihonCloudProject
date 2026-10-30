@@ -41,9 +41,45 @@ namespace NihonCloud
         {
             if (mode != "Mistakes") mode = "Level";
 
+            List<Question> questions = MakeQuestions(userId, levelId, mode);
+            if (questions.Count == 0) return 0;
+
+            // Save the attempt and its questions (status InProgress until it is submitted)
+            int attemptId = Convert.ToInt32(Db.Scalar(@"
+                INSERT INTO QuizAttempts (UserID, LevelID, Mode, Status, TotalQuestions, StartedAt)
+                VALUES (@userId, @levelId, @mode, 'InProgress', @total, SYSDATETIME());
+                SELECT CAST(SCOPE_IDENTITY() AS INT);",
+                Db.P("@userId", userId), Db.P("@levelId", levelId), Db.P("@mode", mode),
+                Db.P("@total", questions.Count)));
+
+            for (int i = 0; i < questions.Count; i++)
+            {
+                Question q = questions[i];
+                Db.Execute(@"
+                    INSERT INTO QuizAttemptQuestions
+                        (AttemptID, QuestionNo, CharacterID, QuestionTypeID, CustomQuestionID, Prompt, OptionA, OptionB, OptionC, OptionD, CorrectOption)
+                    VALUES (@attemptId, @no, @characterId, @typeId, @customId, @prompt, @a, @b, @c, @d, @correct)",
+                    Db.P("@attemptId", attemptId), Db.P("@no", i + 1), Db.P("@characterId", q.CharacterId),
+                    Db.P("@typeId", q.TypeId), Db.P("@customId", q.CustomId), Db.P("@prompt", q.Text),
+                    Db.P("@a", q.Options[0]), Db.P("@b", q.Options[1]), Db.P("@c", q.Options[2]), Db.P("@d", q.Options[3]),
+                    Db.P("@correct", q.Correct.ToString()));
+            }
+            return attemptId;
+        }
+
+        // For the admin dashboard: can a level quiz be made on this level at all, with the question types
+        // that are switched on? Asks the same way Create does, as a member who has never seen the level, and saves nothing.
+        public static bool CanMakeLevelQuiz(int levelId)
+        {
+            return MakeQuestions(0, levelId, "Level").Count > 0;
+        }
+
+        // The questions for one attempt, not yet saved. Empty when none could be made.
+        private static List<Question> MakeQuestions(int userId, int levelId, string mode)
+        {
             int questionCount = Convert.ToInt32(
                 Db.Scalar("SELECT QuestionCount FROM Levels WHERE LevelID = @id", Db.P("@id", levelId)));
-            if (questionCount <= 0) return 0;
+            if (questionCount <= 0) return new List<Question>();
 
             DataTable characters = Db.Query(@"
                 SELECT c.CharacterID, c.CharType, c.Symbol, c.Romaji, c.Meaning, c.Kunyomi, c.Onyomi,
@@ -130,30 +166,8 @@ namespace NihonCloud
                 Question q = BuildQuestion(chosen, types, characters, examples);
                 if (q != null) questions.Add(q);
             }
-            if (questions.Count == 0) return 0;
             Shuffle(questions);   // custom questions mixed in, not all at the start
-
-            // Save the attempt and its questions (status InProgress until it is submitted)
-            int attemptId = Convert.ToInt32(Db.Scalar(@"
-                INSERT INTO QuizAttempts (UserID, LevelID, Mode, Status, TotalQuestions, StartedAt)
-                VALUES (@userId, @levelId, @mode, 'InProgress', @total, SYSDATETIME());
-                SELECT CAST(SCOPE_IDENTITY() AS INT);",
-                Db.P("@userId", userId), Db.P("@levelId", levelId), Db.P("@mode", mode),
-                Db.P("@total", questions.Count)));
-
-            for (int i = 0; i < questions.Count; i++)
-            {
-                Question q = questions[i];
-                Db.Execute(@"
-                    INSERT INTO QuizAttemptQuestions
-                        (AttemptID, QuestionNo, CharacterID, QuestionTypeID, CustomQuestionID, Prompt, OptionA, OptionB, OptionC, OptionD, CorrectOption)
-                    VALUES (@attemptId, @no, @characterId, @typeId, @customId, @prompt, @a, @b, @c, @d, @correct)",
-                    Db.P("@attemptId", attemptId), Db.P("@no", i + 1), Db.P("@characterId", q.CharacterId),
-                    Db.P("@typeId", q.TypeId), Db.P("@customId", q.CustomId), Db.P("@prompt", q.Text),
-                    Db.P("@a", q.Options[0]), Db.P("@b", q.Options[1]), Db.P("@c", q.Options[2]), Db.P("@d", q.Options[3]),
-                    Db.P("@correct", q.Correct.ToString()));
-            }
-            return attemptId;
+            return questions;
         }
 
         // Up to max random enabled custom questions for this level (written on Admin/Questions).

@@ -34,7 +34,7 @@ namespace NihonCloud
                 cvEmailTaken.IsValid = false;
             if (!Page.IsValid) return;
 
-            // 3. Save the new Member (Role, CurrentLevelID and IsActive use the table's defaults)
+            // 3. Save the new Member (Role and IsActive use the table's defaults)
             try
             {
                 Db.Execute(

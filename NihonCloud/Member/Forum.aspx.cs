@@ -17,6 +17,7 @@ namespace NihonCloud.Member
         private int postId;            // ?post=
         private int editId;            // ?edit=
         private int characterFilter;   // ?character=
+        private int postAuthorId;      // who wrote the post on screen, so their replies can be marked "Author"
 
         protected void Page_Load(object sender, EventArgs e)
         {
@@ -78,6 +79,7 @@ namespace NihonCloud.Member
                 SELECT p.PostID, p.Title, p.CreatedAt, u.Username, c.CharacterID, c.Symbol,
                        CASE WHEN LEN(p.Content) > 200 THEN LEFT(p.Content, 200) + N'…' ELSE p.Content END AS Preview,
                        (SELECT COUNT(*) FROM ForumReplies r WHERE r.PostID = p.PostID) AS Replies,
+                       (SELECT MAX(r.CreatedAt) FROM ForumReplies r WHERE r.PostID = p.PostID) AS LastReplyAt,
                        ISNULL((SELECT MAX(r.CreatedAt) FROM ForumReplies r WHERE r.PostID = p.PostID), p.CreatedAt) AS LastActivity
                 FROM ForumPosts p
                 JOIN Users u ON u.UserID = p.UserID
@@ -88,9 +90,13 @@ namespace NihonCloud.Member
                 Db.P("@c", characterFilter), Db.P("@skip", (page - 1) * PageSize), Db.P("@take", PageSize));
             rptPosts.DataBind();
 
-            litCount.Text = total == 0
-                ? (characterFilter != 0 ? "No posts about this character yet. Start the conversation!" : "No posts yet. Start the conversation!")
-                : total == 1 ? "1 post" : total.ToString("N0") + " posts";
+            if (total == 0)
+            {
+                litEmpty.Text = characterFilter != 0 ? "No posts about this character yet" : "No posts yet";
+                lnkEmptyNew.NavigateUrl = lnkNewPost.NavigateUrl;
+                phEmpty.Visible = true;
+            }
+            else litCount.Text = total == 1 ? "1 post" : total.ToString("N0") + " posts";
 
             if (pages > 1)
             {
@@ -115,17 +121,65 @@ namespace NihonCloud.Member
                 : "<li class=\"page-item disabled\"><span class=\"page-link\">" + text + "</span></li>";
         }
 
-        // A small badge linking to the character's writing page (empty when the post isn't about a character)
-        protected string CharacterTag(object characterId, object symbol)
+        // Speech bubble shown in place of a character for posts that aren't about one
+        protected const string BubbleIcon =
+            "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" focusable=\"false\"><path d=\"M4 5h16v11H9l-5 4z\" fill=\"none\" " +
+            "stroke=\"currentColor\" stroke-width=\"2\" stroke-linejoin=\"round\"/></svg>";
+
+        // List card's left square: the post's character on practice paper (opens its writing page), or a speech bubble
+        protected string ThreadMark(object characterId, object symbol)
+        {
+            if (characterId == null || characterId == DBNull.Value)
+                return "<span class=\"nc-thread-mark is-icon\" aria-hidden=\"true\">" + BubbleIcon + "</span>";
+            string glyph = Server.HtmlEncode((string)symbol);
+            return "<a class=\"nc-sheet nc-thread-mark\" lang=\"ja\" title=\"Practise " + glyph + "\" aria-label=\"Practise " + glyph +
+                   "\" href=\"" + ResolveUrl("~/Member/Writing?id=" + characterId) + "\">" + glyph + "</a>";
+        }
+
+        // One post's character: a bigger practice square with a "Practise" link (empty when the post isn't about a character)
+        private string CharacterTag(object characterId, object symbol)
         {
             if (characterId == null || characterId == DBNull.Value) return "";
-            return "<a class=\"badge nc-badge-soft ms-1 align-middle\" lang=\"ja\" title=\"Open this character\" href=\"" +
-                   ResolveUrl("~/Member/Writing?id=" + characterId) + "\">" + Server.HtmlEncode((string)symbol) + "</a>";
+            string glyph = Server.HtmlEncode((string)symbol);
+            return "<a class=\"nc-op-char\" href=\"" + ResolveUrl("~/Member/Writing?id=" + characterId) + "\">" +
+                   "<span class=\"nc-sheet\" lang=\"ja\">" + glyph + "</span><span class=\"nc-op-char-label\">Practise <span lang=\"ja\">" +
+                   glyph + "</span></span></a>";
+        }
+
+        // A round initial for a username; the colour comes from the name, so a person always gets the same one
+        protected string Avatar(object username, bool large = false)
+        {
+            string name = Convert.ToString(username);
+            int colour = 0;
+            foreach (char ch in name) colour += ch;
+            string initial = name.Length > 0 ? char.ToUpperInvariant(name[0]).ToString() : "?";
+            return "<span class=\"nc-avatar nc-avatar-" + (colour % 6) + (large ? " nc-avatar-lg" : "") + "\" aria-hidden=\"true\">" +
+                   Server.HtmlEncode(initial) + "</span>";
+        }
+
+        // "3 h ago", "yesterday", or a date for anything older than a week; the exact time shows on hover
+        protected string Ago(object when)
+        {
+            DateTime at = (DateTime)when;
+            TimeSpan age = DateTime.Now - at;
+            string text;
+            if (age.TotalMinutes < 1) text = "just now";
+            else if (age.TotalHours < 1) text = (int)age.TotalMinutes + " min ago";
+            else if (age.TotalDays < 1) text = (int)age.TotalHours + " h ago";
+            else if (age.TotalDays < 2) text = "yesterday";
+            else if (age.TotalDays < 7) text = (int)age.TotalDays + " days ago";
+            else text = at.ToString(at.Year == DateTime.Now.Year ? "d MMM" : "d MMM yyyy");
+            return "<time datetime=\"" + at.ToString("yyyy-MM-ddTHH:mm") + "\" title=\"" + at.ToString("d MMM yyyy, HH:mm") + "\">" + text + "</time>";
         }
 
         protected bool IsMine(object userId)
         {
             return Convert.ToInt32(userId) == CurrentUser.UserId;
+        }
+
+        protected bool IsAuthor(object userId)
+        {
+            return Convert.ToInt32(userId) == postAuthorId;
         }
 
         // ---------- one post ----------
@@ -143,14 +197,15 @@ namespace NihonCloud.Member
                 return;
             }
             DataRow post = found.Rows[0];
-            DateTime created = (DateTime)post["CreatedAt"];
+            postAuthorId = (int)post["UserID"];
 
             Page.Title = (string)post["Title"];
             litTitle.Text = Server.HtmlEncode((string)post["Title"]);
             litTag.Text = CharacterTag(post["CharacterID"], post["Symbol"]);
-            litByline.Text = Server.HtmlEncode((string)post["Username"]) + " &middot; " +
-                             "<time datetime=\"" + created.ToString("yyyy-MM-ddTHH:mm") + "\">" + created.ToString("d MMM yyyy, HH:mm") + "</time>" +
-                             (post["UpdatedAt"] != DBNull.Value ? " &middot; edited" : "");
+            litByline.Text = Avatar(post["Username"]) +
+                             " <span class=\"nc-thread-author\">" + Server.HtmlEncode((string)post["Username"]) + "</span>" +
+                             " <span aria-hidden=\"true\">&middot;</span> " + Ago(post["CreatedAt"]) +
+                             (post["UpdatedAt"] != DBNull.Value ? " <span aria-hidden=\"true\">&middot;</span> <span>edited</span>" : "");
             litContent.Text = Server.HtmlEncode((string)post["Content"]);
 
             phOwner.Visible = IsMine(post["UserID"]);
@@ -163,7 +218,7 @@ namespace NihonCloud.Member
                 ORDER BY r.CreatedAt, r.ReplyID", Db.P("@id", postId));
             rptReplies.DataSource = replies;
             rptReplies.DataBind();
-            litReplyCount.Text = replies.Rows.Count == 0 ? "No replies yet"
+            litReplyCount.Text = replies.Rows.Count == 0 ? "No replies yet. Be the first to help."
                                : replies.Rows.Count == 1 ? "1 reply" : replies.Rows.Count + " replies";
 
             pnlList.Visible = false;

@@ -58,8 +58,8 @@ namespace NihonCloud.Admin
             if (Status != "") active = Status == "1";
 
             DataTable users = Db.Query(@"
-                SELECT u.UserID, u.FullName, u.Username, u.Email, u.Role, u.IsActive, u.LastLoginAt, l.LevelName
-                FROM Users u JOIN Levels l ON l.LevelID = u.CurrentLevelID
+                SELECT u.UserID, u.FullName, u.Username, u.Email, u.Role, u.IsActive, u.LastLoginAt
+                FROM Users u
                 WHERE (u.FullName LIKE @like OR u.Username LIKE @like OR u.Email LIKE @like)
                   AND (@active IS NULL OR u.IsActive = @active)
                 ORDER BY u.Role, u.FullName",

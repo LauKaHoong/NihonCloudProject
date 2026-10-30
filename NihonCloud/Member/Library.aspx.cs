@@ -21,6 +21,19 @@ namespace NihonCloud.Member
             return ResolveUrl(CharacterUrl + characterId);
         }
 
+        // When several levels are listed, a heading starts each one so the grid isn't one long wall
+        private bool showLevelHeadings;
+        private string lastLevel;
+
+        protected string LevelHeading(object levelName)
+        {
+            string name = Convert.ToString(levelName);
+            if (!showLevelHeadings || name == lastLevel) return "";
+            lastLevel = name;
+            // Close the grid so far (empty before the first heading) and open a new one under the heading
+            return "</div><h2 class=\"h5 mt-4 mb-2\">" + Server.HtmlEncode(name) + "</h2><div class=\"nc-card-grid\">";
+        }
+
         protected void Page_Load(object sender, EventArgs e)
         {
             if (IsPostBack) return;
@@ -35,8 +48,13 @@ namespace NihonCloud.Member
             if (search.Length > 30) search = search.Substring(0, 30);
             txtSearch.Text = search;
 
+            // No level in the address: open on the first level, so the page starts small.
+            // "level=all" (which a new search uses) shows every level.
             int levelId;
-            int.TryParse(Request.QueryString["level"], out levelId);   // 0 if missing or not a number
+            string levelParam = Request.QueryString["level"];
+            int.TryParse(levelParam, out levelId);   // 0 for "all" or anything that isn't a number
+            if (levelParam == null && search.Length == 0 && unlockedIds.Count > 0)
+                levelId = unlockedIds[0];
             if (levelId != 0 && !unlockedIds.Contains(levelId))
             {
                 lblMessage.Text = "That level isn't available. Showing all levels.";
@@ -86,16 +104,19 @@ namespace NihonCloud.Member
             // The form posts back to this address. Built here because ASP.NET's own version re-reads
             // the raw search and would stop the page on a <.
             Form.Action = Url(levelId, search, page);
+            // Clearing the search keeps a level that was picked; from "all levels" it goes back to the start
+            lnkClear.NavigateUrl = levelId == 0 ? ResolveUrl("~/Member/Library") : Url(levelId, "", 1);
 
             var paged = filterParameters();
             paged.Add(Db.P("@skip", (page - 1) * PageSize));
             paged.Add(Db.P("@take", PageSize));
             rptChars.DataSource = Db.Query(@"
-                SELECT c.CharacterID, c.Symbol, COALESCE(c.Meaning, c.Romaji) AS Hint
+                SELECT c.CharacterID, c.Symbol, COALESCE(c.Meaning, c.Romaji) AS Hint, l.LevelName
                 FROM Characters c JOIN Levels l ON l.LevelID = c.LevelID
                 WHERE " + where + @"
                 ORDER BY l.SortOrder, c.SortOrder
                 OFFSET @skip ROWS FETCH NEXT @take ROWS ONLY", paged.ToArray());
+            showLevelHeadings = levelId == 0;
             rptChars.DataBind();
 
             if (total == 0)
@@ -120,18 +141,17 @@ namespace NihonCloud.Member
             }
         }
 
-        // Search: go to the same page with the new text in the address (so F5 doesn't resubmit a form)
+        // Search: look through every level, with the text in the address (so F5 doesn't resubmit a form).
+        // The level pills then narrow the results down.
         protected void btnSearch_Click(object sender, EventArgs e)
         {
-            int levelId;
-            int.TryParse(Request.QueryString["level"], out levelId);
-            Response.Redirect(Url(levelId, txtSearch.Text.Trim(), 1));
+            Response.Redirect(Url(0, txtSearch.Text.Trim(), 1));
         }
 
         private string Url(int levelId, string search, int page)
         {
             var parts = new List<string>();
-            if (levelId != 0) parts.Add("level=" + levelId);
+            parts.Add("level=" + (levelId == 0 ? "all" : levelId.ToString()));
             if (search.Length > 0) parts.Add("q=" + HttpUtility.UrlEncode(search));
             if (page > 1) parts.Add("page=" + page);
             return ResolveUrl("~/Member/Library") + (parts.Count > 0 ? "?" + string.Join("&", parts) : "");

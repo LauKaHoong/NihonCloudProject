@@ -78,6 +78,33 @@ namespace NihonCloud.Member
         protected global::System.Web.UI.WebControls.Literal litCount;
 
         /// <summary>
+        /// phEmpty control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.PlaceHolder phEmpty;
+
+        /// <summary>
+        /// litEmpty control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Literal litEmpty;
+
+        /// <summary>
+        /// lnkEmptyNew control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.HyperLink lnkEmptyNew;
+
+        /// <summary>
         /// rptPosts control.
         /// </summary>
         /// <remarks>

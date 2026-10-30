@@ -58,23 +58,24 @@
                         <ul class="nav navbar-nav me-auto">
                             <asp:PlaceHolder ID="phMemberLinks" runat="server" Visible="false">
                                 <li class="nav-item"><a class="nav-link" runat="server" href="~/Member/Practice">Practice</a></li>
-                                <li class="nav-item"><a class="nav-link" runat="server" href="~/Member/Library">Library</a></li>
-                                <li class="nav-item"><a class="nav-link" runat="server" href="~/Member/Writing">Writing</a></li>
-                                <li class="nav-item"><a class="nav-link" runat="server" href="~/Member/Quiz">Quiz</a></li>
+                                <li class="nav-item"><a class="nav-link" runat="server" href="~/Member/Library">Library</a></li>                                <li class="nav-item"><a class="nav-link" runat="server" href="~/Member/Quiz">Quiz</a></li>
                                 <li class="nav-item"><a class="nav-link" runat="server" href="~/Member/Dashboard">Progress</a></li>
                                 <li class="nav-item"><a class="nav-link" runat="server" href="~/Member/Flashcards">Flashcards</a></li>
                                 <li class="nav-item"><a class="nav-link" runat="server" href="~/Member/Forum">Forum</a></li>
                             </asp:PlaceHolder>
 
+                            <%-- Admins see the Library and Forum as members do; everything else is on their dashboard --%>
                             <asp:PlaceHolder ID="phAdminLinks" runat="server" Visible="false">
-                                <li class="nav-item"><a class="nav-link" runat="server" href="~/Admin/Dashboard">Admin</a></li>
+                                <li class="nav-item"><a class="nav-link" runat="server" href="~/Admin/Dashboard">Dashboard</a></li>
+                                <li class="nav-item"><a class="nav-link" runat="server" href="~/Member/Library">Library</a></li>
+                                <li class="nav-item"><a class="nav-link" runat="server" href="~/Member/Forum">Forum</a></li>
                             </asp:PlaceHolder>
                         </ul>
 
                         <ul class="nav navbar-nav align-items-xl-center">
                             <asp:PlaceHolder ID="phGuestLinks" runat="server">
                                 <li class="nav-item"><a class="nav-link" runat="server" href="~/Login">Log in</a></li>
-                                <li class="nav-item ms-xl-2"><a class="btn btn-primary btn-sm nc-register" runat="server" href="~/Register">Register</a></li>
+                                <li class="nav-item ms-xl-3"><a class="btn btn-primary nc-register" runat="server" href="~/Register">Register</a></li>
                             </asp:PlaceHolder>
 
                             <asp:PlaceHolder ID="phUserLinks" runat="server" Visible="false">

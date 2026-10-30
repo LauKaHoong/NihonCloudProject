@@ -11,6 +11,16 @@
             <asp:Literal ID="litStats" runat="server" />
         </div>
 
+        <%-- only shown when something is waiting for the admin --%>
+        <asp:PlaceHolder ID="phAttention" runat="server" Visible="false">
+            <section class="alert alert-warning mb-4" aria-labelledby="attentionHeading">
+                <h2 id="attentionHeading" class="h6 mb-2">Needs attention</h2>
+                <ul class="mb-0 ps-3">
+                    <asp:Literal ID="litAttention" runat="server" />
+                </ul>
+            </section>
+        </asp:PlaceHolder>
+
         <h2 class="h5 mb-3">Manage</h2>
         <div class="row g-3 mb-4">
             <div class="col-6 col-lg-3">
@@ -43,28 +53,32 @@
             </div>
         </div>
 
-        <%-- the latest five of each, newest first --%>
-        <h2 class="h5 mb-3">Recent activity</h2>
+        <%-- the latest three of each, newest first; the Activity page has the full list --%>
+        <div class="d-flex justify-content-between align-items-baseline mb-3">
+            <h2 class="h5 mb-0">Recent activity</h2>
+            <a runat="server" href="~/Admin/Activity" class="small">See all activity</a>
+        </div>
         <div class="row g-3 mb-4">
             <div class="col-lg-4">
-                <section class="nc-panel h-100">
+                <section class="nc-panel h-100 d-flex flex-column">
                     <h3 class="h6 mb-3">New members</h3>
                     <asp:Repeater ID="rptMembers" runat="server">
                         <ItemTemplate>
                             <div class="d-flex justify-content-between border-bottom py-2">
                                 <div class="nc-wrap">
                                     <div class="fw-bold"><%#: Eval("FullName") %></div>
-                                    <div class="small text-muted"><%#: Eval("Username") %> · <%#: Eval("LevelName") %></div>
+                                    <div class="small text-muted"><%#: Eval("Username") %></div>
                                 </div>
                                 <span class="small text-muted text-nowrap"><%# Eval("CreatedAt", "{0:d MMM yyyy}") %></span>
                             </div>
                         </ItemTemplate>
                     </asp:Repeater>
                     <asp:Label ID="lblNoMembers" runat="server" CssClass="small text-muted" Text="No members yet." Visible="false" />
+                    <a runat="server" href="~/Admin/Activity?type=members" class="small mt-auto pt-2">See all new members</a>
                 </section>
             </div>
             <div class="col-lg-4">
-                <section class="nc-panel h-100">
+                <section class="nc-panel h-100 d-flex flex-column">
                     <h3 class="h6 mb-3">Latest quizzes</h3>
                     <asp:Repeater ID="rptQuizzes" runat="server">
                         <ItemTemplate>
@@ -80,10 +94,11 @@
                         </ItemTemplate>
                     </asp:Repeater>
                     <asp:Label ID="lblNoQuizzes" runat="server" CssClass="small text-muted" Text="No quizzes taken yet." Visible="false" />
+                    <a runat="server" href="~/Admin/Activity?type=quizzes" class="small mt-auto pt-2">See all quizzes</a>
                 </section>
             </div>
             <div class="col-lg-4">
-                <section class="nc-panel h-100">
+                <section class="nc-panel h-100 d-flex flex-column">
                     <h3 class="h6 mb-3">Latest forum posts</h3>
                     <asp:Repeater ID="rptPosts" runat="server">
                         <ItemTemplate>
@@ -94,6 +109,7 @@
                         </ItemTemplate>
                     </asp:Repeater>
                     <asp:Label ID="lblNoPosts" runat="server" CssClass="small text-muted" Text="No forum posts yet." Visible="false" />
+                    <a runat="server" href="~/Admin/Activity?type=forum" class="small mt-auto pt-2">See all forum activity</a>
                 </section>
             </div>
         </div>

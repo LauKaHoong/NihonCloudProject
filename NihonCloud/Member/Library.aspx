@@ -2,7 +2,7 @@
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
     <div class="nc-page-head">
         <h1>Library</h1>
-        <p>Every character, from hiragana to kanji. Tap one to see it, hear it and practice writing it.</p>
+        <p>Pick a character to watch its stroke order, hear it and practice writing it. Choose a level or search to find more.</p>
     </div>
 
     <asp:Label ID="lblMessage" runat="server" CssClass="alert alert-warning d-block" Visible="false" />
@@ -21,7 +21,7 @@
         <div class="col-auto">
             <asp:Button ID="btnSearch" runat="server" Text="Search" CssClass="btn btn-primary"
                 CausesValidation="false" OnClick="btnSearch_Click" />
-            <a runat="server" href="~/Member/Library" class="btn btn-outline-secondary">Clear</a>
+            <asp:HyperLink ID="lnkClear" runat="server" CssClass="btn btn-outline-secondary">Clear</asp:HyperLink>
         </div>
     </asp:Panel>
 
@@ -30,6 +30,7 @@
     <div class="nc-card-grid">
         <asp:Repeater ID="rptChars" runat="server">
             <ItemTemplate>
+                <%# LevelHeading(Eval("LevelName")) %>
                 <a href='<%# CharacterLink(Eval("CharacterID")) %>' class="nc-tile nc-card-tile">
                     <span class="nc-tile-glyph" lang="ja"><%#: Eval("Symbol") %></span>
                     <span class="nc-tile-sub"><%#: Eval("Hint") %></span>

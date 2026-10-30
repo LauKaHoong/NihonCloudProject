@@ -514,7 +514,7 @@ var LandingStroke = (function () {
 
         var chars = data.tryChars || [];
         if (!canDraw || !chars.length) {
-            status.textContent = 'The tracing canvas needs scripts to be switched on. Register to practice writing.';
+            status.textContent = 'The tracing canvas needs JavaScript turned on. Register to practice writing.';
             if (again) again.hidden = true;
             if (next) next.hidden = true;
             return;
@@ -540,8 +540,8 @@ var LandingStroke = (function () {
             });
             writer.practice(function (total) {
                 if (myRun !== run) return;
-                status.textContent = (total === 0 ? 'Perfect, no mistakes.' : 'Done, with ' + total + ' mistake' + (total === 1 ? '' : 's') + '.') +
-                    ' That is all it takes. Register to keep going.';
+                status.textContent = (total === 0 ? 'Perfect, no mistakes!' : 'Done, with ' + total + ' mistake' + (total === 1 ? '' : 's') + '.') +
+                    ' That’s all it takes. Register to keep going.';
                 cta.hidden = false;
             }, function () {
                 if (myRun !== run) return;
@@ -565,7 +565,7 @@ var LandingStroke = (function () {
         function voice() {
             var text = (demo && (demo.word || demo.speak)) || '';
             if (text && typeof LandingStroke !== 'undefined' && LandingStroke.speak(text)) {
-                note.textContent = 'Played with your browser’s voice.';
+                note.textContent = 'Played using your browser’s voice.';
             } else {
                 note.textContent = 'Your browser can’t play sound.';
             }
@@ -578,7 +578,7 @@ var LandingStroke = (function () {
                 audio.addEventListener('error', voice);
                 var started = audio.play();
                 if (started && typeof started.then === 'function') {
-                    started.then(function () { note.textContent = 'Native speaker recording.'; }).catch(voice);
+                    started.then(function () { note.textContent = 'Recorded by a native speaker.'; }).catch(voice);
                 }
             } else {
                 voice();

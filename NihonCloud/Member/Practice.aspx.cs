@@ -156,8 +156,7 @@ namespace NihonCloud.Member
         {
             var sb = new StringBuilder();
             sb.Append(Tool("~/Member/Quiz", "&#21839;", "Quiz", "Test what you know"));
-            sb.Append(Tool("~/Member/Writing", "&#26360;", "Writing", "Draw any character"));
-            sb.Append(Tool("~/Member/Library", "&#23383;", "Library", "Browse every character"));
+            sb.Append(Tool("~/Member/Library", "&#26360;", "Library", "Find and write any character"));
             sb.Append(Tool("~/Member/Flashcards", "&#26413;", "Flashcards", "Review by memory"));
             sb.Append(Tool("~/Member/Dashboard", "&#36914;", "Progress", "See how far you've come"));
             sb.Append(Tool("~/Member/Forum", "&#35441;", "Forum", "Ask and help others"));

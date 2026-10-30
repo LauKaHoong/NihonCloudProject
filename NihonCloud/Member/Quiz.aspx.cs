@@ -6,8 +6,13 @@ using System.Web.UI.WebControls;
 namespace NihonCloud.Member
 {
     // Quiz page: choose a level, answer the questions, submit. The server marks the quiz.
+    // Answers are saved one by one as they are picked (QuizProgress.ashx), so an unfinished quiz
+    // can be picked up again from the start page.
     public partial class Quiz : MemberPage
     {
+        // The attempt being answered, for the page's script
+        protected int AttemptId { get; private set; }
+
         protected void Page_Load(object sender, EventArgs e)
         {
             if (IsPostBack) return;
@@ -19,24 +24,65 @@ namespace NihonCloud.Member
                 ShowStart(null);
         }
 
-        // ---------- View 0: choose ----------
+        // ---------- View 0: continue or choose ----------
 
         private void ShowStart(string message)
         {
-            if (message != null)
-            {
-                lblMessage.Text = message;
-                lblMessage.Visible = true;
-            }
+            if (message != null) ShowMessage(message);
 
             ddlLevel.DataSource = LevelAccess.UnlockedLevels();
             ddlLevel.DataBind();
 
-            string currentLevel = Convert.ToString(
-                Db.Scalar("SELECT CurrentLevelID FROM Users WHERE UserID = @id", Db.P("@id", CurrentUser.UserId)));
-            if (ddlLevel.Items.FindByValue(currentLevel) != null) ddlLevel.SelectedValue = currentLevel;
-
+            LoadUnfinished();
             mvQuiz.ActiveViewIndex = 0;
+        }
+
+        private void ShowMessage(string message)
+        {
+            lblMessage.Text = message;
+            lblMessage.Visible = true;
+        }
+
+        // The member's quizzes that were started but not submitted, newest first.
+        // All of them, so an older one can still be continued or discarded.
+        private void LoadUnfinished()
+        {
+            DataTable unfinished = Db.Query(@"
+                SELECT a.AttemptID, a.TotalQuestions, a.StartedAt,
+                       l.LevelName + CASE WHEN a.Mode = 'Mistakes' THEN N' · mistakes review' ELSE N' quiz' END AS Title,
+                       (SELECT COUNT(*) FROM QuizAttemptQuestions q
+                        WHERE q.AttemptID = a.AttemptID AND q.SelectedOption IS NOT NULL) AS Answered
+                FROM QuizAttempts a JOIN Levels l ON l.LevelID = a.LevelID
+                WHERE a.UserID = @userId AND a.Status = 'InProgress'
+                ORDER BY a.StartedAt DESC", Db.P("@userId", CurrentUser.UserId));
+
+            rptUnfinished.DataSource = unfinished;
+            rptUnfinished.DataBind();
+            pnlUnfinished.Visible = unfinished.Rows.Count > 0;
+        }
+
+        protected static int Percent(object part, object whole)
+        {
+            int total = Convert.ToInt32(whole);
+            return total <= 0 ? 0 : Convert.ToInt32(part) * 100 / total;
+        }
+
+        // Discard: delete an unfinished quiz of your own (a submitted one is never touched)
+        protected void rptUnfinished_ItemCommand(object source, RepeaterCommandEventArgs e)
+        {
+            int attemptId;
+            if (e.CommandName != "Discard" || !int.TryParse(Convert.ToString(e.CommandArgument), out attemptId)) return;
+
+            Db.Execute(@"
+                IF EXISTS (SELECT 1 FROM QuizAttempts WHERE AttemptID = @a AND UserID = @u AND Status = 'InProgress')
+                BEGIN
+                    DELETE FROM QuizAttemptQuestions WHERE AttemptID = @a;
+                    DELETE FROM QuizAttempts WHERE AttemptID = @a;
+                END",
+                Db.P("@a", attemptId), Db.P("@u", CurrentUser.UserId));
+
+            // Post/Redirect/Get, so a refresh doesn't post the discard again
+            Response.Redirect("~/Member/Quiz");
         }
 
         protected void btnStart_Click(object sender, EventArgs e)
@@ -44,8 +90,7 @@ namespace NihonCloud.Member
             int levelId;
             if (!int.TryParse(ddlLevel.SelectedValue, out levelId) || !LevelAccess.IsLevelUnlocked(levelId))
             {
-                lblMessage.Text = "That level is locked.";
-                lblMessage.Visible = true;
+                ShowMessage("That level isn't available. Please choose another one.");
                 return;
             }
 
@@ -54,10 +99,9 @@ namespace NihonCloud.Member
 
             if (attemptId == 0)
             {
-                lblMessage.Text = mode == "Mistakes"
-                    ? "You have no wrong answers to review on this level yet. Take a level quiz first."
-                    : "No questions could be made for this level.";
-                lblMessage.Visible = true;
+                ShowMessage(mode == "Mistakes"
+                    ? "You haven't got anything wrong on this level yet, so there's nothing to review. Try a level quiz first."
+                    : "We couldn't make any questions for this level. Please try another one.");
                 return;
             }
 
@@ -71,26 +115,29 @@ namespace NihonCloud.Member
         {
             // Only your own attempt: the user ID comes from the Session, never from the URL
             DataTable attempt = Db.Query(@"
-                SELECT a.Status, a.Mode, a.LevelID, l.LevelName
+                SELECT a.Status, a.Mode, a.LevelID, a.TotalQuestions, l.LevelName
                 FROM QuizAttempts a JOIN Levels l ON l.LevelID = a.LevelID
                 WHERE a.AttemptID = @attemptId AND a.UserID = @userId",
                 Db.P("@attemptId", attemptId), Db.P("@userId", CurrentUser.UserId));
 
-            if (attempt.Rows.Count == 0) { ShowStart("That quiz doesn't exist."); return; }
+            if (attempt.Rows.Count == 0) { ShowStart("We couldn't find that quiz. It may have been discarded."); return; }
 
             DataRow a = attempt.Rows[0];
             if ((string)a["Status"] != "InProgress")
             {
                 Response.Redirect("~/Member/QuizResult?id=" + attemptId);
             }
-            if (!LevelAccess.IsLevelUnlocked((int)a["LevelID"])) { ShowStart("That level is locked."); return; }
+            if (!LevelAccess.IsLevelUnlocked((int)a["LevelID"])) { ShowStart("That level isn't available."); return; }
 
+            AttemptId = attemptId;
             litTitle.Text = Server.HtmlEncode((string)a["LevelName"]) +
                             ((string)a["Mode"] == "Mistakes" ? " &middot; mistakes review" : " quiz");
+            litTotal.Text = Convert.ToString(a["TotalQuestions"]);
 
-            // CorrectOption is deliberately not selected: correct answers never reach the browser
+            // CorrectOption is deliberately not selected: correct answers never reach the browser.
+            // SelectedOption is: answers saved earlier are ticked again.
             rptQuestions.DataSource = Db.Query(@"
-                SELECT QuestionNo, Prompt, OptionA, OptionB, OptionC, OptionD
+                SELECT QuestionNo, Prompt, OptionA, OptionB, OptionC, OptionD, SelectedOption
                 FROM QuizAttemptQuestions WHERE AttemptID = @attemptId ORDER BY QuestionNo",
                 Db.P("@attemptId", attemptId));
             rptQuestions.DataBind();
@@ -106,6 +153,13 @@ namespace NihonCloud.Member
             // A RadioButtonList writes its item text as HTML, so encode it (an option may contain < or &)
             foreach (char letter in "ABCD")
                 answers.Items.Add(new ListItem(Server.HtmlEncode((string)row["Option" + letter]), letter.ToString()));
+
+            // Screen readers announce the four options as one group, named by the question above them
+            answers.Attributes["role"] = "radiogroup";
+            answers.Attributes["aria-labelledby"] = "qzPrompt" + row["QuestionNo"];
+
+            string saved = row["SelectedOption"] as string;
+            if (saved != null && answers.Items.FindByValue(saved) != null) answers.SelectedValue = saved;
         }
 
         protected void btnSubmit_Click(object sender, EventArgs e)
@@ -124,7 +178,7 @@ namespace NihonCloud.Member
             if (status == null) Response.Redirect("~/Member/Quiz");
             if ((string)status != "InProgress") Response.Redirect("~/Member/QuizResult?id=" + attemptId);
 
-            // 1. Save each selected option (the procedure marks them)
+            // 1. Save each selected option (most are saved already as they were picked; this catches any that weren't)
             foreach (RepeaterItem item in rptQuestions.Items)
             {
                 HiddenField number = (HiddenField)item.FindControl("hfNo");

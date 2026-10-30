@@ -16,7 +16,7 @@ namespace NihonCloud
             bool loggedIn = CurrentUser.IsLoggedIn;
             phGuestLinks.Visible = !loggedIn;
             phUserLinks.Visible = loggedIn;
-            phMemberLinks.Visible = loggedIn;
+            phMemberLinks.Visible = loggedIn && !CurrentUser.IsAdmin;
             phAdminLinks.Visible = CurrentUser.IsAdmin;
             phAdminTag.Visible = CurrentUser.IsAdmin;
             if (loggedIn) litUsername.Text = Server.HtmlEncode(CurrentUser.Username);
@@ -33,6 +33,7 @@ namespace NihonCloud
             if (page.StartsWith("~/Admin/", StringComparison.OrdinalIgnoreCase)) page = "~/Admin/Dashboard";
             else if (page == "~/Member/QuizResult") page = "~/Member/Quiz";
             else if (page == "~/Member/Daily") page = "~/Member/Practice";
+            else if (page == "~/Member/Writing") page = "~/Member/Library";
             else if (page == "~/Member/Decks" || page == "~/Member/DeckDetail") page = "~/Member/Flashcards";
 
             var links = phMemberLinks.Controls.OfType<HtmlAnchor>()

@@ -4,7 +4,8 @@ using System.Web;
 
 namespace NihonCloud.Member
 {
-    // Writing practice: watch the stroke order, then write the character three times
+    // Writing practice: watch the stroke order, then write the character three times.
+    // Characters are picked in the Library, so without a character this page sends you there.
     public partial class Writing : MemberPage
     {
         protected void Page_Load(object sender, EventArgs e)
@@ -15,49 +16,8 @@ namespace NihonCloud.Member
             if (int.TryParse(Request.QueryString["id"], out characterId))
                 ShowPractice(characterId);
             else
-                ShowChooser(null);
+                Response.Redirect("~/Member/Library");
         }
-
-        // ---------- View 0: choose a character ----------
-
-        private void ShowChooser(string message)
-        {
-            if (message != null)
-            {
-                lblMessage.Text = message;
-                lblMessage.Visible = true;
-            }
-
-            ddlLevel.DataSource = LevelAccess.UnlockedLevels();
-            ddlLevel.DataBind();
-
-            // Start on the member's current level
-            string currentLevel = Convert.ToString(
-                Db.Scalar("SELECT CurrentLevelID FROM Users WHERE UserID = @id", Db.P("@id", CurrentUser.UserId)));
-            if (ddlLevel.Items.FindByValue(currentLevel) != null) ddlLevel.SelectedValue = currentLevel;
-
-            BindCharacters();
-            mvWriting.ActiveViewIndex = 0;
-        }
-
-        protected void ddlLevel_SelectedIndexChanged(object sender, EventArgs e)
-        {
-            BindCharacters();
-        }
-
-        private void BindCharacters()
-        {
-            int levelId;
-            if (!int.TryParse(ddlLevel.SelectedValue, out levelId) || !LevelAccess.IsLevelUnlocked(levelId)) return;
-
-            rptCharacters.DataSource = Db.Query(@"
-                SELECT CharacterID, Symbol, COALESCE(Meaning, Romaji) AS Hint
-                FROM Characters WHERE LevelID = @levelId ORDER BY SortOrder",
-                Db.P("@levelId", levelId));
-            rptCharacters.DataBind();
-        }
-
-        // ---------- View 1: practice one character ----------
 
         private void ShowPractice(int characterId)
         {
@@ -68,15 +28,10 @@ namespace NihonCloud.Member
                 FROM Characters c JOIN Levels l ON l.LevelID = c.LevelID
                 WHERE c.CharacterID = @id", Db.P("@id", characterId));
 
-            if (found.Rows.Count == 0) { ShowChooser("That character doesn't exist."); return; }
-
-            DataRow c = found.Rows[0];
+            DataRow c = found.Rows.Count == 0 ? null : found.Rows[0];
+            if (c == null || !LevelAccess.IsLevelUnlocked((int)c["LevelID"])) { Response.Redirect("~/Member/Library"); return; }
             int levelId = (int)c["LevelID"];
-            if (!LevelAccess.IsLevelUnlocked(levelId))
-            {
-                ShowChooser("That character's level is locked. Build up strength on your current level's characters to unlock it.");
-                return;
-            }
+            lnkBack.NavigateUrl = "~/Member/Library?level=" + levelId;
 
             string symbol = (string)c["Symbol"];
             bool isKanji = (string)c["CharType"] == "Kanji";
@@ -104,10 +59,12 @@ namespace NihonCloud.Member
             SetNeighbour(lnkNext, levelId, (int)c["SortOrder"], ">", "ASC");
             lnkForum.NavigateUrl = "~/Member/Forum?character=" + characterId;
 
-            litScriptData.Text = "<script>var writing = { symbol: \"" + HttpUtility.JavaScriptStringEncode(symbol) +
+            // id and saveUrl: where writing-practice.js saves a finished practice (WritingProgress.ashx)
+            litScriptData.Text = "<script>var writing = { id: " + characterId +
+                                 ", saveUrl: \"" + HttpUtility.JavaScriptStringEncode(ResolveUrl("~/Member/WritingProgress.ashx")) +
+                                 "\", symbol: \"" + HttpUtility.JavaScriptStringEncode(symbol) +
                                  "\", reading: \"" + HttpUtility.JavaScriptStringEncode(reading) +
                                  "\", audio: " + (audioUrl == null ? "null" : "\"" + HttpUtility.JavaScriptStringEncode(audioUrl) + "\"") + " };</script>";
-            mvWriting.ActiveViewIndex = 1;
         }
 
         private string ReadingsHtml(DataRow c)

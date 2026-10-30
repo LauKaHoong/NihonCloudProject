@@ -59,7 +59,7 @@
                    border: 2px solid var(--nc-guide); background: #fff; color: var(--nc-primary-dark); }
         .dp-play:hover { border-color: var(--nc-primary); }
         .dp-actions { display: flex; flex-direction: column; gap: .6rem; width: 100%; margin-top: .5rem; }
-        .dp-actions .btn { width: 100%; padding-top: .7rem; padding-bottom: .7rem; font-size: 1.05rem; }
+        .dp-actions .btn { width: 100%; padding-top: calc(.7rem - var(--nc-btn-nudge)); padding-bottom: calc(.7rem + var(--nc-btn-nudge)); font-size: 1.05rem; }
 
         .dp-message { text-align: center; padding: 3rem 0; }
         .dp-message h2 { font-size: 1.8rem; }

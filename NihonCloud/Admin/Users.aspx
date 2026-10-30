@@ -53,7 +53,6 @@
                             <span class='<%# (string)Eval("Role") == "Admin" ? "badge nc-badge-soft" : "" %>'><%#: Eval("Role") %></span>
                         </ItemTemplate>
                     </asp:TemplateField>
-                    <asp:BoundField DataField="LevelName" HeaderText="Level" />
                     <asp:TemplateField HeaderText="Status">
                         <ItemTemplate>
                             <span class='badge <%# (bool)Eval("IsActive") ? "nc-badge-good" : "nc-badge-bad" %>'><%# (bool)Eval("IsActive") ? "Active" : "Disabled" %></span>

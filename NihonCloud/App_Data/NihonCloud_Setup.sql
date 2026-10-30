@@ -35,7 +35,6 @@ CREATE TABLE [dbo].[Users](
 	[Email] [nvarchar](100) NOT NULL,
 	[PasswordHash] [nvarchar](256) NOT NULL,
 	[Role] [nvarchar](10) NOT NULL,
-	[CurrentLevelID] [int] NOT NULL,
 	[IsActive] [bit] NOT NULL,
 	[CreatedAt] [datetime2](7) NOT NULL,
 	[LastLoginAt] [datetime2](7) NULL,
@@ -10160,7 +10159,7 @@ SET IDENTITY_INSERT [dbo].[QuizQuestionTypes] OFF
 GO
 SET IDENTITY_INSERT [dbo].[Users] ON 
 
-INSERT [dbo].[Users] ([UserID], [FullName], [Username], [Email], [PasswordHash], [Role], [CurrentLevelID], [IsActive], [CreatedAt], [LastLoginAt]) VALUES (1, N'System Administrator', N'admin', N'admin@nihoncloud.com', N'AQAAAAIAAYagAAAAEEaS+emINZQwUzMcro0VIP9aEPrE17fLO0mgvhJ1Tr2ArzkAxBlHWUwT29vvgiCKMQ==', N'Admin', 8, 1, CAST(N'2026-09-29T18:14:25.4591234' AS DateTime2), CAST(N'2026-10-02T16:50:06.9275358' AS DateTime2))
+INSERT [dbo].[Users] ([UserID], [FullName], [Username], [Email], [PasswordHash], [Role], [IsActive], [CreatedAt], [LastLoginAt]) VALUES (1, N'System Administrator', N'admin', N'admin@nihoncloud.com', N'AQAAAAIAAYagAAAAEEaS+emINZQwUzMcro0VIP9aEPrE17fLO0mgvhJ1Tr2ArzkAxBlHWUwT29vvgiCKMQ==', N'Admin', 1, CAST(N'2026-09-29T18:14:25.4591234' AS DateTime2), CAST(N'2026-10-02T16:50:06.9275358' AS DateTime2))
 SET IDENTITY_INSERT [dbo].[Users] OFF
 GO
 /****** Object:  Index [IX_Examples_Character]    Script Date: 13/10/2026 3:57:56 PM ******/
@@ -10297,8 +10296,6 @@ ALTER TABLE [dbo].[QuizQuestionTypes] ADD  DEFAULT ((1)) FOR [IsEnabled]
 GO
 ALTER TABLE [dbo].[Users] ADD  DEFAULT ('Member') FOR [Role]
 GO
-ALTER TABLE [dbo].[Users] ADD  DEFAULT ((1)) FOR [CurrentLevelID]
-GO
 ALTER TABLE [dbo].[Users] ADD  DEFAULT ((1)) FOR [IsActive]
 GO
 ALTER TABLE [dbo].[Users] ADD  DEFAULT (sysdatetime()) FOR [CreatedAt]
@@ -10398,11 +10395,6 @@ ALTER TABLE [dbo].[QuizQuestions]  WITH CHECK ADD  CONSTRAINT [FK_Questions_Leve
 REFERENCES [dbo].[Levels] ([LevelID])
 GO
 ALTER TABLE [dbo].[QuizQuestions] CHECK CONSTRAINT [FK_Questions_Levels]
-GO
-ALTER TABLE [dbo].[Users]  WITH CHECK ADD  CONSTRAINT [FK_Users_Levels] FOREIGN KEY([CurrentLevelID])
-REFERENCES [dbo].[Levels] ([LevelID])
-GO
-ALTER TABLE [dbo].[Users] CHECK CONSTRAINT [FK_Users_Levels]
 GO
 ALTER TABLE [dbo].[Users]  WITH CHECK ADD  CONSTRAINT [FK_Users_DailyLevel] FOREIGN KEY([DailyLevelID])
 REFERENCES [dbo].[Levels] ([LevelID])

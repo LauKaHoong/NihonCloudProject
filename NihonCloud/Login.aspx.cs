@@ -20,14 +20,18 @@ namespace NihonCloud
 
             if (!IsPostBack)
             {
-                // Just registered: Register.aspx left the new username here, so the box is already filled in
+                // Just registered or reset the password: Register.aspx / ForgotPassword.aspx left the username here,
+                // so the box is already filled in
                 string newUsername = Session["NewUsername"] as string;
                 if (newUsername != null)
                 {
+                    bool wasReset = Session["PasswordReset"] != null;
                     Session.Remove("NewUsername");
+                    Session.Remove("PasswordReset");
                     txtUsername.Text = newUsername;
                     txtPassword.Focus();
-                    ShowNotice("Your account is ready. Log in to start.", "alert alert-success d-block");
+                    ShowNotice(wasReset ? "Your password has been changed. Log in with your new password."
+                                        : "Your account is ready. Log in to start.", "alert alert-success d-block");
                 }
                 else if (Request.QueryString["reason"] == "inactive")
                     ShowNotice("Your account is no longer active. Please contact an administrator.", "alert alert-warning d-block");
