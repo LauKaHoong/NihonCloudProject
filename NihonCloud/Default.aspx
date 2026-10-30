@@ -37,7 +37,7 @@ h2.lp-h { font-size: clamp(1.9rem, 3.6vw, 2.7rem); margin: 0 0 1rem; }
     /* 2px of bottom padding lifts the centred letters 1px, since the font sits low in its line */
     min-height: 54px; padding: 0 1.9rem 2px;
     border: 2px solid transparent; border-radius: 999px;
-    font-family: inherit; font-size: 1.05rem; font-weight: 700; line-height: 1;
+    font-family: inherit; font-size: 1.05rem; font-weight: 700; line-height: 1; text-align: center;
     text-decoration: none; cursor: pointer;
     transition: transform .15s ease, box-shadow .15s ease, background-color .15s ease, border-color .15s ease, color .15s ease;
 }
@@ -159,8 +159,9 @@ h2.lp-h { font-size: clamp(1.9rem, 3.6vw, 2.7rem); margin: 0 0 1rem; }
 .lp-hear-reading { margin-left: .4rem; font-size: .95rem; color: var(--lp-muted); }
 .lp-audio-btn {
     grid-column: 1 / -1; display: inline-flex; align-items: center; justify-content: center; gap: .6rem;
-    min-height: 54px; padding: 0 1.5rem; border: 2px solid var(--lp-accent); border-radius: 999px;
-    background: var(--lp-accent-soft); color: var(--lp-accent-dark); font: 700 1.05rem/1 inherit; cursor: pointer;
+    /* same 2px bottom padding as .lp-btn, so the label sits in the middle */
+    min-height: 54px; padding: 0 1.5rem 2px; border: 2px solid var(--lp-accent); border-radius: 999px;
+    background: var(--lp-accent-soft); color: var(--lp-accent-dark); font-family: inherit; font-size: 1.05rem; font-weight: 700; line-height: 1; text-align: center; cursor: pointer;
     transition: background-color .15s ease, transform .15s ease;
 }
 .lp-audio-btn:hover { background: rgba(83, 74, 183, .18); transform: translateY(-2px); }

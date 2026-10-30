@@ -454,8 +454,13 @@ h1, h2, h3, h4, h5 {
         display: block !important;
     }
 
-/* Show / hide password: the eye button sits at the end of the box */
+/* Show / hide password: the eye button sits at the end of the box.
+   It holds an icon, not letters, so it is centred with flex and skips the text nudge. */
 .nc-password .btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    --nc-btn-nudge: 0px;
     border: 1px solid #D5D0C4;
     border-left: 0;
     border-radius: 0 10px 10px 0;
