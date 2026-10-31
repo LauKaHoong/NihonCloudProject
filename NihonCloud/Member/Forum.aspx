@@ -1,4 +1,5 @@
 ﻿<%@ Page Title="Forum" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Forum.aspx.cs" Inherits="NihonCloud.Member.Forum" %>
+<%@ Register Src="~/Controls/Pager.ascx" TagPrefix="nc" TagName="Pager" %>
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
     <asp:Label ID="lblMessage" runat="server" CssClass="alert alert-success d-block" Visible="false" EnableViewState="false" />
 
@@ -63,7 +64,7 @@
         </asp:Repeater>
 
         <nav aria-label="Forum pages">
-            <ul class="pagination"><asp:Literal ID="litPager" runat="server" /></ul>
+            <ul class="pagination"><nc:Pager ID="pager" runat="server" /></ul>
         </nav>
     </asp:Panel>
 
@@ -163,7 +164,7 @@
 
             <div class="mb-3">
                 <asp:Label runat="server" AssociatedControlID="txtCharacter" CssClass="form-label" Text="Character (optional)" />
-                <asp:TextBox ID="txtCharacter" runat="server" CssClass="form-control" MaxLength="5" style="max-width: 7rem;" lang="ja" />
+                <asp:TextBox ID="txtCharacter" runat="server" CssClass="form-control nc-input-char" MaxLength="5" lang="ja" />
                 <div class="form-text">Type one hiragana, katakana or kanji if your post is about it, for example あ or 水.</div>
                 <asp:CustomValidator ID="cvCharacter" runat="server" ControlToValidate="txtCharacter" ValidationGroup="post"
                     ErrorMessage="That character is not in the library." CssClass="invalid-feedback" Display="Dynamic" />

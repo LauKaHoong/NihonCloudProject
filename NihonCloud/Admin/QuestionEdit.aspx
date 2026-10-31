@@ -30,7 +30,7 @@
                         </div>
                         <div class="col-12">
                             <asp:Label runat="server" AssociatedControlID="txtQuestion" Text="Question *" CssClass="form-label" />
-                            <asp:TextBox ID="txtQuestion" runat="server" CssClass="form-control" TextMode="MultiLine" Rows="3" MaxLength="300" style="max-width: 100%;" />
+                            <asp:TextBox ID="txtQuestion" runat="server" CssClass="form-control mw-100" TextMode="MultiLine" Rows="3" MaxLength="300" />
                             <asp:RequiredFieldValidator runat="server" ControlToValidate="txtQuestion"
                                 ErrorMessage="Question is required." CssClass="invalid-feedback" Display="Dynamic" />
                             <asp:RegularExpressionValidator runat="server" ControlToValidate="txtQuestion"

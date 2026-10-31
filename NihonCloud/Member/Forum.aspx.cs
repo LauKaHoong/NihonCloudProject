@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Data;
-using System.Text;
 using System.Web.UI.WebControls;
 
 namespace NihonCloud.Member
@@ -98,27 +97,13 @@ namespace NihonCloud.Member
             }
             else litCount.Text = total == 1 ? "1 post" : total.ToString("N0") + " posts";
 
-            if (pages > 1)
-            {
-                var pager = new StringBuilder();
-                pager.Append(PagerItem("Previous", ListUrl(page - 1), page > 1));
-                pager.Append("<li class=\"page-item disabled\"><span class=\"page-link\">Page " + page + " of " + pages + "</span></li>");
-                pager.Append(PagerItem("Next", ListUrl(page + 1), page < pages));
-                litPager.Text = pager.ToString();
-            }
+            pager.Show(page, pages, ListUrl);
         }
 
         private string ListUrl(int page)
         {
             string url = ResolveUrl("~/Member/Forum") + "?page=" + page;
             return characterFilter != 0 ? url + "&character=" + characterFilter : url;
-        }
-
-        private string PagerItem(string text, string url, bool enabled)
-        {
-            return enabled
-                ? "<li class=\"page-item\"><a class=\"page-link\" href=\"" + Server.HtmlEncode(url) + "\">" + text + "</a></li>"
-                : "<li class=\"page-item disabled\"><span class=\"page-link\">" + text + "</span></li>";
         }
 
         // Speech bubble shown in place of a character for posts that aren't about one

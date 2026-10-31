@@ -1,11 +1,10 @@
-﻿using NihonCloud;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Data;
 
 namespace NihonCloud.Member
 {
-    // Member dashboard (M1): overall progress and progress on every level, from vw_UserLevelProgress
+    // Progress page: overall progress, streak, progress on every level (vw_UserLevelProgress) and recent quizzes
     public partial class Dashboard : MemberPage
     {
         protected void Page_Load(object sender, EventArgs e)
@@ -41,7 +40,8 @@ namespace NihonCloud.Member
                 levels.Add(new
                 {
                     LevelName = (string)r["LevelName"],
-                    Summary = $"{mastered}/{total} mastered{best}"
+                    Summary = $"{mastered}/{total} mastered{best}",
+                    Percent = total == 0 ? 0 : mastered * 100 / total
                 });
             }
 
@@ -52,6 +52,56 @@ namespace NihonCloud.Member
 
             rptLevels.DataSource = levels;
             rptLevels.DataBind();
+
+            BuildStats(userId);
+            LoadRecentQuizzes(userId);
+        }
+
+        // Streak, how many quizzes are finished, and the average score of level quizzes
+        private void BuildStats(int userId)
+        {
+            DataRow quizzes = Db.Query(@"
+                SELECT COUNT(*) AS Completed,
+                       AVG(CASE WHEN Mode = 'Level' THEN Percentage END) AS AverageLevel
+                FROM QuizAttempts
+                WHERE UserID = @u AND Status = 'Completed'", Db.P("@u", userId)).Rows[0];
+
+            int streak = DailyPractice.Streak(userId);
+            int completed = Convert.ToInt32(quizzes["Completed"]);
+            string average = quizzes["AverageLevel"] == DBNull.Value
+                ? "-"
+                : Convert.ToDecimal(quizzes["AverageLevel"]).ToString("0") + "%";
+
+            rptStats.DataSource = new[]
+            {
+                new { Value = streak.ToString(), Label = "day streak" },
+                new { Value = completed.ToString("N0"), Label = completed == 1 ? "quiz completed" : "quizzes completed" },
+                new { Value = average, Label = "average level quiz score" }
+            };
+            rptStats.DataBind();
+        }
+
+        // The last ten submitted quizzes, newest first
+        private void LoadRecentQuizzes(int userId)
+        {
+            DataTable quizzes = Db.Query(@"
+                SELECT TOP 10 a.AttemptID, a.Mode, a.Score, a.TotalQuestions, a.Percentage, a.CompletedAt,
+                       l.LevelName, l.PassMark
+                FROM QuizAttempts a JOIN Levels l ON l.LevelID = a.LevelID
+                WHERE a.UserID = @u AND a.Status = 'Completed'
+                ORDER BY a.CompletedAt DESC", Db.P("@u", userId));
+
+            rptQuizzes.DataSource = quizzes;
+            rptQuizzes.DataBind();
+            pnlQuizzes.Visible = quizzes.Rows.Count > 0;
+            pnlNoQuizzes.Visible = quizzes.Rows.Count == 0;
+        }
+
+        // Green for a pass, orange below the pass mark; a mistakes review has no pass mark, so it gets a plain badge
+        protected static string ScoreBadge(object mode, object percentage, object passMark)
+        {
+            if ((string)mode == "Mistakes") return "nc-badge-soft";
+            return Convert.ToDecimal(percentage) >= Convert.ToInt32(passMark) ? "nc-badge-good" : "nc-badge-warn";
         }
     }
 }

@@ -1,5 +1,4 @@
-﻿using NihonCloud;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
@@ -22,9 +21,13 @@ namespace NihonCloud.Admin
                          WHERE Status = 'Completed' AND CompletedAt >= DATEADD(DAY, -7, SYSDATETIME())) AS QuizzesThisWeek,
                        (SELECT COUNT(*) FROM ForumPosts)                                  AS ForumPosts").Rows[0];
 
-            litStats.Text = Stat(stats["Members"], "Members")
-                          + Stat(stats["QuizzesThisWeek"], "Quizzes this week")
-                          + Stat(stats["ForumPosts"], "Forum posts");
+            rptStats.DataSource = new[]
+            {
+                new { Value = Convert.ToInt32(stats["Members"]).ToString("N0"), Label = "Members" },
+                new { Value = Convert.ToInt32(stats["QuizzesThisWeek"]).ToString("N0"), Label = "Quizzes this week" },
+                new { Value = Convert.ToInt32(stats["ForumPosts"]).ToString("N0"), Label = "Forum posts" }
+            };
+            rptStats.DataBind();
 
             // Recent activity: the latest three of each (the Activity page has the rest)
             rptMembers.DataSource = Db.Query(@"
@@ -125,13 +128,6 @@ namespace NihonCloud.Admin
             var all = links.ToList();
             string shown = string.Join(separator, all.Take(max));
             return all.Count > max ? shown + " and " + (all.Count - max) + " more" : shown;
-        }
-
-        // One stat tile (same markup as the Practice page)
-        private static string Stat(object value, string label)
-        {
-            return "<div class=\"col-4\"><div class=\"nc-stat h-100\"><div class=\"nc-stat-value\">" +
-                   Convert.ToInt32(value).ToString("N0") + "</div><div class=\"nc-stat-label\">" + label + "</div></div></div>";
         }
     }
 }

@@ -87,6 +87,24 @@ namespace NihonCloud
         protected global::System.Web.UI.WebControls.Literal litHearWord;
 
         /// <summary>
+        /// phHearReading control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.PlaceHolder phHearReading;
+
+        /// <summary>
+        /// litHearReading control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Literal litHearReading;
+
+        /// <summary>
         /// bandLevels control.
         /// </summary>
         /// <remarks>
@@ -96,13 +114,13 @@ namespace NihonCloud
         protected global::System.Web.UI.HtmlControls.HtmlGenericControl bandLevels;
 
         /// <summary>
-        /// litPath control.
+        /// rptPath control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Literal litPath;
+        protected global::System.Web.UI.WebControls.Repeater rptPath;
 
         /// <summary>
         /// bandCards control.
@@ -150,13 +168,22 @@ namespace NihonCloud
         protected global::System.Web.UI.WebControls.Literal litFlashWord;
 
         /// <summary>
-        /// litTiles control.
+        /// rptTiles control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Literal litTiles;
+        protected global::System.Web.UI.WebControls.Repeater rptTiles;
+
+        /// <summary>
+        /// litRegisterLabel control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Literal litRegisterLabel;
 
         /// <summary>
         /// secStats control.
@@ -168,13 +195,13 @@ namespace NihonCloud
         protected global::System.Web.UI.HtmlControls.HtmlGenericControl secStats;
 
         /// <summary>
-        /// litStats control.
+        /// rptStats control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Literal litStats;
+        protected global::System.Web.UI.WebControls.Repeater rptStats;
 
         /// <summary>
         /// divCloseGuest control.

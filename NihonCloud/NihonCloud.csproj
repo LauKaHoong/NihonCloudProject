@@ -98,6 +98,7 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="Admin\Activity.aspx" />
+    <Content Include="Controls\Pager.ascx" />
     <Content Include="Admin\Dashboard.aspx" />
     <Content Include="Admin\Users.aspx" />
     <Content Include="Admin\Characters.aspx" />
@@ -106,8 +107,6 @@
     <Content Include="Admin\QuestionEdit.aspx" />
     <Content Include="Admin\Forum.aspx" />
     <Content Include="App_Data\NihonCloud_Setup.sql" />
-    <Content Include="Content\fonts\OFL-Zen-Maru-Gothic.txt" />
-    <Content Include="Content\fonts\zen-maru-gothic-700.css" />
     <Content Include="media\audio\%28afurika%29zou_06_a.mp3" />
     <Content Include="media\audio\%28afurika%29zou_06_b.mp3" />
     <Content Include="media\audio\%28afurika%29zou_06_c.mp3" />
@@ -10273,7 +10272,10 @@
     <Content Include="Member\Practice.aspx" />
     <Content Include="Scripts\nihon-audio.js" />
     <Content Include="Scripts\hanzi-writer.min.js" />
+    <Content Include="Content\daily.css" />
+    <Content Include="Content\flashcards.css" />
     <Content Include="Content\landing.css" />
+    <Content Include="Content\quiz.css" />
     <Content Include="Scripts\landing.js" />
     <Content Include="Scripts\nihon-forms.js" />
     <Content Include="Content\nihoncloud.css" />
@@ -10335,128 +10337,6 @@
     <Content Include="Content\bootstrap-grid.min.css.map" />
     <Content Include="Content\bootstrap-grid.css.map" />
     <Content Include="Register.aspx" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-10-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-100-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-101-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-102-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-103-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-104-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-105-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-106-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-107-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-108-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-109-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-11-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-110-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-111-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-112-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-113-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-114-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-115-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-116-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-117-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-118-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-119-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-12-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-13-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-14-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-15-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-16-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-17-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-18-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-19-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-2-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-20-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-21-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-22-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-23-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-24-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-25-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-26-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-27-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-28-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-29-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-3-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-30-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-31-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-32-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-33-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-34-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-35-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-36-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-37-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-38-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-39-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-4-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-40-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-41-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-42-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-43-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-44-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-45-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-46-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-47-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-48-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-49-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-5-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-50-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-51-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-52-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-53-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-54-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-55-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-56-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-57-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-58-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-59-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-6-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-60-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-61-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-62-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-63-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-64-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-65-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-66-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-67-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-68-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-69-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-7-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-70-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-71-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-72-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-73-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-74-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-75-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-76-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-77-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-78-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-79-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-8-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-80-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-81-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-82-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-83-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-84-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-85-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-86-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-87-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-88-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-89-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-9-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-90-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-91-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-92-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-93-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-94-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-95-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-96-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-97-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-98-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-99-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-cyrillic-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-greek-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-latin-700-normal.woff2" />
-    <Content Include="Content\fonts\files\zen-maru-gothic-latin-ext-700-normal.woff2" />
     <Content Include="Content\strokes\3042.json" />
     <Content Include="Content\strokes\3044.json" />
     <Content Include="Content\strokes\3046.json" />
@@ -11650,6 +11530,13 @@
     </Compile>
     <Compile Include="App_Start\BundleConfig.cs" />
     <Compile Include="App_Start\RouteConfig.cs" />
+    <Compile Include="Controls\Pager.ascx.cs">
+      <DependentUpon>Pager.ascx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Controls\Pager.ascx.designer.cs">
+      <DependentUpon>Pager.ascx</DependentUpon>
+    </Compile>
     <Compile Include="Code\AdminPage.cs">
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
@@ -11660,12 +11547,12 @@
     <Compile Include="Code\Db.cs" />
     <Compile Include="Code\LevelProgress.cs" />
     <Compile Include="Content\LandingData.cs" />
-    <Compile Include="Code\LevelAccess.cs" />
     <Compile Include="Code\MemberPage.cs">
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="Code\PasswordHelper.cs" />
     <Compile Include="Code\QuizGenerator.cs" />
+    <Compile Include="Code\StyleSheet.cs" />
     <Compile Include="Default.aspx.cs">
       <DependentUpon>Default.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>

@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.Collections.Specialized;
 using System.Data;
-using System.IO;
 using System.Text;
 using System.Web;
 using System.Web.SessionState;
@@ -36,8 +35,7 @@ namespace NihonCloud.Member
                 bool isPost = string.Equals(context.Request.HttpMethod, "POST", StringComparison.OrdinalIgnoreCase);
                 string action = isPost ? context.Request.Form["action"] : context.Request.QueryString["action"];
 
-                // Saves only from Daily.aspx's own fetch() calls, which add this header. A form on another
-                // site can't, so it can't post answers in a logged-in member's name.
+                // Only the page's own fetch() sends this header, so a form on another site can't post in the member's name
                 if (isPost && context.Request.Headers["X-Requested-With"] != "fetch")
                 {
                     Fail(context, 403, "Please use the practice page.");
@@ -53,7 +51,6 @@ namespace NihonCloud.Member
             }
             catch (Exception ex)
             {
-                // the real message only goes out while the site is in debug mode
                 Fail(context, 500, context.IsDebuggingEnabled ? ex.Message : "Something went wrong. Please try again.");
             }
         }
@@ -121,7 +118,7 @@ namespace NihonCloud.Member
                 sb.Append(",\"kunR\":").Append(Q(r["KunyomiRomaji"]));
                 sb.Append(",\"on\":").Append(Q(r["Onyomi"]));
                 sb.Append(",\"onR\":").Append(Q(r["OnyomiRomaji"]));
-                sb.Append(",\"audio\":").Append(Q(ResolveAudio(context, r["AudioPath"])));
+                sb.Append(",\"audio\":").Append(Q(AudioFile.UrlOrNull(r["AudioPath"])));
                 sb.Append(",\"strength\":").Append(Convert.ToInt32(r["Strength"]));
                 sb.Append(",\"isNew\":").Append(Convert.ToInt32(r["IsNew"]) == 1 ? "true" : "false");
                 sb.Append(",\"examples\":[");
@@ -134,7 +131,7 @@ namespace NihonCloud.Member
                     sb.Append("{\"w\":").Append(Q(e["Word"]));
                     sb.Append(",\"r\":").Append(Q(e["Reading"]));
                     sb.Append(",\"m\":").Append(Q(e["Meaning"]));
-                    sb.Append(",\"a\":").Append(Q(ResolveAudio(context, e["AudioPath"]))).Append('}');
+                    sb.Append(",\"a\":").Append(Q(AudioFile.UrlOrNull(e["AudioPath"]))).Append('}');
                     taken++;
                 }
                 sb.Append("]}");
@@ -245,9 +242,8 @@ namespace NihonCloud.Member
             context.Response.Write("{\"ok\":true}");
         }
 
-        // Is the chosen answer right for this question type (the same types Daily.aspx builds)?
-        // null when the request doesn't describe a real question. word: the example word a word question is about.
-        // Text answers ignore case like the page does; characters must match exactly, so あ and ア stay different.
+        // Is the answer right for this question type (the types Daily.aspx builds)? null if it isn't a real question.
+        // Text ignores case; characters must match exactly, so あ and ア stay different.
         private static bool? IsRightAnswer(int characterId, string type, string answer, string word)
         {
             if (type == "sound" || type == "kana" || type == "meaning" || type == "kanji")
@@ -311,29 +307,6 @@ namespace NihonCloud.Member
             context.Response.StatusCode = status;
             context.Response.TrySkipIisCustomErrors = true;   // send this JSON, not IIS's own error page
             context.Response.Write("{\"error\":" + Q(message) + "}");
-        }
-
-        // A recording is only offered when the file is really there (same rule as the landing page)
-        private static string ResolveAudio(HttpContext context, object value)
-        {
-            string path = value == null || value == DBNull.Value ? null : Convert.ToString(value);
-            if (string.IsNullOrWhiteSpace(path)) return null;
-            path = path.Trim();
-
-            if (path.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
-                path.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
-                return path;
-
-            string appPath = path.StartsWith("~/") ? path : "~/" + path.TrimStart('/');
-            try
-            {
-                if (!File.Exists(context.Server.MapPath(appPath))) return null;
-                return VirtualPathUtility.ToAbsolute(appPath);
-            }
-            catch (Exception)
-            {
-                return null;
-            }
         }
 
         // JSON string (or null). "<" is escaped so the text can never close a script tag.

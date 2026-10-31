@@ -1,9 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Data;
-using System.IO;
 using System.Web;
-using System.Web.UI;
 
 namespace NihonCloud
 {
@@ -52,15 +50,14 @@ namespace NihonCloud
 
         private const string CacheKey = "NihonCloud.LandingData";
 
-        // The same for every visitor and rarely changes, so it is kept for two minutes instead of
-        // asking the database about every character on every page view.
-        public static LandingData Load(Page page)
+        // The same for every visitor and rarely changes, so it is cached for two minutes
+        public static LandingData Load()
         {
             LandingData cached = HttpRuntime.Cache[CacheKey] as LandingData;
             if (cached != null) return cached;
 
             var data = new LandingData();
-            data.Fill(page);
+            data.Fill();
             HttpRuntime.Cache.Insert(CacheKey, data, null, DateTime.UtcNow.AddMinutes(2),
                                      System.Web.Caching.Cache.NoSlidingExpiration);
             return data;
@@ -69,10 +66,9 @@ namespace NihonCloud
         private const string CharacterColumns =
             "c.CharType, c.Symbol, c.Romaji, c.Meaning, c.Kunyomi, c.Onyomi, c.StrokeCount";
 
-        private void Fill(Page page)
+        private void Fill()
         {
-            // Each part is read on its own: if one query fails (a missing column, say), only that
-            // part of the page disappears, and the reason is written to the trace output.
+            // Each part is read on its own, so one failed query only hides that part of the page
             Try("counts", delegate
             {
                 DataRow r = Db.Query(@"SELECT (SELECT COUNT(*) FROM Characters) AS Chars,
@@ -116,11 +112,10 @@ namespace NihonCloud
                 }
             });
 
-            // Hero characters: a preview hiragana and kanji that are quick to draw (a few strokes),
-            // and the first katakana. The preview set only has hiragana and kanji, so the katakana is read separately.
+            // Hero characters: quick-to-draw preview hiragana and kanji. The preview set has no katakana,
+            // so that one is read separately.
             HeroKana = Preview.Find(c => c.Type == "Hiragana" && c.Strokes >= 2 && c.Strokes <= 4)
                        ?? Preview.Find(c => c.Type == "Hiragana");
-            // a kanji with a few strokes so the drawing is worth watching; otherwise the one with the most strokes
             HeroKanji = Preview.Find(c => c.Type == "Kanji" && c.Strokes >= 3 && c.Strokes <= 6);
             if (HeroKanji == null)
             {
@@ -158,15 +153,14 @@ namespace NihonCloud
                     Word = Convert.ToString(r["Word"]),
                     Reading = r["ExReading"] == DBNull.Value ? null : Convert.ToString(r["ExReading"]),
                     Meaning = Convert.ToString(r["ExMeaning"]),
-                    AudioUrl = ResolveAudio(page, r["AudioPath"] == DBNull.Value ? null : Convert.ToString(r["AudioPath"]))
+                    AudioUrl = AudioFile.UrlOrNull(r["AudioPath"])
                 };
             });
 
             // No example words at all: still demo a preview kanji (without an example word)
             if (DemoKanji == null) DemoKanji = Preview.Find(c => c.Type == "Kanji");
 
-            // "With native audio" is only claimed when recordings are really on this copy of the site.
-            // The database may list files that were left out of the project, so look for a few of them.
+            // "With native audio" is only claimed when a few of the listed recordings are really on this site
             if (AudioExampleCount.HasValue && AudioExampleCount.Value > 0)
             {
                 bool anyOnDisk = false;
@@ -175,7 +169,7 @@ namespace NihonCloud
                     foreach (DataRow r in Db.Query(
                         "SELECT TOP 5 AudioPath FROM CharacterExamples WHERE AudioPath IS NOT NULL AND LTRIM(RTRIM(AudioPath)) <> ''").Rows)
                     {
-                        if (ResolveAudio(page, Convert.ToString(r["AudioPath"])) != null) { anyOnDisk = true; break; }
+                        if (AudioFile.UrlOrNull(r["AudioPath"]) != null) { anyOnDisk = true; break; }
                     }
                 });
                 if (!anyOnDisk) AudioExampleCount = null;
@@ -217,29 +211,6 @@ namespace NihonCloud
                 Speak = speak,
                 Strokes = r["StrokeCount"] == DBNull.Value ? 0 : Convert.ToInt32(r["StrokeCount"])
             };
-        }
-
-        // A recording is only offered when the file is really there. The database may list audio files
-        // that were left out of a copy of the project, and a dead play button looks broken.
-        private static string ResolveAudio(Page page, string path)
-        {
-            if (string.IsNullOrWhiteSpace(path)) return null;
-            path = path.Trim();
-
-            if (path.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
-                path.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
-                return path;
-
-            string appPath = path.StartsWith("~/") ? path : "~/" + path.TrimStart('/');
-            try
-            {
-                if (!File.Exists(page.Server.MapPath(appPath))) return null;
-            }
-            catch (Exception)
-            {
-                return null;
-            }
-            return page.ResolveUrl(appPath);
         }
     }
 }

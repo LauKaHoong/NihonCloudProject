@@ -2,13 +2,11 @@
 using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
-using System.Text;
 using System.Web;
 
 namespace NihonCloud.Member
 {
     // Character library: filter by level, search, 50 per page.
-    // Every level is open to every member.
     public partial class Library : MemberPage
     {
         private const int PageSize = 50;
@@ -38,12 +36,11 @@ namespace NihonCloud.Member
         {
             if (IsPostBack) return;
 
-            // Which levels may this member open? (all of them)
-            var unlockedIds = new List<int>();
-            foreach (DataRow r in LevelAccess.UnlockedLevels().Rows) unlockedIds.Add((int)r["LevelID"]);
+            DataTable levels = Db.Query("SELECT LevelID, LevelName FROM Levels ORDER BY SortOrder");
+            var levelIds = new List<int>();
+            foreach (DataRow r in levels.Rows) levelIds.Add((int)r["LevelID"]);
 
-            // The filters come from the address. The search may contain < (it is only ever shown encoded),
-            // so it is read without ASP.NET's request check, which would otherwise stop the page.
+            // The filters come from the address. Read without ASP.NET's request check: a search may contain < (it is only ever shown encoded)
             string search = (Request.Unvalidated.QueryString["q"] ?? "").Trim();
             if (search.Length > 30) search = search.Substring(0, 30);
             txtSearch.Text = search;
@@ -53,27 +50,27 @@ namespace NihonCloud.Member
             int levelId;
             string levelParam = Request.QueryString["level"];
             int.TryParse(levelParam, out levelId);   // 0 for "all" or anything that isn't a number
-            if (levelParam == null && search.Length == 0 && unlockedIds.Count > 0)
-                levelId = unlockedIds[0];
-            if (levelId != 0 && !unlockedIds.Contains(levelId))
+            if (levelParam == null && search.Length == 0 && levelIds.Count > 0)
+                levelId = levelIds[0];
+            if (levelId != 0 && !levelIds.Contains(levelId))
             {
-                lblMessage.Text = "That level isn't available. Showing all levels.";
+                lblMessage.Text = "That level doesn't exist. Showing all levels.";
                 lblMessage.Visible = true;
                 levelId = 0;
             }
 
             // Level pills: "All levels", then every level
-            var pills = new StringBuilder();
-            pills.Append(Pill("All levels", Url(0, search, 1), levelId == 0, false));
-            foreach (DataRow r in Db.Query("SELECT LevelID, LevelName FROM Levels ORDER BY SortOrder").Rows)
+            var pills = new List<object> { Pill("All levels", Url(0, search, 1), levelId == 0) };
+            foreach (DataRow r in levels.Rows)
             {
                 int id = (int)r["LevelID"];
-                pills.Append(Pill((string)r["LevelName"], Url(id, search, 1), levelId == id, !unlockedIds.Contains(id)));
+                pills.Add(Pill((string)r["LevelName"], Url(id, search, 1), levelId == id));
             }
-            litLevels.Text = pills.ToString();
+            rptLevels.DataSource = pills;
+            rptLevels.DataBind();
 
             // The filter. Only fixed text and generated parameter names go into the SQL; every value is a parameter.
-            List<int> ids = levelId == 0 ? unlockedIds : new List<int> { levelId };
+            List<int> ids = levelId == 0 ? levelIds : new List<int> { levelId };
             string like = "%" + search.Replace("[", "[[]").Replace("%", "[%]").Replace("_", "[_]") + "%";
 
             var names = new List<string>();
@@ -101,8 +98,7 @@ namespace NihonCloud.Member
             if (!int.TryParse(Request.QueryString["page"], out page) || page < 1) page = 1;
             if (page > pages) page = pages;
 
-            // The form posts back to this address. Built here because ASP.NET's own version re-reads
-            // the raw search and would stop the page on a <.
+            // Set here: ASP.NET's own form address would stop the page on a < in the search
             Form.Action = Url(levelId, search, page);
             // Clearing the search keeps a level that was picked; from "all levels" it goes back to the start
             lnkClear.NavigateUrl = levelId == 0 ? ResolveUrl("~/Member/Library") : Url(levelId, "", 1);
@@ -131,14 +127,7 @@ namespace NihonCloud.Member
             }
 
             // Previous / page x of y / Next
-            if (pages > 1)
-            {
-                var pager = new StringBuilder();
-                pager.Append(PagerItem("Previous", Url(levelId, search, page - 1), page > 1));
-                pager.Append("<li class=\"page-item disabled\"><span class=\"page-link\">Page " + page + " of " + pages + "</span></li>");
-                pager.Append(PagerItem("Next", Url(levelId, search, page + 1), page < pages));
-                litPager.Text = pager.ToString();
-            }
+            pager.Show(page, pages, p => Url(levelId, search, p));
         }
 
         // Search: look through every level, with the text in the address (so F5 doesn't resubmit a form).
@@ -157,22 +146,9 @@ namespace NihonCloud.Member
             return ResolveUrl("~/Member/Library") + (parts.Count > 0 ? "?" + string.Join("&", parts) : "");
         }
 
-        private string Pill(string text, string url, bool active, bool locked)
+        private static object Pill(string text, string url, bool active)
         {
-            string label = Server.HtmlEncode(text);
-            if (locked)
-                return "<li class=\"nav-item\"><span class=\"nav-link disabled\" aria-disabled=\"true\">" + label + " <small>(locked)</small></span></li>";
-
-            string cls = active ? "nav-link active" : "nav-link";
-            string aria = active ? " aria-current=\"page\"" : "";
-            return "<li class=\"nav-item\"><a class=\"" + cls + "\"" + aria + " href=\"" + Server.HtmlEncode(url) + "\">" + label + "</a></li>";
-        }
-
-        private string PagerItem(string text, string url, bool enabled)
-        {
-            return enabled
-                ? "<li class=\"page-item\"><a class=\"page-link\" href=\"" + Server.HtmlEncode(url) + "\">" + text + "</a></li>"
-                : "<li class=\"page-item disabled\"><span class=\"page-link\">" + text + "</span></li>";
+            return new { Text = text, Url = url, Active = active };
         }
     }
 }

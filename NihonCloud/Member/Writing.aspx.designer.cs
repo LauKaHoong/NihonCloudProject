@@ -51,13 +51,58 @@ namespace NihonCloud.Member
         protected global::System.Web.UI.WebControls.Literal litMeaning;
 
         /// <summary>
-        /// litReadings control.
+        /// phOnyomi control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Literal litReadings;
+        protected global::System.Web.UI.WebControls.PlaceHolder phOnyomi;
+
+        /// <summary>
+        /// litOnyomi control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Literal litOnyomi;
+
+        /// <summary>
+        /// litOnyomiRomaji control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Literal litOnyomiRomaji;
+
+        /// <summary>
+        /// phKunyomi control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.PlaceHolder phKunyomi;
+
+        /// <summary>
+        /// litKunyomi control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Literal litKunyomi;
+
+        /// <summary>
+        /// litKunyomiRomaji control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Literal litKunyomiRomaji;
 
         /// <summary>
         /// pnlExample control.
@@ -69,13 +114,13 @@ namespace NihonCloud.Member
         protected global::System.Web.UI.WebControls.Panel pnlExample;
 
         /// <summary>
-        /// litExamples control.
+        /// rptExamples control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Literal litExamples;
+        protected global::System.Web.UI.WebControls.Repeater rptExamples;
 
         /// <summary>
         /// lnkPrevious control.

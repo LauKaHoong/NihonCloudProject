@@ -1,6 +1,6 @@
 ﻿-- NihonCloud setup script. Run automatically by DatabaseSetup.EnsureCreated() the first time the site starts
 -- on a machine with no NihonCloud database. Schema + reference data (levels, characters, example words,
--- quiz question types, sample quiz questions) + the admin account. No member accounts or quiz history.
+-- quiz question types, sample quiz questions) + the admin account + three sample members with some progress (at the end).
 -- Kanji data and audio: Kanji alive (https://kanjialive.com), CC BY 4.0
 -- Batches are separated by lines that contain only GO.
 GO
@@ -16,7 +16,6 @@ CREATE TABLE [dbo].[Levels](
 	[SortOrder] [int] NOT NULL,
 	[PassMark] [int] NOT NULL,
 	[QuestionCount] [int] NOT NULL,
-	[UnlockCoverage] [int] NOT NULL DEFAULT ((50)),
 PRIMARY KEY CLUSTERED 
 (
 	[LevelID] ASC
@@ -89,11 +88,6 @@ CREATE TABLE [dbo].[CharacterMastery](
 	[BestWritingMistakes] [int] NULL,
 	[WrittenFromMemory] [bit] NOT NULL,
 	[LastWrittenAt] [datetime2](7) NULL,
-	[CardDueAt] [datetime2](7) NULL,
-	[CardIntervalDays] [decimal](9, 4) NOT NULL,
-	[CardEase] [decimal](4, 2) NOT NULL,
-	[CardRepetitions] [int] NOT NULL,
-	[CardLapses] [int] NOT NULL,
 	[LastReviewedAt] [datetime2](7) NULL,
 	[Strength] [int] NOT NULL,
  CONSTRAINT [PK_CharacterMastery] PRIMARY KEY CLUSTERED 
@@ -146,7 +140,6 @@ SELECT  u.UserID,
         l.SortOrder,
         l.PassMark,
         l.QuestionCount,
-        l.UnlockCoverage,
         (SELECT COUNT(*) FROM Characters c WHERE c.LevelID = l.LevelID)            AS TotalCharacters,
         (SELECT COUNT(*) FROM CharacterMastery m
             JOIN Characters c ON c.CharacterID = m.CharacterID
@@ -166,8 +159,7 @@ SELECT  u.UserID,
             AND a.Status = 'Completed' AND a.Mode = 'Level')                         AS BestQuizPercentage,
         (SELECT COUNT(*) FROM QuizAttempts a
           WHERE a.UserID = u.UserID AND a.LevelID = l.LevelID
-            AND a.Status = 'Completed')                                              AS QuizAttemptCount,
-        1                                                                            AS IsUnlocked   -- every level is open
+            AND a.Status = 'Completed')                                              AS QuizAttemptCount
 FROM    Users u
 CROSS JOIN Levels l;
 GO
@@ -10168,13 +10160,6 @@ CREATE NONCLUSTERED INDEX [IX_Examples_Character] ON [dbo].[CharacterExamples]
 	[CharacterID] ASC
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 GO
-/****** Object:  Index [IX_Mastery_Due]    Script Date: 13/10/2026 3:57:56 PM ******/
-CREATE NONCLUSTERED INDEX [IX_Mastery_Due] ON [dbo].[CharacterMastery]
-(
-	[UserID] ASC,
-	[CardDueAt] ASC
-)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
-GO
 SET ANSI_PADDING ON
 GO
 /****** Object:  Index [UQ_Characters_Symbol]    Script Date: 13/10/2026 3:57:56 PM ******/
@@ -10261,14 +10246,6 @@ GO
 ALTER TABLE [dbo].[CharacterMastery] ADD  DEFAULT ((0)) FOR [WritingAttempts]
 GO
 ALTER TABLE [dbo].[CharacterMastery] ADD  DEFAULT ((0)) FOR [WrittenFromMemory]
-GO
-ALTER TABLE [dbo].[CharacterMastery] ADD  DEFAULT ((0)) FOR [CardIntervalDays]
-GO
-ALTER TABLE [dbo].[CharacterMastery] ADD  DEFAULT ((2.50)) FOR [CardEase]
-GO
-ALTER TABLE [dbo].[CharacterMastery] ADD  DEFAULT ((0)) FOR [CardRepetitions]
-GO
-ALTER TABLE [dbo].[CharacterMastery] ADD  DEFAULT ((0)) FOR [CardLapses]
 GO
 ALTER TABLE [dbo].[Characters] ADD  DEFAULT ((0)) FOR [IsPreview]
 GO
@@ -10401,10 +10378,6 @@ REFERENCES [dbo].[Levels] ([LevelID])
 GO
 ALTER TABLE [dbo].[Users] CHECK CONSTRAINT [FK_Users_DailyLevel]
 GO
-ALTER TABLE [dbo].[CharacterMastery]  WITH CHECK ADD  CONSTRAINT [CK_Mastery_Cards] CHECK  (([CardIntervalDays]>=(0) AND ([CardEase]>=(1.30) AND [CardEase]<=(3.00)) AND [CardRepetitions]>=(0) AND [CardLapses]>=(0)))
-GO
-ALTER TABLE [dbo].[CharacterMastery] CHECK CONSTRAINT [CK_Mastery_Cards]
-GO
 ALTER TABLE [dbo].[CharacterMastery]  WITH CHECK ADD  CONSTRAINT [CK_Mastery_Quiz] CHECK  (([QuizSeen]>=(0) AND ([QuizCorrect]>=(0) AND [QuizCorrect]<=[QuizSeen])))
 GO
 ALTER TABLE [dbo].[CharacterMastery] CHECK CONSTRAINT [CK_Mastery_Quiz]
@@ -10518,19 +10491,16 @@ SET QUOTED_IDENTIFIER ON
 GO
 
 -- Marks a submitted quiz. The API saves each SelectedOption first, then calls this.
---   1. marks every question, 2. stores the score, 3. updates each character's mastery and strength,
---   (There is no level unlocking: every level is open. @LeveledUp stays so callers keep working; it is always 0.)
+--   1. marks every question, 2. stores the score, 3. updates each character's mastery and strength.
 -- All or nothing: any error rolls the whole thing back.
 CREATE PROCEDURE [dbo].[sp_CompleteQuizAttempt]
     @AttemptID       INT,
     @UserID          INT,
     @Score           INT OUTPUT,
-    @TotalQuestions  INT OUTPUT,
-    @LeveledUp       BIT OUTPUT
+    @TotalQuestions  INT OUTPUT
 AS
 BEGIN
     SET NOCOUNT ON;
-    SET @LeveledUp = 0;
 
     DECLARE @LevelID INT, @Mode NVARCHAR(10), @Status NVARCHAR(12);
     SELECT @LevelID = LevelID, @Mode = Mode, @Status = Status
@@ -10661,4 +10631,240 @@ CREATE TABLE CustomDeckItems (
     CharacterID INT NOT NULL FOREIGN KEY REFERENCES Characters(CharacterID) ON DELETE CASCADE,
     PRIMARY KEY (DeckID, CharacterID)
 );
+GO
+-- ============ Sample members for the demo ============
+-- Three members at different stages, so every page has something to show:
+--   Sakura Tan    keen learner: 12-day streak, hiragana nearly done, working on katakana, two decks
+--   Daniel Lim    beginner: started this week, one quiz with weak characters, a question waiting for an answer
+--   Aisha Rahman  advanced: kana done, on Kanji Grade 1 (new characters from that level), streak lapsed
+-- Every date is counted back from the day this runs, so streaks and "this week" stay current.
+-- Quizzes are built from the question types above and marked by sp_CompleteQuizAttempt, as the Quiz page does.
+-- The logins are in the team's notes, not here.
+SET NOCOUNT ON;
+DECLARE @now DATETIME2 = SYSDATETIME();
+DECLARE @today DATE = CAST(SYSDATETIME() AS date);
+DECLARE @hash NVARCHAR(256) = N'AQAAAAIAAYagAAAAEHqvt5xHt9875Pss2XofhmVdzK4In98uvfNktV5+lftZ6Lq6AcS0WQFt0l7wxYMkGA==';
+
+INSERT Users (FullName, Username, Email, PasswordHash, Role, IsActive, CreatedAt, LastLoginAt, DailyCardGoal, DailyLevelID) VALUES
+    (N'Sakura Tan',   N'sakura_learns', N'sakura@example.com', @hash, 'Member', 1, DATEADD(DAY, -40, @now), DATEADD(HOUR, -20, @now), 15, NULL),
+    (N'Daniel Lim',   N'danlim',        N'daniel@example.com', @hash, 'Member', 1, DATEADD(DAY, -4, @now),  DATEADD(HOUR, -3, @now),  10, NULL),
+    (N'Aisha Rahman', N'aisha_r',       N'aisha@example.com',  @hash, 'Member', 1, DATEADD(DAY, -60, @now), DATEADD(DAY, -4, @now),   20, 3);
+
+DECLARE @admin INT = (SELECT UserID FROM Users WHERE Username = N'admin');
+DECLARE @sakura INT = (SELECT UserID FROM Users WHERE Username = N'sakura_learns');
+DECLARE @daniel INT = (SELECT UserID FROM Users WHERE Username = N'danlim');
+DECLARE @aisha INT = (SELECT UserID FROM Users WHERE Username = N'aisha_r');
+
+-- 1. Practice history (daily practice and writing). r is a character's place in its level.
+--    M = mastered, L = still learning, W = got wrong last time, X = written in the Library but never quizzed
+DECLARE @plan TABLE (UserID INT, CharacterID INT, R INT, State CHAR(1), Written BIT, DaysAgo INT);
+WITH ranked AS (
+    SELECT CharacterID, LevelID, ROW_NUMBER() OVER (PARTITION BY LevelID ORDER BY SortOrder) AS R FROM Characters WHERE LevelID <= 3
+)
+INSERT @plan (UserID, CharacterID, R, State, Written, DaysAgo)
+SELECT @sakura, CharacterID, R, CASE WHEN R % 9 = 4 THEN 'W' WHEN R % 9 = 7 THEN 'L' ELSE 'M' END,
+       CASE WHEN R <= 15 AND R % 9 NOT IN (4, 7) THEN 1 ELSE 0 END, 1 + R % 12
+  FROM ranked WHERE LevelID = 1
+UNION ALL
+SELECT @sakura, CharacterID, R, CASE WHEN R % 5 = 3 THEN 'W' WHEN R % 5 = 1 THEN 'L' ELSE 'M' END, 0, 1 + R % 6
+  FROM ranked WHERE LevelID = 2 AND R <= 22
+UNION ALL
+SELECT @sakura, CharacterID, R, 'X', 0, 2 + R
+  FROM ranked WHERE LevelID = 3 AND R <= 3
+UNION ALL
+SELECT @daniel, CharacterID, R, CASE WHEN R % 3 = 0 THEN 'W' ELSE 'L' END, 0, 1 + R % 3
+  FROM ranked WHERE LevelID = 1 AND R <= 10
+UNION ALL
+SELECT @aisha, CharacterID, R, 'M', CASE WHEN R <= 20 THEN 1 ELSE 0 END, 30 + R % 25
+  FROM ranked WHERE LevelID = 1
+UNION ALL
+SELECT @aisha, CharacterID, R, CASE WHEN R % 23 = 5 THEN 'W' ELSE 'M' END, 0, 15 + R % 15
+  FROM ranked WHERE LevelID = 2
+UNION ALL
+SELECT @aisha, CharacterID, R, CASE WHEN R % 4 = 2 THEN 'W' WHEN R % 4 = 3 THEN 'L' ELSE 'M' END,
+       CASE WHEN R <= 12 AND R % 4 IN (0, 1) THEN 1 ELSE 0 END, 4 + R % 10
+  FROM ranked WHERE LevelID = 3 AND R <= 34;
+
+INSERT CharacterMastery (UserID, CharacterID, QuizSeen, QuizCorrect, LastQuizCorrect, LastQuizAt,
+                         WritingAttempts, BestWritingMistakes, WrittenFromMemory, LastWrittenAt, LastReviewedAt, Strength)
+SELECT UserID, CharacterID,
+       CASE State WHEN 'M' THEN 4 + R % 3 WHEN 'L' THEN 2 WHEN 'W' THEN 3 ELSE 0 END,
+       CASE State WHEN 'M' THEN 3 + R % 2 WHEN 'L' THEN 1 WHEN 'W' THEN 1 ELSE 0 END,
+       CASE State WHEN 'W' THEN 0 WHEN 'X' THEN NULL ELSE 1 END,
+       CASE WHEN State = 'X' THEN NULL ELSE DATEADD(HOUR, -24 * DaysAgo - R % 9, @now) END,
+       CASE WHEN Written = 1 THEN 1 + R % 3 WHEN State = 'X' THEN 2 ELSE 0 END,
+       CASE WHEN Written = 1 THEN R % 2 WHEN State = 'X' THEN 3 END,
+       Written,
+       CASE WHEN Written = 1 OR State = 'X' THEN DATEADD(HOUR, -24 * DaysAgo - R % 9, @now) END,
+       DATEADD(HOUR, -24 * DaysAgo - R % 9, @now),
+       CASE State WHEN 'M' THEN 4 + R % 2 WHEN 'L' THEN 3 WHEN 'W' THEN 1 ELSE 0 END
+  FROM @plan;
+
+-- 2. Quizzes, oldest first. Each is built like the Quiz page builds one, answered, then marked by sp_CompleteQuizAttempt.
+DECLARE @quizzes TABLE (Seq INT IDENTITY, UserID INT, LevelID INT, Mode NVARCHAR(10), DaysAgo INT, Score INT, Total INT);
+INSERT @quizzes (UserID, LevelID, Mode, DaysAgo, Score, Total) VALUES
+    (@aisha,  1, 'Level',    50, 10, 10),
+    (@aisha,  2, 'Level',    40,  9, 10),
+    (@sakura, 1, 'Level',    30,  6, 10),
+    (@sakura, 1, 'Level',    20,  8, 10),
+    (@aisha,  3, 'Level',    10, 13, 20),
+    (@sakura, 1, 'Level',     9, 10, 10),
+    (@aisha,  3, 'Mistakes',  9, 99, 20),   -- 99: all but one right
+    (@sakura, 2, 'Level',     6,  7, 10),
+    (@aisha,  3, 'Level',     5, 17, 20),
+    (@sakura, 2, 'Level',     2,  5, 10),
+    (@sakura, 2, 'Mistakes',  1, 99, 10),
+    (@daniel, 1, 'Level',     1,  4, 10);
+
+DECLARE @pick TABLE (K INT PRIMARY KEY, CharacterID INT);
+DECLARE @prior TABLE (CharacterID INT PRIMARY KEY, LastQuizAt DATETIME2, LastReviewedAt DATETIME2);
+DECLARE @i INT = 1, @count INT = (SELECT COUNT(*) FROM @quizzes);
+DECLARE @u INT, @l INT, @mode NVARCHAR(10), @days INT, @score INT, @total INT, @at DATETIME2, @attempt INT, @s INT, @t INT;
+
+WHILE @i <= @count
+BEGIN
+    SELECT @u = UserID, @l = LevelID, @mode = Mode, @days = DaysAgo, @score = Score, @total = Total FROM @quizzes WHERE Seq = @i;
+    SET @at = DATEADD(MINUTE, -1440 * @days + 60 * (@i % 7) - 300, @now);
+
+    -- A level quiz asks across the level; a mistakes review only asks the characters this member got wrong
+    DELETE @pick;
+    INSERT @pick (K, CharacterID)
+    SELECT TOP (@total) ROW_NUMBER() OVER (ORDER BY ABS(CHECKSUM(c.CharacterID * 31 + @i))), c.CharacterID
+      FROM Characters c
+     WHERE c.LevelID = @l
+       AND (@mode = 'Level' OR EXISTS (SELECT 1 FROM CharacterMastery m WHERE m.UserID = @u AND m.CharacterID = c.CharacterID AND m.LastQuizCorrect = 0))
+     ORDER BY ABS(CHECKSUM(c.CharacterID * 31 + @i));
+    SET @total = (SELECT COUNT(*) FROM @pick);
+
+    IF @total > 0
+    BEGIN
+        IF @score >= @total SET @score = CASE WHEN @score = 99 THEN @total - 1 ELSE @total END;
+
+        INSERT QuizAttempts (UserID, LevelID, Mode, Status, TotalQuestions, StartedAt)
+        VALUES (@u, @l, @mode, 'InProgress', @total, DATEADD(MINUTE, -6, @at));
+        SET @attempt = SCOPE_IDENTITY();
+
+        -- Kana alternate sound -> character / character -> sound; kanji alternate meaning questions.
+        -- Wrong options come from the same level; the right one lands in a random place.
+        WITH q AS (
+            SELECT p.K, c.CharacterID, c.LevelID, t.TypeID, t.PromptTemplate,
+                   CASE t.TypeID WHEN 1 THEN c.Symbol WHEN 2 THEN c.Romaji WHEN 3 THEN c.Symbol ELSE c.Meaning END AS PromptValue,
+                   CASE t.TypeID WHEN 1 THEN c.Romaji WHEN 2 THEN c.Symbol WHEN 3 THEN c.Meaning ELSE c.Symbol END AS Answer,
+                   ABS(CHECKSUM(@i * 101 + p.K)) % 4 AS Pos,
+                   ROW_NUMBER() OVER (ORDER BY ABS(CHECKSUM(@i * 7 + p.K * 13))) AS RightRank
+              FROM @pick p
+              JOIN Characters c ON c.CharacterID = p.CharacterID
+              JOIN QuizQuestionTypes t ON t.TypeID = CASE WHEN c.CharType = 'Kanji' THEN CASE WHEN p.K % 2 = 1 THEN 3 ELSE 4 END
+                                                          ELSE CASE WHEN p.K % 2 = 1 THEN 1 ELSE 2 END END
+        ), opts AS (
+            SELECT q.*, w.W1, w.W2, w.W3
+              FROM q
+             CROSS APPLY (
+                SELECT MAX(CASE WHEN rn = 1 THEN v ELSE N'' END) AS W1, MAX(CASE WHEN rn = 2 THEN v ELSE N'' END) AS W2, MAX(CASE WHEN rn = 3 THEN v ELSE N'' END) AS W3
+                  FROM (SELECT v, ROW_NUMBER() OVER (ORDER BY ABS(CHECKSUM(MIN(o.CharacterID) * 17 + q.K + @i))) AS rn
+                          FROM Characters o
+                         CROSS APPLY (SELECT CASE q.TypeID WHEN 1 THEN o.Romaji WHEN 2 THEN o.Symbol WHEN 3 THEN o.Meaning ELSE o.Symbol END AS v,
+                                             CASE q.TypeID WHEN 1 THEN o.Symbol WHEN 2 THEN o.Romaji WHEN 3 THEN o.Symbol ELSE o.Meaning END AS pv) x
+                         WHERE o.LevelID = q.LevelID AND o.CharacterID <> q.CharacterID
+                           AND x.v IS NOT NULL AND x.v <> q.Answer AND x.pv <> q.PromptValue
+                         GROUP BY v) d
+             ) w
+        )
+        INSERT QuizAttemptQuestions (AttemptID, QuestionNo, CharacterID, QuestionTypeID, Prompt, OptionA, OptionB, OptionC, OptionD, CorrectOption, SelectedOption)
+        SELECT @attempt, K, CharacterID, TypeID, REPLACE(PromptTemplate, N'{prompt}', PromptValue),
+               CASE WHEN Pos = 0 THEN Answer ELSE W1 END,
+               CASE WHEN Pos = 0 THEN W1 WHEN Pos = 1 THEN Answer ELSE W2 END,
+               CASE WHEN Pos IN (0, 1) THEN W2 WHEN Pos = 2 THEN Answer ELSE W3 END,
+               CASE WHEN Pos = 3 THEN Answer ELSE W3 END,
+               SUBSTRING('ABCD', Pos + 1, 1),
+               CASE WHEN RightRank <= @score THEN SUBSTRING('ABCD', Pos + 1, 1) ELSE SUBSTRING('ABCD', (Pos + 1) % 4 + 1, 1) END
+          FROM opts;
+
+        DELETE @prior;
+        INSERT @prior SELECT m.CharacterID, m.LastQuizAt, m.LastReviewedAt FROM CharacterMastery m JOIN @pick p ON p.CharacterID = m.CharacterID WHERE m.UserID = @u;
+
+        EXEC sp_CompleteQuizAttempt @AttemptID = @attempt, @UserID = @u, @Score = @s OUTPUT, @TotalQuestions = @t OUTPUT;
+
+        -- Move the quiz to its day; a character keeps its later practice date if it has one
+        UPDATE QuizAttempts SET CompletedAt = @at WHERE AttemptID = @attempt;
+        UPDATE m
+           SET LastQuizAt = CASE WHEN pr.LastQuizAt > @at THEN pr.LastQuizAt ELSE @at END,
+               LastReviewedAt = CASE WHEN pr.LastReviewedAt > @at THEN pr.LastReviewedAt ELSE @at END
+          FROM CharacterMastery m
+          JOIN @pick p ON p.CharacterID = m.CharacterID
+          LEFT JOIN @prior pr ON pr.CharacterID = m.CharacterID
+         WHERE m.UserID = @u;
+    END
+    SET @i += 1;
+END
+
+-- 3. Daily check-ins: Sakura every day for the last 12 days, Daniel the last 2, Aisha a 22-day run that ended 4 days ago
+INSERT DailyCheckIns (UserID, CheckInDate)
+SELECT @sakura, DATEADD(DAY, -n, @today) FROM (SELECT TOP 12 ROW_NUMBER() OVER (ORDER BY object_id) AS n FROM sys.all_objects) d
+UNION ALL
+SELECT @daniel, DATEADD(DAY, -n, @today) FROM (SELECT TOP 2 ROW_NUMBER() OVER (ORDER BY object_id) AS n FROM sys.all_objects) d
+UNION ALL
+SELECT @aisha, DATEADD(DAY, -(n + 3), @today) FROM (SELECT TOP 22 ROW_NUMBER() OVER (ORDER BY object_id) AS n FROM sys.all_objects) d;
+
+-- 4. Decks (characters matched as plain code points, so シ and し stay different)
+INSERT CustomDecks (UserID, DeckName, CreatedAt) VALUES
+    (@sakura, N'Tricky katakana', DATEADD(DAY, -5, @now)),
+    (@sakura, N'Numbers 1 to 10', DATEADD(DAY, -15, @now)),
+    (@daniel, N'My first deck', DATEADD(DAY, -2, @now)),
+    (@aisha,  N'Kanji I mix up', DATEADD(DAY, -8, @now));
+
+INSERT CustomDeckItems (DeckID, CharacterID)
+SELECT d.DeckID, c.CharacterID
+  FROM CustomDecks d
+  JOIN (VALUES (N'Tricky katakana', N'シ'), (N'Tricky katakana', N'ツ'), (N'Tricky katakana', N'ソ'), (N'Tricky katakana', N'ン'),
+               (N'Tricky katakana', N'ク'), (N'Tricky katakana', N'ケ'),
+               (N'Numbers 1 to 10', N'一'), (N'Numbers 1 to 10', N'二'), (N'Numbers 1 to 10', N'三'), (N'Numbers 1 to 10', N'四'),
+               (N'Numbers 1 to 10', N'五'), (N'Numbers 1 to 10', N'六'), (N'Numbers 1 to 10', N'七'), (N'Numbers 1 to 10', N'八'),
+               (N'Numbers 1 to 10', N'九'), (N'Numbers 1 to 10', N'十'),
+               (N'My first deck', N'あ'), (N'My first deck', N'い'), (N'My first deck', N'う'), (N'My first deck', N'え'), (N'My first deck', N'お'),
+               (N'Kanji I mix up', N'人'), (N'Kanji I mix up', N'入'), (N'Kanji I mix up', N'八'), (N'Kanji I mix up', N'木'),
+               (N'Kanji I mix up', N'本'), (N'Kanji I mix up', N'休')) AS v (DeckName, Symbol) ON v.DeckName = d.DeckName
+  JOIN Characters c ON c.Symbol = v.Symbol COLLATE Latin1_General_100_BIN2
+ WHERE d.UserID IN (@sakura, @daniel, @aisha);
+
+-- 5. Forum. Daniel's question about katakana has had no answer for two days, so the admin dashboard flags it.
+DECLARE @posts TABLE (Tag NVARCHAR(10), PostID INT);
+INSERT ForumPosts (UserID, CharacterID, Title, Content, CreatedAt, UpdatedAt)
+OUTPUT N'', inserted.PostID INTO @posts (Tag, PostID)
+VALUES
+    (@aisha, NULL, N'My Kanji Grade 1 study plan',
+     N'I''m doing 10 new kanji a day in Daily practice (New from: Kanji Grade 1) and writing each one three times on its writing page.' + CHAR(10) +
+     N'Every Sunday I take the level quiz and then a mistakes review. Happy to share how it goes.',
+     DATEADD(HOUR, -24 * 12 - 2, @now), DATEADD(HOUR, -24 * 11, @now)),
+    (@sakura, (SELECT CharacterID FROM Characters WHERE Symbol = N'シ' COLLATE Latin1_General_100_BIN2), N'Tips for telling シ and ツ apart?',
+     N'I keep mixing up シ (shi) and ツ (tsu) in quizzes. Any tricks?', DATEADD(HOUR, -24 * 8 - 5, @now), NULL),
+    (@aisha, (SELECT CharacterID FROM Characters WHERE Symbol = N'休' COLLATE Latin1_General_100_BIN2), N'Mnemonic for 休 (rest)',
+     N'休 is a person (亻) leaning against a tree (木), so: resting. It made this one stick for me.', DATEADD(HOUR, -24 * 6 - 1, @now), NULL),
+    (@sakura, NULL, N'How long did hiragana take you?',
+     N'I''m about two weeks in and nearly have all of hiragana. How long did it take everyone else?', DATEADD(HOUR, -24 * 3 - 4, @now), NULL),
+    (@daniel, NULL, N'Is it okay to skip katakana for now?',
+     N'I only started this week. Should I finish katakana before trying any kanji, or can I mix them?', DATEADD(HOUR, -24 * 2 - 6, @now), NULL),
+    (@daniel, (SELECT CharacterID FROM Characters WHERE Symbol = N'は' COLLATE Latin1_General_100_BIN2), N'Why is は sometimes read "wa"?',
+     N'In こんにちは the last character sounds like "wa", but the quiz says は is "ha". Which is right?', DATEADD(HOUR, -3, @now), NULL);
+
+-- OUTPUT gives the new ids in insert order; tag them by title
+UPDATE p SET Tag = CASE f.Title WHEN N'My Kanji Grade 1 study plan' THEN N'plan' WHEN N'Tips for telling シ and ツ apart?' THEN N'shi'
+                                WHEN N'Mnemonic for 休 (rest)' THEN N'rest' WHEN N'How long did hiragana take you?' THEN N'howlong'
+                                WHEN N'Is it okay to skip katakana for now?' THEN N'skip' ELSE N'wa' END
+  FROM @posts p JOIN ForumPosts f ON f.PostID = p.PostID;
+
+INSERT ForumReplies (PostID, UserID, Content, CreatedAt)
+SELECT p.PostID, r.UserID, r.Content, DATEADD(HOUR, -r.HoursAgo, @now)
+  FROM (VALUES
+        (N'plan',    @sakura, N'Great plan! I might copy the Sunday quiz idea once I reach kanji.', 24 * 11 + 3),
+        (N'shi',     @aisha,  N'Look at the direction of the strokes: シ''s dots sit on the left and its long stroke rises from the bottom, like a smile. ツ''s dots are on top and the long stroke falls from the top.', 24 * 8 - 2),
+        (N'shi',     @sakura, N'That helps a lot, thank you! I added both to my "Tricky katakana" deck.', 24 * 7 + 20),
+        (N'shi',     @admin,  N'The stroke order animation on each character''s writing page shows the difference too. Try watching them one after the other.', 24 * 7 + 6),
+        (N'rest',    @sakura, N'Love this one. Do you have one for 体 as well?', 24 * 5 + 10),
+        (N'howlong', @aisha,  N'About three weeks for me, practising every day. Writing them from memory made the biggest difference.', 24 * 3),
+        (N'howlong', @daniel, N'Only on day 4 here, so this is good to hear!', 24 * 2 + 8),
+        (N'howlong', @admin,  N'Daily practice brings back the characters you get wrong more often, so keeping the streak going really helps.', 24 * 2 + 1),
+        (N'wa',      @sakura, N'Both! As a particle (like in こんにちは or わたしは) it''s read "wa". Everywhere else it''s "ha".', 1)
+       ) AS r (Tag, UserID, Content, HoursAgo)
+  JOIN @posts p ON p.Tag = r.Tag;
 GO

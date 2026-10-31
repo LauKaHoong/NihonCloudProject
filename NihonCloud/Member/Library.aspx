@@ -1,4 +1,5 @@
 ﻿<%@ Page Title="Library" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Library.aspx.cs" Inherits="NihonCloud.Member.Library" %>
+<%@ Register Src="~/Controls/Pager.ascx" TagPrefix="nc" TagName="Pager" %>
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
     <div class="nc-page-head">
         <h1>Library</h1>
@@ -7,8 +8,16 @@
 
     <asp:Label ID="lblMessage" runat="server" CssClass="alert alert-warning d-block" Visible="false" />
 
+    <%-- "All levels", then every level; the one on screen is marked --%>
     <ul class="nav nav-pills mb-3 flex-wrap gap-1">
-        <asp:Literal ID="litLevels" runat="server" />
+        <asp:Repeater ID="rptLevels" runat="server">
+            <ItemTemplate>
+                <li class="nav-item">
+                    <a class='<%# (bool)Eval("Active") ? "nav-link active" : "nav-link" %>'
+                       aria-current='<%# (bool)Eval("Active") ? "page" : "false" %>' href='<%#: Eval("Url") %>'><%#: Eval("Text") %></a>
+                </li>
+            </ItemTemplate>
+        </asp:Repeater>
     </ul>
 
     <asp:Panel ID="pnlSearch" runat="server" DefaultButton="btnSearch" CssClass="row g-2 mb-3">
@@ -41,7 +50,7 @@
 
     <nav aria-label="Library pages" class="mt-4">
         <ul class="pagination flex-wrap">
-            <asp:Literal ID="litPager" runat="server" />
+            <nc:Pager ID="pager" runat="server" />
         </ul>
     </nav>
 </asp:Content>

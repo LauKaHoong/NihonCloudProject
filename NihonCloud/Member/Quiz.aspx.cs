@@ -30,7 +30,7 @@ namespace NihonCloud.Member
         {
             if (message != null) ShowMessage(message);
 
-            ddlLevel.DataSource = LevelAccess.UnlockedLevels();
+            ddlLevel.DataSource = Db.Query("SELECT LevelID, LevelName FROM Levels ORDER BY SortOrder");
             ddlLevel.DataBind();
 
             LoadUnfinished();
@@ -88,7 +88,8 @@ namespace NihonCloud.Member
         protected void btnStart_Click(object sender, EventArgs e)
         {
             int levelId;
-            if (!int.TryParse(ddlLevel.SelectedValue, out levelId) || !LevelAccess.IsLevelUnlocked(levelId))
+            if (!int.TryParse(ddlLevel.SelectedValue, out levelId)
+                || Db.Scalar("SELECT 1 FROM Levels WHERE LevelID = @id", Db.P("@id", levelId)) == null)
             {
                 ShowMessage("That level isn't available. Please choose another one.");
                 return;
@@ -127,7 +128,6 @@ namespace NihonCloud.Member
             {
                 Response.Redirect("~/Member/QuizResult?id=" + attemptId);
             }
-            if (!LevelAccess.IsLevelUnlocked((int)a["LevelID"])) { ShowStart("That level isn't available."); return; }
 
             AttemptId = attemptId;
             litTitle.Text = Server.HtmlEncode((string)a["LevelName"]) +
@@ -196,11 +196,10 @@ namespace NihonCloud.Member
             // 2. Mark it: score, mastery and strength all happen inside the procedure
             try
             {
-                DataTable done = Db.Query(@"
-                    DECLARE @score INT, @total INT, @up BIT;
+                Db.Execute(@"
+                    DECLARE @score INT, @total INT;
                     EXEC sp_CompleteQuizAttempt @AttemptID = @a, @UserID = @u,
-                         @Score = @score OUTPUT, @TotalQuestions = @total OUTPUT, @LeveledUp = @up OUTPUT;
-                    SELECT @score AS Score, @total AS Total, @up AS LeveledUp;",
+                         @Score = @score OUTPUT, @TotalQuestions = @total OUTPUT;",
                     Db.P("@a", attemptId), Db.P("@u", CurrentUser.UserId));
             }
             catch (SqlException ex) when (ex.Number == 50002)

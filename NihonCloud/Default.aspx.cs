@@ -11,9 +11,6 @@ namespace NihonCloud
     // the page never invents a figure. Parts whose data is missing are simply left out.
     public partial class _Default : Page
     {
-        // How many nodes of the level path look "open": a new member starts with Hiragana only
-        private const int OpenPathNodes = int.MaxValue;   // every level is open
-
         protected void Page_Load(object sender, EventArgs e)
         {
             if (IsPostBack) return;
@@ -24,7 +21,7 @@ namespace NihonCloud
             divCloseGuest.Visible = !loggedIn;
             divCloseMember.Visible = loggedIn;
 
-            LandingData d = LandingData.Load(this);
+            LandingData d = LandingData.Load();
 
             BuildHero(d);
             BuildSeeAndHear(d);
@@ -60,8 +57,11 @@ namespace NihonCloud
             litHearSymbol.Text = HttpUtility.HtmlEncode(d.DemoKanji.Symbol);
             litHearMeaning.Text = HttpUtility.HtmlEncode(d.DemoKanji.Meaning ?? d.DemoKanji.Reading);
             if (d.DemoExample != null)
-                litHearWord.Text = HttpUtility.HtmlEncode(d.DemoExample.Word) +
-                                   (string.IsNullOrEmpty(d.DemoExample.Reading) ? "" : " <span class=\"lp-hear-reading\">" + HttpUtility.HtmlEncode(d.DemoExample.Reading) + "</span>");
+            {
+                litHearWord.Text = d.DemoExample.Word;
+                litHearReading.Text = d.DemoExample.Reading;
+                phHearReading.Visible = !string.IsNullOrEmpty(d.DemoExample.Reading);
+            }
         }
 
         // ---------- 4c Flashcard ----------
@@ -79,63 +79,54 @@ namespace NihonCloud
 
         // ---------- 4b Level path: a winding road drawn from the Levels table ----------
 
+        // Read by the path's <div> and <svg> in the page
+        protected const int PathWidth = 320;
+        protected int PathHeight;
+        protected string RoadPath;
+
         private void BuildPath(LandingData d)
         {
             if (d.Levels.Count == 0) { bandLevels.Visible = false; return; }
 
-            const int width = 320, step = 108, top = 44, amplitude = 78;
+            const int step = 108, top = 44, amplitude = 78;
             int n = d.Levels.Count;
-            int height = top * 2 + step * (n - 1) + 40;
+            PathHeight = top * 2 + step * (n - 1) + 40;
 
             var xs = new int[n];
             var ys = new int[n];
             for (int i = 0; i < n; i++)
             {
-                xs[i] = width / 2 + (int)Math.Round(amplitude * Math.Sin(i * 1.05));
+                xs[i] = PathWidth / 2 + (int)Math.Round(amplitude * Math.Sin(i * 1.05));
                 ys[i] = top + i * step;
             }
 
-            // The road: a smooth S-curve between neighbouring nodes; solid where it is open, dashed where it is locked
-            var open = new StringBuilder();
-            var locked = new StringBuilder();
+            // The road: a smooth S-curve between neighbouring nodes
+            var road = new StringBuilder();
             for (int i = 0; i < n - 1; i++)
-            {
-                string segment = $"M{xs[i]} {ys[i]} C{xs[i]} {ys[i] + step / 2}, {xs[i + 1]} {ys[i + 1] - step / 2}, {xs[i + 1]} {ys[i + 1]} ";
-                if (i + 1 < OpenPathNodes) open.Append(segment); else locked.Append(segment);
-            }
+                road.Append($"M{xs[i]} {ys[i]} C{xs[i]} {ys[i] + step / 2}, {xs[i + 1]} {ys[i + 1] - step / 2}, {xs[i + 1]} {ys[i + 1]} ");
+            RoadPath = road.ToString();
 
-            var html = new StringBuilder();
-            html.Append("<div class=\"lp-panel lp-path\" style=\"height:" + height + "px\" role=\"list\" aria-label=\"The levels, in order\">");
-            html.Append("<svg class=\"lp-path-road\" viewBox=\"0 0 " + width + " " + height + "\" aria-hidden=\"true\" focusable=\"false\">");
-            html.Append("<path class=\"lp-road-locked\" d=\"" + locked + "\"/><path class=\"lp-road-open\" d=\"" + open + "\"/></svg>");
-
+            // One numbered stop per level, placed on the road
+            var nodes = new List<object>();
             for (int i = 0; i < n; i++)
             {
-                bool isOpen = i < OpenPathNodes;
-                LandingLevel level = d.Levels[i];
-                html.Append("<div class=\"lp-node " + (isOpen ? "is-open" : "is-locked") + "\" role=\"listitem\" style=\"left:" +
-                            (xs[i] * 100.0 / width).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + "%;top:" + ys[i] + "px\">");
-                html.Append("<span class=\"lp-node-dot\" aria-hidden=\"true\">");
-                if (isOpen)
-                    html.Append((i + 1).ToString());
-                else
-                    html.Append("<svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" focusable=\"false\"><path d=\"M7 11V8a5 5 0 0 1 10 0v3\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/><rect x=\"5\" y=\"11\" width=\"14\" height=\"10\" rx=\"2.5\" fill=\"currentColor\"/></svg>");
-                html.Append("</span>");
-                html.Append("<span class=\"lp-node-label\"><strong>" + HttpUtility.HtmlEncode(level.Name) + "</strong>" +
-                            "<small>" + level.Count.ToString("N0") + " characters" + (isOpen ? "" : " · locked") + "</small></span>");
-                html.Append("</div>");
+                nodes.Add(new
+                {
+                    Number = i + 1,
+                    Name = d.Levels[i].Name,
+                    Count = d.Levels[i].Count.ToString("N0"),
+                    Left = (xs[i] * 100.0 / PathWidth).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture),
+                    Top = ys[i]
+                });
             }
-            html.Append("</div>");
-            litPath.Text = html.ToString();
+            rptPath.DataSource = nodes;
+            rptPath.DataBind();
         }
 
         // ---------- 5 Preview strip ----------
 
         private void BuildTiles(LandingData d)
         {
-            var sb = new StringBuilder();
-            sb.Append("<ul class=\"lp-tiles\">");
-
             // The first few open tiles: a few kana, then a few kanji (all from the IsPreview set)
             List<LandingChar> kana = d.Preview.FindAll(c => c.Type != "Kanji");
             List<LandingChar> kanji = d.Preview.FindAll(c => c.Type == "Kanji");
@@ -143,39 +134,23 @@ namespace NihonCloud
             open.AddRange(kana.GetRange(0, Math.Min(3, kana.Count)));
             open.AddRange(kanji.GetRange(0, Math.Min(3, kanji.Count)));
 
+            var tiles = new List<object>();
             foreach (LandingChar c in open)
-            {
-                string hint = c.Type == "Kanji" ? (c.Meaning ?? c.Reading) : c.Reading;
-                sb.Append("<li><div class=\"lp-tile is-open\">" +
-                          "<span class=\"lp-tile-sym\" lang=\"ja\">" + HttpUtility.HtmlEncode(c.Symbol) + "</span>" +
-                          "<span class=\"lp-tile-hint\">" + HttpUtility.HtmlEncode(hint) + "</span></div></li>");
-            }
+                tiles.Add(new { c.Symbol, Hint = c.Type == "Kanji" ? (c.Meaning ?? c.Reading) : c.Reading });
+            rptTiles.DataSource = tiles;
+            rptTiles.DataBind();
 
-            sb.Append("</ul>");
-
-            // One button for the whole library (the locked levels are not listed one by one)
-            string registerUrl = HttpUtility.HtmlAttributeEncode(ResolveUrl("~/Register"));
-            // A new member starts on the first level, so the button says what registering opens
-            string label = d.Levels.Count > 0 && d.Levels[0].Count > 0
-                ? "Register free to learn all " + d.Levels[0].Count.ToString("N0") + " " + d.Levels[0].Name.ToLowerInvariant()
+            // Every level is open from the start, so the button counts every character
+            litRegisterLabel.Text = d.CharacterCount.HasValue && d.CharacterCount.Value > 0
+                ? "Register free to learn all " + d.CharacterCount.Value.ToString("N0") + " characters"
                 : "Register free";
-            sb.Append("<p class=\"mt-4\"><a class=\"lp-btn lp-btn-primary\" href=\"" + registerUrl + "\">" +
-                      HttpUtility.HtmlEncode(label) + "</a></p>");
-            litTiles.Text = sb.ToString();
-        }
-
-        private static string LockIcon()
-        {
-            return "<svg class=\"lp-lock\" viewBox=\"0 0 24 24\" width=\"26\" height=\"26\" aria-hidden=\"true\" focusable=\"false\">" +
-                   "<path d=\"M7 11V8a5 5 0 0 1 10 0v3\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/>" +
-                   "<rect x=\"5\" y=\"11\" width=\"14\" height=\"10\" rx=\"2.5\" fill=\"currentColor\"/></svg>";
         }
 
         // ---------- 6 Stats ----------
 
         private void BuildStats(LandingData d)
         {
-            var items = new List<string>();
+            var items = new List<object>();
             if (d.CharacterCount.HasValue && d.CharacterCount.Value > 0) items.Add(Stat(d.CharacterCount.Value, "characters to learn"));
             if (d.LevelCount.HasValue && d.LevelCount.Value > 0) items.Add(Stat(d.LevelCount.Value, "levels, from hiragana to kanji"));
             if (d.ExampleCount.HasValue && d.ExampleCount.Value > 0) items.Add(Stat(d.ExampleCount.Value, "example words"));
@@ -183,13 +158,13 @@ namespace NihonCloud
             if (d.AudioExampleCount.HasValue && d.AudioExampleCount.Value > 0) items.Add(Stat(d.AudioExampleCount.Value, "with native audio"));
 
             if (items.Count == 0) { secStats.Visible = false; return; }
-            litStats.Text = "<ul class=\"lp-stat-list\">" + string.Join("", items) + "</ul>";
+            rptStats.DataSource = items;
+            rptStats.DataBind();
         }
 
-        private static string Stat(int value, string label)
+        private static object Stat(int value, string label)
         {
-            return "<li class=\"lp-stat\"><span class=\"lp-stat-num\" data-count=\"" + value + "\">" + value.ToString("N0") +
-                   "</span><span class=\"lp-stat-label\">" + HttpUtility.HtmlEncode(label) + "</span></li>";
+            return new { Value = value, Shown = value.ToString("N0"), Label = label };
         }
 
         // ---------- data for landing.js ----------

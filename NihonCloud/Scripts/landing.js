@@ -325,23 +325,6 @@ var LandingStroke = (function () {
         };
     }
 
-    // ---------------------------------------------------------------- scroll-in fades
-
-    function initFades() {
-        var items = document.querySelectorAll('.lp-fade');
-        if (!items.length) return;
-        if (!('IntersectionObserver' in window) || reducedMotion) {
-            for (var i = 0; i < items.length; i++) items[i].classList.add('is-in');
-            return;
-        }
-        var observer = new IntersectionObserver(function (entries) {
-            entries.forEach(function (entry) {
-                if (entry.isIntersecting) { entry.target.classList.add('is-in'); observer.unobserve(entry.target); }
-            });
-        }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
-        for (var j = 0; j < items.length; j++) observer.observe(items[j]);
-    }
-
     // ---------------------------------------------------------------- stats count-up
 
     function initCountUp() {
@@ -598,7 +581,6 @@ var LandingStroke = (function () {
         });
     }
 
-    initFades();
     initCountUp();
     initHero();
     initTry();

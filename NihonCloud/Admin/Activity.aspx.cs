@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
-using System.Text;
 using System.Web;
 
 namespace NihonCloud.Admin
@@ -19,8 +18,7 @@ namespace NihonCloud.Admin
 
         protected void Page_Load(object sender, EventArgs e)
         {
-            // The form posts back to this address. Set here because ASP.NET's own version re-reads
-            // the raw search and would stop the page on a <.
+            // Set here: ASP.NET's own form address would stop the page on a < in the search
             Form.Action = Request.Unvalidated.RawUrl;
 
             if (IsPostBack) return;
@@ -76,14 +74,11 @@ namespace NihonCloud.Admin
         private void LoadActivity()
         {
             // Type pills keep the other filters
-            var pills = new StringBuilder();
+            var pills = new List<object>();
             for (int i = 0; i < Types.Length; i++)
-            {
-                bool active = Types[i] == Type;
-                pills.Append("<li class=\"nav-item\"><a class=\"nav-link" + (active ? " active\" aria-current=\"page" : "") +
-                             "\" href=\"" + Server.HtmlEncode(Url(Types[i], Range, Search, 1)) + "\">" + TypeNames[i] + "</a></li>");
-            }
-            litTypes.Text = pills.ToString();
+                pills.Add(new { Text = TypeNames[i], Url = Url(Types[i], Range, Search, 1), Active = Types[i] == Type });
+            rptTypes.DataSource = pills;
+            rptTypes.DataBind();
             lnkClear.NavigateUrl = Url(Type, "30", "", 1);
 
             // null = no time limit
@@ -145,21 +140,7 @@ namespace NihonCloud.Admin
                                                   : $"Showing {from:N0}-{to:N0} of {total:N0} events";
             }
 
-            if (pages > 1)
-            {
-                var pager = new StringBuilder();
-                pager.Append(PagerItem("Previous", Url(Type, Range, Search, page - 1), page > 1));
-                pager.Append("<li class=\"page-item disabled\"><span class=\"page-link\">Page " + page + " of " + pages + "</span></li>");
-                pager.Append(PagerItem("Next", Url(Type, Range, Search, page + 1), page < pages));
-                litPager.Text = pager.ToString();
-            }
-        }
-
-        private string PagerItem(string text, string url, bool enabled)
-        {
-            return enabled
-                ? "<li class=\"page-item\"><a class=\"page-link\" href=\"" + Server.HtmlEncode(url) + "\">" + text + "</a></li>"
-                : "<li class=\"page-item disabled\"><span class=\"page-link\">" + text + "</span></li>";
+            pager.Show(page, pages, p => Url(Type, Range, Search, p));
         }
 
         // The Activity column: what happened, with a badge for quiz scores and a link to forum posts

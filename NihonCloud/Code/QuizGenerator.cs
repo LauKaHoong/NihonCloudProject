@@ -7,7 +7,6 @@ namespace NihonCloud
 {
     // Builds one quiz attempt. The correct answers are written to QuizAttemptQuestions
     // and stay on the server; the page never sends them to the browser before submission.
-    // The caller must check LevelAccess.IsLevelUnlocked first.
     public static class QuizGenerator
     {
         private static readonly Random Rng = new Random();
@@ -44,7 +43,6 @@ namespace NihonCloud
             List<Question> questions = MakeQuestions(userId, levelId, mode);
             if (questions.Count == 0) return 0;
 
-            // Save the attempt and its questions (status InProgress until it is submitted)
             int attemptId = Convert.ToInt32(Db.Scalar(@"
                 INSERT INTO QuizAttempts (UserID, LevelID, Mode, Status, TotalQuestions, StartedAt)
                 VALUES (@userId, @levelId, @mode, 'InProgress', @total, SYSDATETIME());
@@ -67,14 +65,12 @@ namespace NihonCloud
             return attemptId;
         }
 
-        // For the admin dashboard: can a level quiz be made on this level at all, with the question types
-        // that are switched on? Asks the same way Create does, as a member who has never seen the level, and saves nothing.
+        // For the admin dashboard: can a quiz be made on this level with the question types switched on? Saves nothing.
         public static bool CanMakeLevelQuiz(int levelId)
         {
             return MakeQuestions(0, levelId, "Level").Count > 0;
         }
 
-        // The questions for one attempt, not yet saved. Empty when none could be made.
         private static List<Question> MakeQuestions(int userId, int levelId, string mode)
         {
             int questionCount = Convert.ToInt32(
@@ -105,9 +101,8 @@ namespace NihonCloud
                 if (!examples.ContainsKey(id)) examples[id] = ex;
             }
 
-            // Which characters may be asked, and how likely each is.
-            // Strength runs from 0 (new) to 5 (known well); the weaker the character, the bigger its weight.
-            // Last answer wrong > never asked > asked before, so weak and new characters come up most.
+            // How likely each character is to be asked. Strength runs from 0 (new) to 5 (known well), and
+            // last answer wrong > never asked > asked before, so weak and new characters come up most.
             var pool = new List<KeyValuePair<DataRow, double>>();
             foreach (DataRow row in characters.Rows)
             {
@@ -120,7 +115,6 @@ namespace NihonCloud
                 double weight;
                 if (mode == "Mistakes")
                 {
-                    // Only wrong answers get this far
                     weight = 5.0 + (5.0 - strength);           // 5.0 to 10.0
                 }
                 else if (wrong)

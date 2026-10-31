@@ -80,13 +80,6 @@ namespace NihonCloud.Member
         // Review mistakes: a new quiz on this level with only the characters answered wrong
         protected void btnReview_Click(object sender, EventArgs e)
         {
-            if (!LevelAccess.IsLevelUnlocked(levelId))
-            {
-                lblMessage.Text = "That level is locked.";
-                lblMessage.Visible = true;
-                return;
-            }
-
             int attemptId = QuizGenerator.Create(CurrentUser.UserId, levelId, "Mistakes");
             if (attemptId == 0)
             {

@@ -27,8 +27,7 @@ namespace NihonCloud.Member
                     return;
                 }
 
-                // Only Quiz.aspx's own fetch() calls add this header. A form on another site can't,
-                // so it can't change answers in a logged-in member's name.
+                // Only the page's own fetch() sends this header, so a form on another site can't post in the member's name
                 if (!string.Equals(context.Request.HttpMethod, "POST", StringComparison.OrdinalIgnoreCase)
                     || context.Request.Headers["X-Requested-With"] != "fetch")
                 {
@@ -69,7 +68,6 @@ namespace NihonCloud.Member
             }
             catch (Exception ex)
             {
-                // the real message only goes out while the site is in debug mode
                 Fail(context, 500, context.IsDebuggingEnabled ? ex.Message : "Something went wrong. Please try again.");
             }
         }

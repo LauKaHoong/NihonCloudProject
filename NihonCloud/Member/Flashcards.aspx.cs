@@ -30,7 +30,7 @@ namespace NihonCloud.Member
 
         private void LoadFilters()
         {
-            ddlLevelFilter.DataSource = LevelAccess.UnlockedLevels();
+            ddlLevelFilter.DataSource = Db.Query("SELECT LevelID, LevelName FROM Levels ORDER BY SortOrder");
             ddlLevelFilter.DataTextField = "LevelName";
             ddlLevelFilter.DataValueField = "LevelID";
             ddlLevelFilter.DataBind();
@@ -114,8 +114,7 @@ namespace NihonCloud.Member
                 FROM Characters c
                 JOIN Levels l ON l.LevelID = c.LevelID
                 LEFT JOIN CharacterMastery m ON m.CharacterID = c.CharacterID AND m.UserID = @userId
-                WHERE " + LevelAccess.UnlockedRule + @"
-                  AND (@levelId = 0 OR c.LevelID = @levelId)
+                WHERE (@levelId = 0 OR c.LevelID = @levelId)
                   AND (@deckId = 0 OR c.CharacterID IN (SELECT di.CharacterID
                                                         FROM CustomDeckItems di JOIN CustomDecks d ON d.DeckID = di.DeckID
                                                         WHERE di.DeckID = @deckId AND d.UserID = @userId))
@@ -124,8 +123,8 @@ namespace NihonCloud.Member
                        OR c.KunyomiRomaji LIKE @like OR c.OnyomiRomaji LIKE @like)" +
                 (progress == null ? "" : " AND " + progress) + @"
                 ORDER BY l.SortOrder, c.SortOrder",
-                LevelAccess.Parameters(Db.P("@levelId", levelId), Db.P("@deckId", deckId),
-                                       Db.P("@search", search), Db.P("@like", like)));
+                Db.P("@userId", CurrentUser.UserId), Db.P("@levelId", levelId), Db.P("@deckId", deckId),
+                Db.P("@search", search), Db.P("@like", like));
             ShowLevel = levelId == 0;   // the level name on the front only helps when levels are mixed
             rptFlashcards.DataSource = cards;
             rptFlashcards.DataBind();

@@ -114,13 +114,13 @@ namespace NihonCloud.Member
         protected global::System.Web.UI.WebControls.Repeater rptPosts;
 
         /// <summary>
-        /// litPager control.
+        /// pager control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Literal litPager;
+        protected global::NihonCloud.Controls.Pager pager;
 
         /// <summary>
         /// pnlPost control.

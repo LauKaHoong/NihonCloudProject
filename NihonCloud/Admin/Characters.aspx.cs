@@ -12,8 +12,7 @@ namespace NihonCloud.Admin
     {
         protected void Page_Load(object sender, EventArgs e)
         {
-            // The form posts back to this address. Set here because ASP.NET's own version re-reads
-            // the raw search and would stop the page on a <.
+            // Set here: ASP.NET's own form address would stop the page on a < in the search
             Form.Action = Request.Unvalidated.RawUrl;
 
             if (IsPostBack) return;

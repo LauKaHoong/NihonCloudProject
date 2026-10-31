@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Data;
 using System.Web;
 
@@ -29,7 +30,7 @@ namespace NihonCloud.Member
                 WHERE c.CharacterID = @id", Db.P("@id", characterId));
 
             DataRow c = found.Rows.Count == 0 ? null : found.Rows[0];
-            if (c == null || !LevelAccess.IsLevelUnlocked((int)c["LevelID"])) { Response.Redirect("~/Member/Library"); return; }
+            if (c == null) { Response.Redirect("~/Member/Library"); return; }
             int levelId = (int)c["LevelID"];
             lnkBack.NavigateUrl = "~/Member/Library?level=" + levelId;
 
@@ -42,7 +43,7 @@ namespace NihonCloud.Member
             int strokes = Convert.ToInt32(c["StrokeCount"]);
             litTypeLevel.Text = Server.HtmlEncode($"{c["LevelName"]} · {strokes} {(strokes == 1 ? "stroke" : "strokes")}");
             litMeaning.Text = isKanji ? Server.HtmlEncode(Convert.ToString(c["Meaning"])) : "Sound: " + Server.HtmlEncode((string)c["Romaji"]);
-            litReadings.Text = isKanji ? ReadingsHtml(c) : "";
+            ShowReadings(c, isKanji);
 
             // What "Hear it" says: kana say themselves; kanji say their first kun'yomi, else on'yomi
             string reading = symbol;
@@ -67,14 +68,15 @@ namespace NihonCloud.Member
                                  "\", audio: " + (audioUrl == null ? "null" : "\"" + HttpUtility.JavaScriptStringEncode(audioUrl) + "\"") + " };</script>";
         }
 
-        private string ReadingsHtml(DataRow c)
+        // Kanji show their readings; kana have none
+        private void ShowReadings(DataRow c, bool isKanji)
         {
-            string html = "";
-            if (c["Onyomi"] != DBNull.Value)
-                html += $"On'yomi: <span lang=\"ja\">{Server.HtmlEncode((string)c["Onyomi"])}</span> ({Server.HtmlEncode(Convert.ToString(c["OnyomiRomaji"]))})<br />";
-            if (c["Kunyomi"] != DBNull.Value)
-                html += $"Kun'yomi: <span lang=\"ja\">{Server.HtmlEncode((string)c["Kunyomi"])}</span> ({Server.HtmlEncode(Convert.ToString(c["KunyomiRomaji"]))})";
-            return html;
+            phOnyomi.Visible = isKanji && c["Onyomi"] != DBNull.Value;
+            phKunyomi.Visible = isKanji && c["Kunyomi"] != DBNull.Value;
+            litOnyomi.Text = Convert.ToString(c["Onyomi"]);
+            litOnyomiRomaji.Text = Convert.ToString(c["OnyomiRomaji"]);
+            litKunyomi.Text = Convert.ToString(c["Kunyomi"]);
+            litKunyomiRomaji.Text = Convert.ToString(c["KunyomiRomaji"]);
         }
 
         // Up to five example words, this character highlighted, each with a speaker button.
@@ -87,30 +89,32 @@ namespace NihonCloud.Member
 
             if (examples.Rows.Count == 0) { pnlExample.Visible = false; return; }
 
-            string encodedSymbol = Server.HtmlEncode(symbol);
-            var html = new System.Text.StringBuilder();
+            highlightSymbol = symbol;
+            var words = new List<object>();
             foreach (DataRow ex in examples.Rows)
             {
                 string word = (string)ex["Word"];
                 string reading = ex["Reading"] == DBNull.Value ? "" : (string)ex["Reading"];
-                string wordHtml = Server.HtmlEncode(word)
-                    .Replace(encodedSymbol, "<span class=\"text-primary fw-bold\">" + encodedSymbol + "</span>");
-                string detail = reading.Length > 0 ? reading + " \u00B7 " + ex["Meaning"] : Convert.ToString(ex["Meaning"]);
-                string url = AudioFile.UrlOrNull(ex["AudioPath"]);
-
-                html.Append("<li class=\"d-flex align-items-center gap-2 py-2 border-top\">");
-                html.Append("<div class=\"flex-grow-1\"><div class=\"fs-4\" lang=\"ja\">" + wordHtml + "</div>");
-                html.Append("<div class=\"small\">" + Server.HtmlEncode(detail) + "</div></div>");
-                html.Append("<button type=\"button\" class=\"btn btn-outline-primary btn-sm flex-shrink-0\"" +
-                            (url != null ? " data-audio=\"" + Server.HtmlEncode(url) + "\"" : "") +
-                            " data-say=\"" + Server.HtmlEncode(reading.Length > 0 ? reading : word) + "\"" +
-                            " aria-label=\"Hear " + Server.HtmlEncode(word) + "\">" +
-                            "<svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" aria-hidden=\"true\" focusable=\"false\">" +
-                            "<path d=\"M4 9v6h4l5 4V5L8 9H4z\" fill=\"currentColor\"/>" +
-                            "<path d=\"M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg></button>");
-                html.Append("</li>");
+                words.Add(new
+                {
+                    Word = word,
+                    Detail = reading.Length > 0 ? reading + " \u00B7 " + ex["Meaning"] : Convert.ToString(ex["Meaning"]),
+                    Audio = AudioFile.UrlOrNull(ex["AudioPath"]),
+                    Say = reading.Length > 0 ? reading : word
+                });
             }
-            litExamples.Text = html.ToString();
+            rptExamples.DataSource = words;
+            rptExamples.DataBind();
+        }
+
+        private string highlightSymbol;
+
+        // An example word, encoded, with this page's character in bold
+        protected string Highlight(object word)
+        {
+            string encodedSymbol = Server.HtmlEncode(highlightSymbol);
+            return Server.HtmlEncode(Convert.ToString(word))
+                .Replace(encodedSymbol, "<span class=\"text-primary fw-bold\">" + encodedSymbol + "</span>");
         }
 
         // Previous / next character in the same level

@@ -24,13 +24,13 @@ namespace NihonCloud.Member
         protected global::System.Web.UI.WebControls.Label lblMessage;
 
         /// <summary>
-        /// litLevels control.
+        /// rptLevels control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Literal litLevels;
+        protected global::System.Web.UI.WebControls.Repeater rptLevels;
 
         /// <summary>
         /// pnlSearch control.
@@ -87,12 +87,12 @@ namespace NihonCloud.Member
         protected global::System.Web.UI.WebControls.Repeater rptChars;
 
         /// <summary>
-        /// litPager control.
+        /// pager control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Literal litPager;
+        protected global::NihonCloud.Controls.Pager pager;
     }
 }

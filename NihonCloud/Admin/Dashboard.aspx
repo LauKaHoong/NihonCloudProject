@@ -8,7 +8,16 @@
 
         <%-- site totals --%>
         <div class="row g-3 mb-4">
-            <asp:Literal ID="litStats" runat="server" />
+            <asp:Repeater ID="rptStats" runat="server">
+                <ItemTemplate>
+                    <div class="col-4">
+                        <div class="nc-stat h-100">
+                            <div class="nc-stat-value"><%#: Eval("Value") %></div>
+                            <div class="nc-stat-label"><%#: Eval("Label") %></div>
+                        </div>
+                    </div>
+                </ItemTemplate>
+            </asp:Repeater>
         </div>
 
         <%-- only shown when something is waiting for the admin --%>

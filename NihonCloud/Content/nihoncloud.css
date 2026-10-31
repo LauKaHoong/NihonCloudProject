@@ -397,14 +397,6 @@ h1, h2, h3, h4, h5 {
     color: var(--nc-muted);
 }
 
-.nc-tile.is-locked {
-    opacity: .6;
-    box-shadow: none;
-    background: var(--nc-tint);
-    border-style: dashed;
-    pointer-events: none;
-}
-
 /* ---------- forms ---------- */
 .form-label {
     font-weight: 600;
@@ -836,21 +828,6 @@ h1, h2, h3, h4, h5 {
         white-space: nowrap;
     }
 
-    .nc-card-tile.is-done {
-        background: #E3F2E9;
-        border-color: #BFE0CC;
-        box-shadow: 0 3px 0 #BFE0CC;
-    }
-
-.nc-tile-check {
-    position: absolute;
-    top: .4rem;
-    right: .55rem;
-    color: var(--nc-good);
-    font-weight: 700;
-    font-size: .95rem;
-}
-
 /* ---------- back link (admin and member sub-pages) ---------- */
 .nc-back-link {
     display: inline-flex;
@@ -878,22 +855,6 @@ h1, h2, h3, h4, h5 {
 
     .nc-back-link:hover .nc-back-arrow {
         transform: translateX(-3px);
-    }
-
-/* ---------- choice lists: an asp:RadioButtonList with RepeatLayout="Flow" and CssClass="nc-choice-list" ---------- */
-.nc-choice-list {
-    display: block;
-    line-height: 2.1;
-}
-
-    .nc-choice-list input[type="radio"] {
-        accent-color: var(--nc-primary);
-        margin-right: .45rem;
-        vertical-align: -.1em;
-    }
-
-    .nc-choice-list label {
-        cursor: pointer;
     }
 
 /* ---------- Quiz result: score ring and mistake cards ---------- */
@@ -1377,4 +1338,43 @@ a.nc-thread-mark {
         .nc-thread:hover {
             transform: none;
         }
+}
+
+/* ---------- fixed sizes (these used to be style="" attributes in the pages) ---------- */
+/* Writing: the stroke-order box and the three practice boxes. nihon-stroke.js draws at the box's width. */
+.nc-stroke-watch {
+    width: 260px;
+    height: 260px;
+}
+
+.nc-stroke-practice {
+    width: 200px;
+    height: 200px;
+}
+
+/* Admin character editor: the live preview of the symbol */
+.nc-preview-sheet {
+    width: 160px;
+    height: 160px;
+}
+
+.nc-preview-glyph {
+    font-size: 6rem;
+    line-height: 1;
+    color: var(--nc-primary-dark);
+}
+
+/* Progress: the overall bar is thinner than Bootstrap's default */
+.nc-progress-thin {
+    height: 10px;
+}
+
+/* Forum: the one-character box */
+.nc-input-char {
+    max-width: 7rem;
+}
+
+/* Admin forum: keep the line breaks members typed */
+.nc-keep-lines {
+    white-space: pre-line;
 }

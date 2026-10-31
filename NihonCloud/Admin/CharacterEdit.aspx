@@ -114,12 +114,12 @@
             <div class="col-lg-4">
                 <section class="nc-panel nc-panel-tint text-center">
                     <h2 class="h6 text-muted mb-3">Preview</h2>
-                    <div class="nc-sheet mx-auto d-flex align-items-center justify-content-center" style="width: 160px; height: 160px;">
-                        <span id="previewGlyph" lang="ja" style="font-size: 6rem; line-height: 1; color: var(--nc-primary-dark);"></span>
+                    <div class="nc-sheet nc-preview-sheet mx-auto d-flex align-items-center justify-content-center">
+                        <span id="previewGlyph" class="nc-preview-glyph" lang="ja"></span>
                     </div>
                     <asp:PlaceHolder ID="phCurrentAudio" runat="server" Visible="false">
                         <p class="small text-muted mt-3 mb-2">Current recording</p>
-                        <audio controls preload="none" src='<%: CurrentAudioUrl %>' style="width: 100%;"></audio>
+                        <audio controls preload="none" src='<%: CurrentAudioUrl %>' class="w-100"></audio>
                         <p class="small text-muted mt-2 mb-0">Choose a new file to replace it.</p>
                     </asp:PlaceHolder>
                 </section>

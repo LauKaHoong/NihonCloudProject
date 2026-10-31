@@ -1,66 +1,9 @@
 ﻿<%@ Page Title="Quiz" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Quiz.aspx.cs" Inherits="NihonCloud.Member.Quiz" %>
 
 <asp:Content ID="QuizHead" ContentPlaceHolderID="HeadContent" runat="server">
-    <%-- Page-only styles. Colours come from the theme tokens in nihoncloud.css. --%>
-    <style>
-        /* ---------- tiles: a RadioButtonList (input, label, input, label...) with each input hidden behind its label ---------- */
-        .qz-tiles { display: grid; gap: .6rem; }
-        .qz-tiles input { position: absolute; opacity: 0; width: 1px; height: 1px; scroll-margin-top: 9rem; }   /* room for the pinned progress bar when jumped to */
-        .qz-tiles label { display: flex; align-items: center; gap: .75rem; height: 100%; margin: 0; padding: .8rem 1rem;
-                          border: 2px solid var(--nc-guide); border-radius: 12px; background: var(--nc-surface); color: var(--nc-text);
-                          cursor: pointer; box-shadow: 0 3px 0 var(--nc-guide); transition: border-color .15s ease, background-color .15s ease, box-shadow .15s ease; }
-        .qz-tiles label:hover { border-color: var(--nc-primary); }
-        .qz-tiles input:checked + label { border-color: var(--nc-primary); background: var(--nc-tint); box-shadow: 0 3px 0 var(--nc-primary); }
-        .qz-tiles input:focus-visible + label { outline: 3px solid var(--nc-primary); outline-offset: 2px; }
-
-        /* the start page's two modes */
-        .qz-modes { grid-template-columns: 1fr 1fr; }
-        .qz-modes label { flex-direction: column; align-items: flex-start; gap: .2rem; }
-        .qz-mode-title { font-weight: 700; color: var(--nc-primary-dark); }
-        .qz-mode-text { font-size: .9rem; color: var(--nc-muted); line-height: 1.4; }
-
-        /* answer options: a lettered tile each, two across on wider screens */
-        .qz-options { grid-template-columns: 1fr 1fr; counter-reset: option; }
-        .qz-options label { font-size: 1.1rem; }
-        .qz-options label::before { counter-increment: option; content: counter(option, upper-alpha);
-                                    flex: none; display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%;
-                                    background: var(--nc-tint); color: var(--nc-primary-dark); font-size: .9rem; font-weight: 700; }
-        .qz-options input:checked + label::before { background: var(--nc-primary); color: #fff; }
-
-        /* ---------- unfinished quizzes ---------- */
-        .qz-unfinished { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; padding: .85rem 0; border-top: 1px solid var(--nc-border); }
-        .qz-unfinished:first-of-type { border-top: 0; padding-top: 0; }
-        .qz-unfinished-name { font-weight: 700; }
-        .qz-mini-bar { width: 120px; height: 6px; border-radius: 999px; background: var(--nc-surface); overflow: hidden; display: block; margin: .4rem 0 .3rem; }
-        .qz-mini-bar span { display: block; height: 100%; background: var(--nc-primary); }
-
-        /* ---------- answering: progress bar that stays in view ---------- */
-        .qz-progress { position: sticky; top: 0; z-index: 10; margin: 0 0 1.25rem; padding: .85rem 1.1rem;
-                       background: var(--nc-surface); border: 1px solid var(--nc-border); border-radius: var(--nc-radius); box-shadow: 0 10px 24px -20px rgba(60, 52, 137, .7); }
-        .qz-progress-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem; margin-bottom: .5rem; }
-        .qz-progress-count { font-weight: 700; }
-        .qz-save { font-size: .9rem; color: var(--nc-muted); }
-        .qz-save.is-error { color: var(--nc-bad); }
-        .qz-bar { height: 8px; border-radius: 999px; background: var(--nc-tint); overflow: hidden; }
-        .qz-bar span { display: block; height: 100%; width: 0; background: var(--nc-primary); transition: width .3s ease; }
-
-        .qz-question { position: relative; }
-        .qz-question-head { display: flex; align-items: baseline; gap: .75rem; margin-bottom: .9rem; }
-        .qz-no { flex: none; display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
-                 background: var(--nc-tint); color: var(--nc-primary-dark); font-weight: 700; font-size: .95rem; }
-        .qz-question.is-answered .qz-no { background: var(--nc-primary); color: #fff; }
-        .qz-prompt { font-size: 1.2rem; font-weight: 600; line-height: 1.45; margin: 0; }
-
-        .qz-finish { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; margin-top: 1.5rem; }
-        .qz-left { color: var(--nc-muted); }
-
-        @media (max-width: 575.98px) {
-            .qz-modes, .qz-options { grid-template-columns: 1fr; }
-        }
-        @media (prefers-reduced-motion: reduce) {
-            .qz-tiles label, .qz-bar span { transition: none; }
-        }
-    </style>
+    <asp:PlaceHolder runat="server">
+        <link href="<%: NihonCloud.StyleSheet.Url("~/Content/quiz.css") %>" rel="stylesheet" />
+    </asp:PlaceHolder>
 </asp:Content>
 
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">

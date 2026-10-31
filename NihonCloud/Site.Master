@@ -13,14 +13,14 @@
     </asp:PlaceHolder>
 
     <webopt:bundlereference runat="server" path="~/Content/css" />
-    <%-- ?v= changes whenever the file is saved, so browsers never keep showing an old copy --%>
+    <%-- StyleSheet.Url adds ?v=, which changes whenever the file is saved, so browsers never keep showing an old copy --%>
     <asp:PlaceHolder runat="server">
-        <link href="<%: ResolveUrl("~/Content/nihoncloud.css") %>?v=<%: System.IO.File.GetLastWriteTimeUtc(Server.MapPath("~/Content/nihoncloud.css")).Ticks %>" rel="stylesheet" />
+        <link href="<%: NihonCloud.StyleSheet.Url("~/Content/nihoncloud.css") %>" rel="stylesheet" />
     </asp:PlaceHolder>
     <link href="~/Content/logo.svg" rel="icon" type="image/svg+xml" />
     <link href="~/favicon.ico" rel="shortcut icon" type="image/x-icon" />
 
-    <%-- Pages can add their own stylesheet here (the landing page does) --%>
+    <%-- Pages can add their own stylesheet here --%>
     <asp:ContentPlaceHolder ID="HeadContent" runat="server">
     </asp:ContentPlaceHolder>
 </head>
@@ -28,7 +28,6 @@
     <form runat="server">
         <asp:ScriptManager runat="server">
             <Scripts>
-                <%--To learn more about bundling scripts in ScriptManager see https://go.microsoft.com/fwlink/?LinkID=301884 --%>
                 <%--Framework Scripts--%>
                 <asp:ScriptReference Name="MsAjaxBundle" />
                 <asp:ScriptReference Name="jquery" />
@@ -41,7 +40,6 @@
                 <asp:ScriptReference Name="WebParts.js" Assembly="System.Web" Path="~/Scripts/WebForms/WebParts.js" />
                 <asp:ScriptReference Name="Focus.js" Assembly="System.Web" Path="~/Scripts/WebForms/Focus.js" />
                 <asp:ScriptReference Name="WebFormsBundle" />
-                <%--Site Scripts--%>
             </Scripts>
         </asp:ScriptManager>
 

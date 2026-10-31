@@ -64,10 +64,9 @@ namespace NihonCloud.Member
                 SELECT c.CharacterID, c.Symbol + ' - ' + c.Romaji + ' (' + l.LevelName + ')' AS DisplayText
                 FROM Characters c
                 JOIN Levels l ON l.LevelID = c.LevelID
-                WHERE " + LevelAccess.UnlockedRule + @"
-                  AND c.CharacterID NOT IN (SELECT CharacterID FROM CustomDeckItems WHERE DeckID = @deckId)
+                WHERE c.CharacterID NOT IN (SELECT CharacterID FROM CustomDeckItems WHERE DeckID = @deckId)
                 ORDER BY l.SortOrder, c.SortOrder",
-                LevelAccess.Parameters(Db.P("@deckId", deckId)));
+                Db.P("@deckId", deckId));
             ddlAvailableCharacters.DataTextField = "DisplayText";
             ddlAvailableCharacters.DataValueField = "CharacterID";
             ddlAvailableCharacters.DataBind();
@@ -86,10 +85,10 @@ namespace NihonCloud.Member
             Db.Execute(@"
                 INSERT INTO CustomDeckItems (DeckID, CharacterID)
                 SELECT @deckId, c.CharacterID
-                FROM Characters c JOIN Levels l ON l.LevelID = c.LevelID
-                WHERE c.CharacterID = @characterId AND " + LevelAccess.UnlockedRule + @"
+                FROM Characters c
+                WHERE c.CharacterID = @characterId
                   AND NOT EXISTS (SELECT 1 FROM CustomDeckItems WHERE DeckID = @deckId AND CharacterID = @characterId)",
-                LevelAccess.Parameters(Db.P("@deckId", deckId), Db.P("@characterId", characterId)));
+                Db.P("@deckId", deckId), Db.P("@characterId", characterId));
 
             LoadDeckCharacters();
             LoadAvailableCharacters();

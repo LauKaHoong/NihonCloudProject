@@ -5,11 +5,9 @@ using System.Web.SessionState;
 
 namespace NihonCloud.Member
 {
-    // Saves a finished writing practice (Writing.aspx talks to this with fetch() when box 3, from memory, is done):
+    // Saves a finished writing practice (Writing.aspx calls this with fetch() when box 3, from memory, is done):
     //   POST character=<CharacterID> mistakes=<mistakes in box 3>
-    // Every finish is one more writing attempt. 0 or 1 mistakes counts as written from memory, the same rule as
-    // the message on the page, and once earned it stays. The strokes are checked in the browser, so the result
-    // is the member's own record of their practice.
+    // Each finish is one more attempt; 0 or 1 mistakes counts as written from memory, and once earned it stays.
     public class WritingProgress : IHttpHandler, IRequiresSessionState
     {
         public bool IsReusable { get { return false; } }
@@ -28,8 +26,7 @@ namespace NihonCloud.Member
                     return;
                 }
 
-                // Only Writing.aspx's own fetch() calls add this header. A form on another site can't,
-                // so it can't save practice in a logged-in member's name.
+                // Only the page's own fetch() sends this header, so a form on another site can't post in the member's name
                 if (!string.Equals(context.Request.HttpMethod, "POST", StringComparison.OrdinalIgnoreCase)
                     || context.Request.Headers["X-Requested-With"] != "fetch")
                 {
@@ -75,7 +72,6 @@ namespace NihonCloud.Member
             }
             catch (Exception ex)
             {
-                // the real message only goes out while the site is in debug mode
                 Fail(context, 500, context.IsDebuggingEnabled ? ex.Message : "Something went wrong, so this practice wasn't saved.");
             }
         }

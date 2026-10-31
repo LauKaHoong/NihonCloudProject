@@ -33,13 +33,13 @@ namespace NihonCloud.Member
         protected global::System.Web.UI.WebControls.Literal litLead;
 
         /// <summary>
-        /// litStats control.
+        /// rptStats control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Literal litStats;
+        protected global::System.Web.UI.WebControls.Repeater rptStats;
 
         /// <summary>
         /// litHubTitle control.
@@ -78,30 +78,39 @@ namespace NihonCloud.Member
         protected global::System.Web.UI.WebControls.DropDownList ddlGoal;
 
         /// <summary>
-        /// litStart control.
+        /// phDone control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Literal litStart;
+        protected global::System.Web.UI.WebControls.PlaceHolder phDone;
 
         /// <summary>
-        /// litWeak control.
+        /// lnkStart control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Literal litWeak;
+        protected global::System.Web.UI.WebControls.HyperLink lnkStart;
 
         /// <summary>
-        /// litTools control.
+        /// phWeak control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Literal litTools;
+        protected global::System.Web.UI.WebControls.PlaceHolder phWeak;
+
+        /// <summary>
+        /// rptWeak control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Repeater rptWeak;
     }
 }

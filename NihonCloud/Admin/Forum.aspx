@@ -21,7 +21,7 @@
                         CausesValidation="false" OnClick="btnDeletePost_Click"
                         OnClientClick="return confirm('Delete this post and all its replies? This cannot be undone.');" />
                 </div>
-                <p class="mb-0 nc-wrap" style="white-space: pre-line;"><asp:Literal ID="litContent" runat="server" /></p>
+                <p class="mb-0 nc-wrap nc-keep-lines"><asp:Literal ID="litContent" runat="server" /></p>
             </section>
 
             <h3 class="h5 mb-3">Replies</h3>
@@ -32,7 +32,7 @@
                         <asp:TemplateField HeaderText="Reply">
                             <ItemTemplate>
                                 <div class="small text-muted mb-1"><%#: Eval("Username") %> · <%# Eval("CreatedAt", "{0:d MMM yyyy, HH:mm}") %></div>
-                                <div class="nc-wrap" style="white-space: pre-line;"><%#: Eval("Content") %></div>
+                                <div class="nc-wrap nc-keep-lines"><%#: Eval("Content") %></div>
                             </ItemTemplate>
                         </asp:TemplateField>
                         <asp:TemplateField>

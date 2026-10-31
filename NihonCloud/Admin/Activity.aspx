@@ -1,4 +1,5 @@
 <%@ Page Title="Activity" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Activity.aspx.cs" Inherits="NihonCloud.Admin.Activity" %>
+<%@ Register Src="~/Controls/Pager.ascx" TagPrefix="nc" TagName="Pager" %>
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
     <div class="nc-admin">
         <a runat="server" href="~/Admin/Dashboard" class="nc-back-link"><span class="nc-back-arrow" aria-hidden="true">&larr;</span> Back to dashboard</a>
@@ -9,7 +10,14 @@
 
         <%-- type: All, Members, Quizzes, Forum --%>
         <ul class="nav nav-pills mb-3 flex-wrap gap-1">
-            <asp:Literal ID="litTypes" runat="server" />
+            <asp:Repeater ID="rptTypes" runat="server">
+                <ItemTemplate>
+                    <li class="nav-item">
+                        <a class='<%# (bool)Eval("Active") ? "nav-link active" : "nav-link" %>'
+                           aria-current='<%# (bool)Eval("Active") ? "page" : "false" %>' href='<%#: Eval("Url") %>'><%#: Eval("Text") %></a>
+                    </li>
+                </ItemTemplate>
+            </asp:Repeater>
         </ul>
 
         <asp:Panel ID="pnlSearch" runat="server" DefaultButton="btnSearch" CssClass="nc-panel nc-panel-tint mb-3">
@@ -64,7 +72,7 @@
         </asp:Panel>
 
         <nav aria-label="Activity pages">
-            <ul class="pagination"><asp:Literal ID="litPager" runat="server" /></ul>
+            <ul class="pagination"><nc:Pager ID="pager" runat="server" /></ul>
         </nav>
     </div>
 </asp:Content>

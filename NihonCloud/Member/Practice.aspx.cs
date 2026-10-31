@@ -1,7 +1,5 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Data;
-using System.Text;
 
 namespace NihonCloud.Member
 {
@@ -74,61 +72,55 @@ namespace NihonCloud.Member
             BuildStats(userId, streak, status);
             BuildHub(status);
             BuildWeak(userId);
-            BuildTools();
         }
 
         // ---------- page pieces ----------
 
         private void BuildStats(int userId, int streak, DailyPractice.Status status)
         {
-            var sb = new StringBuilder();
-            sb.Append(Stat(streak.ToString(), "day streak"));
-            sb.Append(Stat(status.Touched + " / " + status.Total, "studied today"));
-
-
             int seen = Convert.ToInt32(Db.Scalar(@"
                 SELECT COUNT(*) FROM CharacterMastery
                 WHERE UserID = @u AND (QuizSeen > 0 OR WritingAttempts > 0 OR LastReviewedAt IS NOT NULL)", Db.P("@u", userId)));
             int all = Convert.ToInt32(Db.Scalar("SELECT COUNT(*) FROM Characters"));
-            sb.Append(Stat(seen + " / " + all, "characters studied"));
-            litStats.Text = sb.ToString();
-        }
 
-        private static string Stat(string value, string label)
-        {
-            return "<div class=\"col-6 col-md-4\"><div class=\"nc-stat\"><div class=\"nc-stat-value\">" + value +
-                   "</div><div class=\"nc-stat-label\">" + label + "</div></div></div>";
+            rptStats.DataSource = new[]
+            {
+                new { Value = streak.ToString(), Label = "day streak" },
+                new { Value = status.Touched + " / " + status.Total, Label = "studied today" },
+                new { Value = seen + " / " + all, Label = "characters studied" }
+            };
+            rptStats.DataBind();
         }
 
         // The card that starts today's practice. It only says how many, not which characters.
+        // Both buttons are set every time: after a dropdown postback the page is drawn again.
         private void BuildHub(DailyPractice.Status status)
         {
+            phDone.Visible = status.Total > 0 && status.CheckedIn;
+            lnkStart.Visible = status.Total > 0 && !status.CheckedIn;
+
             if (status.Total == 0)
             {
                 litHubTitle.Text = "Nothing to practice yet";
                 litHubText.Text = "There are no characters available for you today.";
-                litStart.Text = "";
                 return;
             }
 
             litHubTitle.Text = status.Total + " characters today";
-            string start = ResolveUrl("~/Member/Daily");
 
             if (status.CheckedIn)
             {
                 litHubText.Text = "Done for today. You can go through them again whenever you like.";
-                litStart.Text = "<span class=\"badge nc-badge-good\">All done for today</span> " +
-                                "<a class=\"btn btn-outline-primary btn-sm ms-2\" href=\"" + start + "\">Practice again</a>";
             }
             else if (status.Touched > 0)
             {
                 litHubText.Text = status.Touched + " of " + status.Total + " studied so far.";
-                litStart.Text = "<a class=\"btn btn-primary\" href=\"" + start + "\">Continue</a>";
+                lnkStart.Text = "Continue";
             }
             else
             {
                 litHubText.Text = "A mix of new characters and review.";
-                litStart.Text = "<a class=\"btn btn-primary\" href=\"" + start + "\">Start today's practice</a>";
+                lnkStart.Text = "Start today's practice";
             }
         }
 
@@ -139,36 +131,9 @@ namespace NihonCloud.Member
                 FROM CharacterMastery m JOIN Characters c ON c.CharacterID = m.CharacterID
                 WHERE m.UserID = @u AND m.LastQuizCorrect = 0
                 ORDER BY m.LastQuizAt DESC", Db.P("@u", userId));
-            if (weak.Rows.Count == 0) { litWeak.Text = ""; return; }
-
-            var sb = new StringBuilder("<section class=\"nc-panel nc-panel-tint mb-4\"><h2 class=\"h6 mb-3\">Worth another look</h2><div class=\"d-flex flex-wrap gap-2\">");
-            foreach (DataRow r in weak.Rows)
-            {
-                sb.Append("<a class=\"btn btn-outline-primary\" lang=\"ja\" href=\"" +
-                          ResolveUrl("~/Member/Writing?id=" + r["CharacterID"]) + "\">" +
-                          Server.HtmlEncode((string)r["Symbol"]) + "</a>");
-            }
-            sb.Append("</div><p class=\"small text-muted mt-3 mb-0\">You got these wrong in a recent quiz.</p></section>");
-            litWeak.Text = sb.ToString();
-        }
-
-        private void BuildTools()
-        {
-            var sb = new StringBuilder();
-            sb.Append(Tool("~/Member/Quiz", "&#21839;", "Quiz", "Test what you know"));
-            sb.Append(Tool("~/Member/Library", "&#26360;", "Library", "Find and write any character"));
-            sb.Append(Tool("~/Member/Flashcards", "&#26413;", "Flashcards", "Review by memory"));
-            sb.Append(Tool("~/Member/Dashboard", "&#36914;", "Progress", "See how far you've come"));
-            sb.Append(Tool("~/Member/Forum", "&#35441;", "Forum", "Ask and help others"));
-            litTools.Text = sb.ToString();
-        }
-
-        private string Tool(string url, string glyph, string title, string sub)
-        {
-            return "<div class=\"col-6 col-md-3\"><a class=\"nc-tile h-100\" href=\"" + ResolveUrl(url) + "\">" +
-                   "<span class=\"nc-tile-glyph\" lang=\"ja\">" + glyph + "</span>" +
-                   "<span class=\"nc-tile-title\">" + title + "</span>" +
-                   "<span class=\"nc-tile-sub\">" + sub + "</span></a></div>";
+            rptWeak.DataSource = weak;
+            rptWeak.DataBind();
+            phWeak.Visible = weak.Rows.Count > 0;
         }
     }
 }
