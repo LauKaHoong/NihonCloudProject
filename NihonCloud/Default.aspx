@@ -63,7 +63,7 @@
             <div class="row align-items-center g-5">
                 <div class="col-lg-5">
                     <h2 id="lpTryTitle" class="lp-h">Try it now</h2>
-                    <p class="lp-body">Trace the faint outline with your finger or mouse. Wrong strokes won’t count, and you’ll get a hint if you’re stuck.</p>
+                    <p class="lp-body">Trace the faint outline. Wrong strokes won’t count, and you’ll get a hint if you’re stuck.</p>
                     <div class="lp-actions">
                         <button type="button" id="lpTryAgain" class="lp-btn lp-btn-ghost lp-btn-small">Start over</button>
                         <button type="button" id="lpTryNext" class="lp-btn lp-btn-ghost lp-btn-small">Try another</button>
@@ -169,7 +169,7 @@
         <div class="container">
             <div class="lp-block">
                 <h2 id="lpStripTitle" class="lp-h">Take a peek inside</h2>
-                <p class="lp-body">Anyone can try these characters. Register free to learn all of hiragana, and every other level whenever you’re ready.</p>
+                <p class="lp-body">A small sample of what you'll learn: hiragana first, then kanji, with every level open from day one. Register free to start.</p>
             </div>
             <div class="lp-block">
                 <%-- a few kana, then a few kanji --%>
