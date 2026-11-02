@@ -59,6 +59,18 @@ namespace NihonCloud.Member
             rptUnfinished.DataSource = unfinished;
             rptUnfinished.DataBind();
             pnlUnfinished.Visible = unfinished.Rows.Count > 0;
+
+            // The latest three submitted quizzes, each linking to its result page
+            DataTable recent = Db.Query(@"
+                SELECT TOP 3 a.AttemptID, a.Score, a.TotalQuestions, a.CompletedAt,
+                       l.LevelName + CASE WHEN a.Mode = 'Mistakes' THEN N' · mistakes review' ELSE N' quiz' END AS Title,
+                       CAST(CASE WHEN a.Score * 100 >= l.PassMark * a.TotalQuestions THEN 1 ELSE 0 END AS bit) AS Passed
+                FROM QuizAttempts a JOIN Levels l ON l.LevelID = a.LevelID
+                WHERE a.UserID = @userId AND a.Status = 'Completed'
+                ORDER BY a.CompletedAt DESC", Db.P("@userId", CurrentUser.UserId));
+            rptRecent.DataSource = recent;
+            rptRecent.DataBind();
+            lblNoRecent.Visible = recent.Rows.Count == 0;
         }
 
         protected static int Percent(object part, object whole)

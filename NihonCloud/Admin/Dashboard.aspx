@@ -20,7 +20,7 @@
             </asp:Repeater>
         </div>
 
-        <%-- only shown when something is waiting for the admin --%>
+        <%-- only shown when something is broken that only an admin can fix (unanswered forum posts are a count on the Forum tile instead) --%>
         <asp:PlaceHolder ID="phAttention" runat="server" Visible="false">
             <section class="alert alert-warning mb-4" aria-labelledby="attentionHeading">
                 <h2 id="attentionHeading" class="h6 mb-2">Needs attention</h2>
@@ -56,7 +56,7 @@
             <div class="col-6 col-lg-3">
                 <a class="nc-tile h-100" runat="server" href="~/Admin/Forum">
                     <span class="nc-tile-glyph" lang="ja">話</span>
-                    <span class="nc-tile-title">Forum</span>
+                    <span class="nc-tile-title">Forum <asp:Label ID="lblUnanswered" runat="server" CssClass="badge nc-badge-soft ms-1 align-middle" Visible="false" /></span>
                     <span class="nc-tile-sub">Remove posts and replies</span>
                 </a>
             </div>

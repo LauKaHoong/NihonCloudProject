@@ -73,10 +73,19 @@ namespace NihonCloud.Admin
 
         private void LoadActivity()
         {
-            // Type pills keep the other filters
+            // Type pills keep the other filters. On a phone the picked type moves to the front with an x that goes back to All.
             var pills = new List<object>();
             for (int i = 0; i < Types.Length; i++)
-                pills.Add(new { Text = TypeNames[i], Url = Url(Types[i], Range, Search, 1), Active = Types[i] == Type });
+            {
+                bool active = Types[i] == Type;
+                pills.Add(new
+                {
+                    Text = TypeNames[i],
+                    Url = Url(Types[i], Range, Search, 1),
+                    Active = active,
+                    ClearUrl = active && i > 0 ? Url("", Range, Search, 1) : null // nothing to clear on "All"
+                });
+            }
             rptTypes.DataSource = pills;
             rptTypes.DataBind();
             lnkClear.NavigateUrl = Url(Type, "30", "", 1);

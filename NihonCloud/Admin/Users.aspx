@@ -25,10 +25,11 @@
                         <asp:ListItem Value="0" Text="Disabled" />
                     </asp:DropDownList>
                 </div>
-                <div class="col-auto">
-                    <asp:Button ID="btnSearch" runat="server" Text="Search" CssClass="btn btn-primary"
+                <%-- on a phone the two buttons share the row under the boxes evenly --%>
+                <div class="col-12 col-md-auto d-flex gap-2">
+                    <asp:Button ID="btnSearch" runat="server" Text="Search" CssClass="btn btn-primary flex-fill flex-md-grow-0"
                         CausesValidation="false" OnClick="btnSearch_Click" />
-                    <a runat="server" href="~/Admin/Users" class="btn btn-outline-secondary">Clear</a>
+                    <a runat="server" href="~/Admin/Users" class="btn btn-outline-secondary flex-fill flex-md-grow-0">Clear</a>
                 </div>
             </div>
         </asp:Panel>

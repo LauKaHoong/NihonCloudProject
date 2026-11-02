@@ -19,7 +19,9 @@
             </div>
 
             <div class="row g-4">
-                <asp:Panel ID="pnlUnfinished" runat="server" CssClass="col-lg-5 order-lg-2" Visible="false">
+                <%-- right column: unfinished quizzes (if any), then the latest results, so it is never empty --%>
+                <div class="col-lg-5 order-lg-2 d-flex flex-column gap-4">
+                <asp:Panel ID="pnlUnfinished" runat="server" Visible="false">
                     <section class="nc-panel nc-panel-tint">
                         <h2 class="h5 mb-1">Continue where you left off</h2>
                         <p class="small text-muted mb-3">Your answers are saved as you go.</p>
@@ -45,6 +47,24 @@
                     </section>
                 </asp:Panel>
 
+                <section class="nc-panel">
+                    <h2 class="h5 mb-3">Recent results</h2>
+                    <asp:Repeater ID="rptRecent" runat="server">
+                        <ItemTemplate>
+                            <a class="qz-recent" href='<%# ResolveUrl("~/Member/QuizResult?id=" + Eval("AttemptID")) %>'>
+                                <span>
+                                    <span class="qz-unfinished-name d-block"><%#: Eval("Title") %></span>
+                                    <span class="small text-muted"><%# Eval("CompletedAt", "{0:d MMM, HH:mm}") %></span>
+                                </span>
+                                <span class='badge <%# (bool)Eval("Passed") ? "nc-badge-good" : "nc-badge-warn" %>'><%# Eval("Score") %> / <%# Eval("TotalQuestions") %></span>
+                            </a>
+                        </ItemTemplate>
+                    </asp:Repeater>
+                    <asp:Label ID="lblNoRecent" runat="server" CssClass="small text-muted d-block" Visible="false"
+                        Text="Your results will show here after your first quiz." />
+                </section>
+                </div>
+
                 <div class="col-lg-7 order-lg-1">
                     <asp:Panel runat="server" CssClass="nc-panel" DefaultButton="btnStart">
                         <h2 class="h5 mb-3">Start a new quiz</h2>
@@ -62,7 +82,7 @@
                                     Text="<span class='qz-mode-title'>Mistakes review</span><span class='qz-mode-text'>Only the characters you've got wrong before.</span>" />
                             </asp:RadioButtonList>
                         </fieldset>
-                        <asp:Button ID="btnStart" runat="server" Text="Start quiz" CssClass="btn btn-primary btn-lg"
+                        <asp:Button ID="btnStart" runat="server" Text="Start quiz" CssClass="btn btn-primary"
                             CausesValidation="false" OnClick="btnStart_Click" />
                     </asp:Panel>
                 </div>
@@ -103,9 +123,9 @@
             </asp:Repeater>
 
             <div class="qz-finish">
-                <asp:Button ID="btnSubmit" runat="server" Text="Submit answers" CssClass="btn btn-primary btn-lg" OnClick="btnSubmit_Click" />
-                <%-- btn-lg like Submit beside it, so the pair is the same height --%>
-                <a runat="server" href="~/Member/Quiz" class="btn btn-outline-secondary btn-lg">Save and finish later</a>
+                <asp:Button ID="btnSubmit" runat="server" Text="Submit answers" CssClass="btn btn-primary" OnClick="btnSubmit_Click" />
+                <%-- the same size as Submit beside it, so the pair is the same height --%>
+                <a runat="server" href="~/Member/Quiz" class="btn btn-outline-secondary">Save and finish later</a>
                 <span class="qz-left" id="qzLeft" aria-live="polite"></span>
             </div>
 

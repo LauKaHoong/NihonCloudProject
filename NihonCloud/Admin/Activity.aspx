@@ -8,13 +8,15 @@
             <p>Everything members have done on the site, newest first: new accounts, finished quizzes, forum posts and replies.</p>
         </div>
 
-        <%-- type: All, Members, Quizzes, Forum --%>
-        <ul class="nav nav-pills mb-3 flex-wrap gap-1">
+        <%-- type: All, Members, Quizzes, Forum. On a phone the picked one moves to the front, with an x that goes back to All. --%>
+        <ul class="nav nav-pills nc-filter-pills mb-3 flex-wrap gap-1">
             <asp:Repeater ID="rptTypes" runat="server">
                 <ItemTemplate>
-                    <li class="nav-item">
+                    <li class='<%# (bool)Eval("Active") ? "nav-item is-active" : "nav-item" %>'>
                         <a class='<%# (bool)Eval("Active") ? "nav-link active" : "nav-link" %>'
                            aria-current='<%# (bool)Eval("Active") ? "page" : "false" %>' href='<%#: Eval("Url") %>'><%#: Eval("Text") %></a>
+                        <asp:HyperLink runat="server" CssClass="nc-pill-clear" NavigateUrl='<%# Eval("ClearUrl") %>'
+                            Visible='<%# Eval("ClearUrl") != null %>' ToolTip="Show all types"><svg viewBox="0 0 10 10" width="10" height="10" aria-hidden="true" focusable="false"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="visually-hidden">Clear the <%#: Eval("Text") %> filter</span></asp:HyperLink>
                     </li>
                 </ItemTemplate>
             </asp:Repeater>
@@ -35,10 +37,11 @@
                         <asp:ListItem Value="all" Text="All time" />
                     </asp:DropDownList>
                 </div>
-                <div class="col-auto">
-                    <asp:Button ID="btnSearch" runat="server" Text="Show" CssClass="btn btn-primary"
+                <%-- on a phone the two buttons share the row under the boxes evenly --%>
+                <div class="col-12 col-md-auto d-flex gap-2">
+                    <asp:Button ID="btnSearch" runat="server" Text="Show" CssClass="btn btn-primary flex-fill flex-md-grow-0"
                         CausesValidation="false" OnClick="btnSearch_Click" />
-                    <asp:HyperLink ID="lnkClear" runat="server" CssClass="btn btn-outline-secondary">Clear</asp:HyperLink>
+                    <asp:HyperLink ID="lnkClear" runat="server" CssClass="btn btn-outline-secondary flex-fill flex-md-grow-0">Clear</asp:HyperLink>
                 </div>
             </div>
         </asp:Panel>
@@ -75,4 +78,6 @@
             <ul class="pagination"><nc:Pager ID="pager" runat="server" /></ul>
         </nav>
     </div>
+
+    <script src='<%= ResolveUrl("~/Scripts/nihon-filters.js") %>'></script>
 </asp:Content>

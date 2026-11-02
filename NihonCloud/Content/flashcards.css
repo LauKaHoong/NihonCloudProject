@@ -81,4 +81,12 @@
 @media (max-width: 575.98px) {
     .fc-grid { grid-template-columns: repeat(2, 1fr); gap: .75rem; }
     .fc-hint { display: block; margin: .15rem 0 0; }
+    /* Progress chips: "All cards" across the top, the four progress chips two by two under it,
+       and "Clear all filters" on the right below them. All five stay in view, so none moves to the front. */
+    .fc-progress-row { gap: .6rem; }
+    .fc-progress-row > [role="group"] { width: 100%; }
+    .fc-chips { display: grid; grid-template-columns: 1fr 1fr; }
+    .fc-chips label { justify-content: center; }
+    .fc-chips label:first-of-type { grid-column: 1 / -1; }
+    .fc-progress-row > .btn-link { margin-left: auto; }
 }

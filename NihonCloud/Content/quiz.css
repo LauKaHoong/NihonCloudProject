@@ -28,6 +28,10 @@
 .qz-unfinished { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; padding: .85rem 0; border-top: 1px solid var(--nc-border); }
 .qz-unfinished:first-of-type { border-top: 0; padding-top: 0; }
 .qz-unfinished-name { font-weight: 700; }
+/* Recent results on the Quiz page: one row per quiz, the whole row links to its result */
+.qz-recent { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .7rem 0; border-top: 1px solid var(--nc-border); color: var(--nc-text) !important; text-decoration: none !important; }
+.qz-recent:first-of-type { border-top: 0; padding-top: 0; }
+.qz-recent:hover .qz-unfinished-name { color: var(--nc-primary); }
 .qz-mini-bar { width: 120px; height: 6px; border-radius: 999px; background: var(--nc-surface); overflow: hidden; display: block; margin: .4rem 0 .3rem; }
 .qz-mini-bar span { display: block; height: 100%; background: var(--nc-primary); }
 

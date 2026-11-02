@@ -127,6 +127,7 @@ a:where(:not(.btn):not(.nav-link):not(.page-link):not(.card):not(.navbar-brand))
 
 /* Bootstrap's own variables, so the pills use the theme colour and still go grey when disabled */
 .nav-pills {
+    --bs-nav-pills-border-radius: 10px; /* the same corners as the nav links */
     --bs-nav-link-color: var(--nc-primary);
     --bs-nav-link-hover-color: var(--nc-primary-dark);
 }
@@ -136,8 +137,184 @@ a:where(:not(.btn):not(.nav-link):not(.page-link):not(.card):not(.navbar-brand))
     color: #fff;
 }
 
-.page-link {
-    color: var(--nc-primary);
+/* Filter chips (Library levels, admin Activity types): the same look as the Flashcards progress chips
+   (Content/flashcards.css .fc-chips): rounded, lavender edge, filled when picked */
+.nc-filter-pills {
+    gap: .4rem !important;
+}
+
+    .nc-filter-pills .nav-link {
+        padding: .35rem .85rem;
+        border: 2px solid var(--nc-guide);
+        border-radius: 999px;
+        background: var(--nc-surface);
+        color: var(--nc-primary-dark);
+        font-size: .9rem;
+        font-weight: 600;
+        white-space: nowrap;
+        transition: border-color .15s ease, background-color .15s ease;
+    }
+
+        .nc-filter-pills .nav-link:hover {
+            border-color: var(--nc-primary);
+            color: var(--nc-primary-dark);
+        }
+
+        .nc-filter-pills .nav-link.active {
+            background: var(--nc-primary);
+            border-color: var(--nc-primary);
+            color: #fff;
+        }
+
+/* The x on a picked chip: phone only (below), a wide screen shows every chip anyway */
+.nc-pill-clear {
+    display: none;
+}
+
+/* On a phone the chips sit in one row that scrolls sideways, instead of an uneven wrap.
+   The picked chip comes first with an x to clear it.
+   nihon-filters.js adds .has-more while there are chips off to the right, which fades that edge. */
+@media (max-width: 767.98px) {
+    .nc-filter-pills {
+        flex-wrap: nowrap !important;
+        overflow-x: auto;
+        scrollbar-width: none;
+        /* run to the screen edges, past the container's side padding */
+        margin-left: calc(var(--bs-gutter-x, 1.5rem) * -.5);
+        margin-right: calc(var(--bs-gutter-x, 1.5rem) * -.5);
+        padding: 2px calc(var(--bs-gutter-x, 1.5rem) * .5);
+    }
+
+        .nc-filter-pills.has-more {
+            -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
+            mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
+        }
+
+        .nc-filter-pills::-webkit-scrollbar {
+            display: none;
+        }
+
+        .nc-filter-pills .nav-item {
+            flex-shrink: 0;
+        }
+
+        /* the picked chip: first in the row, and the x sits inside the same chip with no line between */
+        .nc-filter-pills .nav-item.is-active {
+            order: -1;
+            display: flex;
+            align-items: stretch;
+            background: var(--nc-primary);
+            border: 2px solid var(--nc-primary);
+            border-radius: 999px;
+        }
+
+            /* the chip's own edge stands in for the link's, so it is the same height as the rest */
+            .nc-filter-pills .nav-item.is-active .nav-link {
+                border: 0;
+                background: transparent;
+            }
+
+                .nc-filter-pills .nav-item.is-active .nav-link:has(+ .nc-pill-clear) {
+                    padding-right: .3rem;
+                }
+
+        .nc-pill-clear {
+            display: flex;
+            align-items: center;
+            padding: 0 .85rem 0 .3rem;
+            border-radius: 0 999px 999px 0;
+            color: rgba(255, 255, 255, .8);
+            text-decoration: none;
+        }
+
+            /* a drawn cross rather than the × character, which sits low in the font; centred exactly by the flex box */
+            .nc-pill-clear svg {
+                display: block;
+            }
+
+            .nc-pill-clear:hover {
+                color: #fff;
+            }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nc-filter-pills .nav-link {
+        transition: none;
+    }
+}
+
+/* Pager under a list (Controls/Pager.ascx): ← Previous · Page x of y · Next →, centred.
+   Previous and Next are the same width, so the page count sits exactly in the middle. */
+.pagination {
+    justify-content: center;
+    align-items: center;
+    flex-wrap: nowrap !important;
+    gap: .75rem;
+}
+
+    .pagination .page-link {
+        min-width: 7.25rem; /* just fits "← Previous", so Next matches it without a wide empty box */
+        padding: .6rem 1rem;
+        border: 2px solid var(--nc-guide);
+        border-radius: 12px !important;
+        margin-left: 0 !important;
+        background: var(--nc-surface);
+        color: var(--nc-primary-dark);
+        font-weight: 600;
+        text-align: center;
+        white-space: nowrap;
+        transition: border-color .15s ease, background-color .15s ease;
+    }
+
+        .pagination .page-link:hover {
+            border-color: var(--nc-primary);
+            background: var(--nc-tint);
+            color: var(--nc-primary-dark);
+        }
+
+        /* no grey box or ring left behind after a tap; the site's outline still shows for the keyboard */
+        .pagination .page-link:focus {
+            box-shadow: none;
+            background: var(--nc-surface);
+            color: var(--nc-primary-dark);
+        }
+
+    /* the end of the list: the button stays in place, so the layout doesn't shift, but faded */
+    .pagination .page-item.disabled .page-link {
+        background: var(--nc-surface);
+        border-color: var(--nc-border);
+        color: var(--nc-muted);
+        opacity: .55;
+    }
+
+    /* "Page 5 of 22": plain text between the buttons (as specific as the faded rule above, so it wins) */
+    .pagination .page-item.nc-page-count .page-link {
+        min-width: 0;
+        padding-left: .25rem;
+        padding-right: .25rem;
+        border-color: transparent;
+        background: transparent;
+        color: var(--nc-text);
+        opacity: 1;
+    }
+
+@media (max-width: 575.98px) {
+    .pagination {
+        gap: .5rem;
+    }
+
+        .pagination .page-link {
+            min-width: 0;
+            padding: .65rem .5rem;
+        }
+
+        .pagination .page-item {
+            flex: 1 1 0;
+        }
+
+            .pagination .page-item.nc-page-count {
+                flex: 0 0 auto;
+            }
 }
 
 .progress-bar {
@@ -717,6 +894,29 @@ h1, h2, h3, h4, h5 {
         background: var(--nc-tint);
     }
 
+/* The menu button: Bootstrap draws a thick grey ring whenever it has focus, so a tap left it looking stuck.
+   Use the site's own outline instead, and only for keyboard focus. */
+.nc-navbar .navbar-toggler {
+    border-color: var(--nc-border);
+}
+
+    /* The opened menu (below xl): a gap under the logo row, so the first link doesn't sit right under it */
+    @media (max-width: 1199.98px) {
+        .nc-navbar .navbar-collapse {
+            padding-top: .75rem;
+            padding-bottom: .5rem;
+        }
+    }
+
+    .nc-navbar .navbar-toggler:focus {
+        box-shadow: none;
+    }
+
+    .nc-navbar .navbar-toggler:focus-visible {
+        outline: 3px solid var(--nc-primary);
+        outline-offset: 2px;
+    }
+
 /* The username link: name and admin tag centred on the same middle line */
 .nc-navbar .nc-user-link {
     display: inline-flex;
@@ -1265,6 +1465,17 @@ a.nc-thread-mark {
     --bs-btn-padding-x: .55rem;
     --bs-btn-font-size: .78rem;
 }
+
+/* Your own replies and the reply box sit on the right, chat style, so it is clear which side is you */
+.nc-reply.is-mine,
+.nc-reply-compose {
+    flex-direction: row-reverse;
+}
+
+    .nc-reply.is-mine .nc-reply-bubble,
+    .nc-reply-compose .nc-reply-bubble {
+        border-radius: var(--nc-radius) 4px var(--nc-radius) var(--nc-radius);
+    }
 
 .nc-reply-compose {
     margin-top: 1.25rem;

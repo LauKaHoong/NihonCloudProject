@@ -56,6 +56,25 @@ namespace NihonCloud.Admin
             lblNoPosts.Visible = rptPosts.Items.Count == 0;
 
             LoadAttention();
+            LoadUnanswered();
+        }
+
+        // ---------- forum tile ----------
+
+        // Members answer each other, so a post nobody has replied to yet is not urgent:
+        // it is a quiet count on the Forum tile, not a "Needs attention" item.
+        // A post counts once a day has passed with no reply from anyone but its author.
+        private void LoadUnanswered()
+        {
+            int unanswered = Convert.ToInt32(Db.Scalar(@"
+                SELECT COUNT(*)
+                FROM ForumPosts p
+                WHERE p.CreatedAt <= DATEADD(HOUR, -24, SYSDATETIME())
+                  AND NOT EXISTS (SELECT 1 FROM ForumReplies r WHERE r.PostID = p.PostID AND r.UserID <> p.UserID)"));
+            lblUnanswered.Text = unanswered + " unanswered";
+            lblUnanswered.ToolTip = (unanswered == 1 ? "1 post has" : unanswered + " posts have") +
+                                    " had no reply for more than a day";
+            lblUnanswered.Visible = unanswered > 0;
         }
 
         // ---------- needs attention ----------
@@ -64,22 +83,6 @@ namespace NihonCloud.Admin
         private void LoadAttention()
         {
             var items = new List<string>();
-
-            // Forum posts nobody else has replied to after a day (the author's own replies don't count)
-            DataTable waiting = Db.Query(@"
-                SELECT p.PostID, p.Title
-                FROM ForumPosts p
-                WHERE p.CreatedAt <= DATEADD(HOUR, -24, SYSDATETIME())
-                  AND NOT EXISTS (SELECT 1 FROM ForumReplies r WHERE r.PostID = p.PostID AND r.UserID <> p.UserID)
-                ORDER BY p.CreatedAt");
-            if (waiting.Rows.Count > 0)
-            {
-                var titles = waiting.Rows.Cast<DataRow>()
-                    .Select(r => "<a href=\"" + ResolveUrl("~/Member/Forum?post=" + r["PostID"]) + "\">" +
-                                 Server.HtmlEncode((string)r["Title"]) + "</a>");
-                items.Add((waiting.Rows.Count == 1 ? "1 forum post has" : waiting.Rows.Count + " forum posts have") +
-                          " been waiting more than a day for a reply: " + ListOf(titles, ", ", 5));
-            }
 
             // Kanji play a recording on their writing page. Kana are spoken by the browser, so they need none.
             DataTable noRecording = Db.Query(@"
@@ -102,9 +105,51 @@ namespace NihonCloud.Admin
                 items.Add((lostFiles.Count == 1 ? "1 character's recording is" : lostFiles.Count + " characters' recordings are") +
                           " missing from the server: " + CharacterLinks(lostFiles));
 
+            // Stroke order comes from Content/strokes/<code point>.json. Without that file the writing page
+            // asks an online copy instead, which may not have the character, so the animation can fail.
+            var noStrokes = Db.Query(@"
+                SELECT c.CharacterID, c.Symbol
+                FROM Characters c JOIN Levels l ON l.LevelID = c.LevelID
+                ORDER BY l.SortOrder, c.SortOrder").Rows.Cast<DataRow>()
+                .Where(r => !System.IO.File.Exists(Server.MapPath("~/Content/strokes/" +
+                            char.ConvertToUtf32((string)r["Symbol"], 0).ToString("x") + ".json")))
+                .ToList();
+            if (noStrokes.Count > 0)
+                items.Add((noStrokes.Count == 1 ? "1 character has" : noStrokes.Count + " characters have") +
+                          " no stroke-order file on the server, so the writing page relies on an online copy that may not have " +
+                          (noStrokes.Count == 1 ? "it" : "them") + ": " + CharacterLinks(noStrokes));
+
+            // Levels with no characters: empty in the Library, and no quiz can be made from them
+            var emptyLevels = Db.Query(@"
+                SELECT l.LevelID, l.LevelName
+                FROM Levels l
+                WHERE NOT EXISTS (SELECT 1 FROM Characters c WHERE c.LevelID = l.LevelID)
+                ORDER BY l.SortOrder").Rows.Cast<DataRow>().ToList();
+            var emptyIds = new HashSet<int>(emptyLevels.Select(r => (int)r["LevelID"]));
+            if (emptyLevels.Count > 0)
+                items.Add(string.Join(", ", emptyLevels.Select(r => Server.HtmlEncode((string)r["LevelName"]))) +
+                          (emptyLevels.Count == 1 ? " has" : " have") + " no characters yet. <a href=\"" +
+                          ResolveUrl("~/Admin/Characters") + "\">Add characters</a>");
+
+            // Disabled accounts can't log in, but what they posted on the forum is still showing
+            DataTable disabledPosters = Db.Query(@"
+                SELECT u.Username, COUNT(*) AS Posts
+                FROM Users u JOIN ForumPosts p ON p.UserID = u.UserID
+                WHERE u.IsActive = 0
+                GROUP BY u.UserID, u.Username
+                ORDER BY u.Username");
+            if (disabledPosters.Rows.Count > 0)
+            {
+                var names = disabledPosters.Rows.Cast<DataRow>().Select(r => Server.HtmlEncode((string)r["Username"]));
+                items.Add((disabledPosters.Rows.Count == 1 ? "1 disabled account still has" : disabledPosters.Rows.Count + " disabled accounts still have") +
+                          " forum posts showing (" + ListOf(names, ", ", 5) + "). <a href=\"" +
+                          ResolveUrl("~/Admin/Forum") + "\">Check the forum</a>");
+            }
+
             // Levels the quiz page can't make a quiz for, with the question types that are switched on
+            // (empty levels are already listed above)
             var noQuiz = Db.Query("SELECT LevelID, LevelName FROM Levels ORDER BY SortOrder").Rows.Cast<DataRow>()
-                .Where(r => !QuizGenerator.CanMakeLevelQuiz((int)r["LevelID"]))
+                .Where(r => !emptyIds.Contains((int)r["LevelID"]) && !QuizGenerator.CanMakeLevelQuiz((int)r["LevelID"]))
                 .Select(r => Server.HtmlEncode((string)r["LevelName"])).ToList();
             if (noQuiz.Count > 0)
                 items.Add("Members can't start a quiz on " + string.Join(", ", noQuiz) +

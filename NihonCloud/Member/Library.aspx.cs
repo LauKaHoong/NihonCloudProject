@@ -45,13 +45,10 @@ namespace NihonCloud.Member
             if (search.Length > 30) search = search.Substring(0, 30);
             txtSearch.Text = search;
 
-            // No level in the address: open on the first level, so the page starts small.
-            // "level=all" (which a new search uses) shows every level.
+            // No level in the address, or "level=all": every level. The list is paged and sorted by level,
+            // so the first page is still the start of hiragana, under its own heading.
             int levelId;
-            string levelParam = Request.QueryString["level"];
-            int.TryParse(levelParam, out levelId);   // 0 for "all" or anything that isn't a number
-            if (levelParam == null && search.Length == 0 && levelIds.Count > 0)
-                levelId = levelIds[0];
+            int.TryParse(Request.QueryString["level"], out levelId);   // 0 for none, "all" or anything that isn't a number
             if (levelId != 0 && !levelIds.Contains(levelId))
             {
                 lblMessage.Text = "That level doesn't exist. Showing all levels.";
@@ -60,11 +57,13 @@ namespace NihonCloud.Member
             }
 
             // Level pills: "All levels", then every level
-            var pills = new List<object> { Pill("All levels", Url(0, search, 1), levelId == 0) };
+            // On a phone the picked level moves to the front with an x that goes back to all levels
+            string allUrl = Url(0, search, 1);
+            var pills = new List<object> { Pill("All levels", allUrl, levelId == 0, null) };
             foreach (DataRow r in levels.Rows)
             {
                 int id = (int)r["LevelID"];
-                pills.Add(Pill((string)r["LevelName"], Url(id, search, 1), levelId == id));
+                pills.Add(Pill((string)r["LevelName"], Url(id, search, 1), levelId == id, allUrl));
             }
             rptLevels.DataSource = pills;
             rptLevels.DataBind();
@@ -146,9 +145,10 @@ namespace NihonCloud.Member
             return ResolveUrl("~/Member/Library") + (parts.Count > 0 ? "?" + string.Join("&", parts) : "");
         }
 
-        private static object Pill(string text, string url, bool active)
+        private static object Pill(string text, string url, bool active, string clearUrl)
         {
-            return new { Text = text, Url = url, Active = active };
+            // ClearUrl is null for "All levels": there is nothing to clear
+            return new { Text = text, Url = url, Active = active, ClearUrl = active ? clearUrl : null };
         }
     }
 }

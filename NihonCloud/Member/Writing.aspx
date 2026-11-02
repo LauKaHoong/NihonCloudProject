@@ -1,7 +1,7 @@
 ﻿<%@ Page Title="Writing" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Writing.aspx.cs" Inherits="NihonCloud.Member.Writing" %>
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
     <%-- One character: see it, hear it, write it. Characters are chosen in the Library. --%>
-    <asp:HyperLink ID="lnkBack" runat="server" CssClass="nc-back-link"><span class="nc-back-arrow" aria-hidden="true">&larr;</span> Back to the library</asp:HyperLink>
+    <asp:HyperLink ID="lnkBack" runat="server" CssClass="nc-back-link"><span class="nc-back-arrow" aria-hidden="true">&larr;</span> Back to library</asp:HyperLink>
 
     <div class="row g-3 align-items-stretch">
         <div class="col-md-5">

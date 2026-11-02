@@ -70,7 +70,7 @@
 
     <%-- one post and its replies (?post=) --%>
     <asp:Panel ID="pnlPost" runat="server" Visible="false">
-        <a runat="server" href="~/Member/Forum" class="nc-back-link"><span class="nc-back-arrow" aria-hidden="true">&larr;</span> Back to the forum</a>
+        <a runat="server" href="~/Member/Forum" class="nc-back-link"><span class="nc-back-arrow" aria-hidden="true">&larr;</span> Back to forum</a>
 
         <article class="nc-panel nc-op">
             <div class="nc-op-head">
@@ -94,7 +94,7 @@
         <section id="replies" aria-labelledby="repliesHeading">
             <h2 id="repliesHeading" class="nc-replies-heading"><asp:Literal ID="litReplyCount" runat="server" /></h2>
 
-            <%-- a thread: avatar on the left, reply in a bubble; the post's author and your own replies are marked --%>
+            <%-- a thread: avatar beside a bubble, your own replies and the reply box on the right; the post's author and your own replies are marked --%>
             <asp:Repeater ID="rptReplies" runat="server" OnItemCommand="rptReplies_ItemCommand">
                 <HeaderTemplate><ol class="nc-replies"></HeaderTemplate>
                 <ItemTemplate>

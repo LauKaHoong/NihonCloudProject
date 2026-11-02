@@ -42,6 +42,15 @@ namespace NihonCloud.Admin
         protected global::System.Web.UI.WebControls.Literal litAttention;
 
         /// <summary>
+        /// lblUnanswered control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblUnanswered;
+
+        /// <summary>
         /// rptMembers control.
         /// </summary>
         /// <remarks>
